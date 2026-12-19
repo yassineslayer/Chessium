@@ -1,0 +1,264 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------- Global Primitives ----------
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isSignedIn() { return request.auth != null; }
+    function isVerified() { return isSignedIn() && request.auth.token.email_verified == true; }
+    function isOwner(userId) { return isVerified() && request.auth.uid == userId; }
+    function isAdmin() {
+      return isVerified() && (
+        ('email' in request.auth.token && request.auth.token.email == 'aq849309@gmail.com') ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // ---------- Validation Blueprints ----------
+    function isValidUserAccount(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'botElo', 'puzElo', 'wonBots', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'provider', 'avatar', 'bio', 'country',
+          'botElo', 'peakElo', 'puzElo', 'bullet', 'blitz', 'rapid',
+          'bulletGames', 'blitzGames', 'rapidGames', 'wonBots', 'puzStreak', 'lastDailyDate',
+          'theme', 'pc', 'dark', 'premove', 'moveInput', 'autoQueen',
+          'arrows', 'hang', 'threatWarn', 'confirmResign', 'coords', 'legalDots', 'evalBar', 'liveBadges',
+          'snd', 'vol', 'vibrate', 'coachId', 'coachElo', 'coachLang', 'voiceAuto',
+          'uiLang', 'backdrop', 'coordMode', 'soundPack', 'confetti',
+          'winStreak', 'bestWinStreak', 'rushBest3', 'rushBest5', 'rushBestSurv',
+          'leagueXp', 'badges', 'dailyQuestState', 'ratingHistory',
+          'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == userId && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 64
+        && (!('email' in data) || (data.email is string && data.email.size() <= 120))
+        && (!('provider' in data) || (data.provider is string && data.provider.size() <= 20 && data.provider in ['google', 'apple', 'password', 'unknown']))
+        && (!('avatar' in data) || (data.avatar is string && data.avatar.size() <= 65000))
+        && (!('bio' in data) || (data.bio is string && data.bio.size() <= 240))
+        && (!('country' in data) || (data.country is string && data.country.size() <= 32))
+        && data.botElo is number && data.botElo >= 100 && data.botElo <= 3500
+        && (!('peakElo' in data) || (data.peakElo is number && data.peakElo >= 100 && data.peakElo <= 3500))
+        && data.puzElo is number && data.puzElo >= 100 && data.puzElo <= 3500
+        && (!('bullet' in data) || (data.bullet is number && data.bullet >= 100 && data.bullet <= 3500))
+        && (!('blitz' in data) || (data.blitz is number && data.blitz >= 100 && data.blitz <= 3500))
+        && (!('rapid' in data) || (data.rapid is number && data.rapid >= 100 && data.rapid <= 3500))
+        && (!('bulletGames' in data) || (data.bulletGames is number && data.bulletGames >= 0 && data.bulletGames <= 100000))
+        && (!('blitzGames' in data) || (data.blitzGames is number && data.blitzGames >= 0 && data.blitzGames <= 100000))
+        && (!('rapidGames' in data) || (data.rapidGames is number && data.rapidGames >= 0 && data.rapidGames <= 100000))
+        && data.wonBots is number && data.wonBots >= 0 && data.wonBots <= 20
+        && (!('puzStreak' in data) || (data.puzStreak is number && data.puzStreak >= 0 && data.puzStreak <= 10000))
+        && (!('lastDailyDate' in data) || (data.lastDailyDate is string && data.lastDailyDate.size() <= 12))
+        && (!('theme' in data) || (data.theme is number && data.theme >= 0 && data.theme <= 30))
+        && (!('pc' in data) || (data.pc is string && data.pc.size() <= 24))
+        && (!('dark' in data) || data.dark is bool)
+        && (!('premove' in data) || data.premove is bool)
+        && (!('moveInput' in data) || (data.moveInput is string && data.moveInput.size() <= 10 && data.moveInput in ['both', 'tap', 'drag']))
+        && (!('autoQueen' in data) || data.autoQueen is bool)
+        && (!('arrows' in data) || data.arrows is bool)
+        && (!('hang' in data) || data.hang is bool)
+        && (!('threatWarn' in data) || data.threatWarn is bool)
+        && (!('confirmResign' in data) || data.confirmResign is bool)
+        && (!('coords' in data) || data.coords is bool)
+        && (!('legalDots' in data) || data.legalDots is bool)
+        && (!('evalBar' in data) || data.evalBar is bool)
+        && (!('liveBadges' in data) || data.liveBadges is bool)
+        && (!('snd' in data) || data.snd is bool)
+        && (!('vol' in data) || (data.vol is number && data.vol >= 0 && data.vol <= 100))
+        && (!('vibrate' in data) || data.vibrate is bool)
+        && (!('coachId' in data) || (data.coachId is string && data.coachId.size() <= 20 && data.coachId in ['nadia', 'viktor', 'mei', 'atlas', 'gotham', 'magnus', 'alexandra', 'andrea']))
+        && (!('coachElo' in data) || (data.coachElo is number && data.coachElo >= 400 && data.coachElo <= 3200))
+        && (!('coachLang' in data) || (data.coachLang is string && data.coachLang.size() <= 10 && data.coachLang in ['auto', 'ar', 'en']))
+        && (!('voiceAuto' in data) || data.voiceAuto is bool)
+        && (!('uiLang' in data) || (data.uiLang is string && data.uiLang.size() <= 6 && data.uiLang in ['en', 'ar']))
+        && (!('backdrop' in data) || (data.backdrop is number && data.backdrop >= 0 && data.backdrop <= 10))
+        && (!('coordMode' in data) || (data.coordMode is string && data.coordMode.size() <= 10 && data.coordMode in ['inside', 'outside', 'off']))
+        && (!('soundPack' in data) || (data.soundPack is string && data.soundPack.size() <= 16 && data.soundPack in ['wood', 'glass', 'tournament']))
+        && (!('confetti' in data) || data.confetti is bool)
+        && (!('winStreak' in data) || (data.winStreak is number && data.winStreak >= 0 && data.winStreak <= 5000))
+        && (!('bestWinStreak' in data) || (data.bestWinStreak is number && data.bestWinStreak >= 0 && data.bestWinStreak <= 5000))
+        && (!('rushBest3' in data) || (data.rushBest3 is number && data.rushBest3 >= 0 && data.rushBest3 <= 500))
+        && (!('rushBest5' in data) || (data.rushBest5 is number && data.rushBest5 >= 0 && data.rushBest5 <= 500))
+        && (!('rushBestSurv' in data) || (data.rushBestSurv is number && data.rushBestSurv >= 0 && data.rushBestSurv <= 500))
+        && (!('leagueXp' in data) || (data.leagueXp is number && data.leagueXp >= 0 && data.leagueXp <= 1000000))
+        && (!('badges' in data) || (data.badges is list && data.badges.size() <= 24 && (data.badges.size() == 0 || data.badges[0] is string)))
+        && (!('dailyQuestState' in data) || (data.dailyQuestState is string && data.dailyQuestState.size() <= 64))
+        && (!('ratingHistory' in data) || (data.ratingHistory is list && data.ratingHistory.size() <= 30 && (data.ratingHistory.size() == 0 || (data.ratingHistory[0] is number && data.ratingHistory[0] >= 100 && data.ratingHistory[0] <= 3500))))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSavedGame(data, userId) {
+      return data.keys().hasAll(['ownerId', 'mode', 'opponent', 'humanColor', 'result', 'pgn', 'movesCount', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'mode', 'opponent', 'humanColor', 'result', 'pgn', 'movesCount', 'tc', 'createdAt'])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId.size() <= 128 && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.mode is string && data.mode.size() <= 12 && data.mode in ['play', 'train', 'coach', 'online']
+        && data.opponent is string && data.opponent.size() >= 1 && data.opponent.size() <= 40
+        && data.humanColor is string && data.humanColor.size() <= 2 && data.humanColor in ['w', 'b']
+        && data.result is string && data.result.size() <= 8 && data.result in ['win', 'loss', 'draw']
+        && data.pgn is string && data.pgn.size() <= 12000
+        && data.movesCount is number && data.movesCount >= 0 && data.movesCount <= 500
+        && (!('tc' in data) || (data.tc is string && data.tc.size() <= 16))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidLeaderboardEntry(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'bullet', 'blitz', 'rapid', 'bulletGames', 'blitzGames', 'rapidGames', 'games', 'wins', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'country', 'avatar', 'verified', 'bullet', 'blitz', 'rapid', 'bulletGames', 'blitzGames', 'rapidGames', 'games', 'wins', 'updatedAt'])
+        && data.uid is string && data.uid == userId && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 64
+        && (!('country' in data) || (data.country is string && data.country.size() <= 32))
+        && (!('avatar' in data) || (data.avatar is string && data.avatar.size() <= 64))
+        && (!('verified' in data) || data.verified is bool)
+        && data.bullet is number && data.bullet >= 100 && data.bullet <= 3500
+        && data.blitz is number && data.blitz >= 100 && data.blitz <= 3500
+        && data.rapid is number && data.rapid >= 100 && data.rapid <= 3500
+        && data.bulletGames is number && data.bulletGames >= 0 && data.bulletGames <= 100000
+        && data.blitzGames is number && data.blitzGames >= 0 && data.blitzGames <= 100000
+        && data.rapidGames is number && data.rapidGames >= 0 && data.rapidGames <= 100000
+        && data.games is number && data.games >= 0 && data.games <= 300000
+        && data.wins is number && data.wins >= 0 && data.wins <= 300000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChatReport(data) {
+      return data.keys().hasAll(['reporterId', 'reportedName', 'roomCode', 'messageText', 'reason', 'status', 'createdAt'])
+        && data.keys().hasOnly(['reporterId', 'reportedName', 'roomCode', 'messageText', 'reason', 'status', 'createdAt'])
+        && data.reporterId is string && data.reporterId == request.auth.uid && data.reporterId.size() <= 128 && data.reporterId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.reportedName is string && data.reportedName.size() >= 1 && data.reportedName.size() <= 32
+        && data.roomCode is string && data.roomCode.size() >= 1 && data.roomCode.size() <= 16
+        && data.messageText is string && data.messageText.size() >= 1 && data.messageText.size() <= 200
+        && data.reason is string && data.reason.size() <= 24 && data.reason in ['harassment', 'profanity', 'spam', 'cheating', 'other']
+        && data.status is string && data.status.size() <= 16 && data.status in ['open', 'reviewed', 'dismissed']
+        && data.createdAt is timestamp;
+    }
+
+    // ---------- Collection Rules ----------
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserAccount(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isVerified()
+        && isValidUserAccount(incoming(), userId)
+        && (
+          ((!('uid' in existing()) || !(existing().uid is string) || existing().uid == '') && incoming().uid == userId) ||
+          (('uid' in existing()) && existing().uid is string && existing().uid != '' && incoming().uid == existing().uid)
+        )
+        && (
+          ((!('createdAt' in existing()) || !(existing().createdAt is timestamp)) && incoming().createdAt == request.time) ||
+          (('createdAt' in existing()) && existing().createdAt is timestamp && incoming().createdAt == existing().createdAt)
+        )
+        && incoming().updatedAt == request.time
+        && (
+          (isOwner(userId)
+            && incoming().diff(existing()).addedKeys().hasOnly([
+              'uid', 'createdAt',
+              'displayName', 'email', 'provider', 'avatar', 'bio', 'country',
+              'botElo', 'peakElo', 'puzElo', 'bullet', 'blitz', 'rapid',
+              'bulletGames', 'blitzGames', 'rapidGames', 'wonBots', 'puzStreak', 'lastDailyDate',
+              'theme', 'pc', 'dark', 'premove', 'moveInput', 'autoQueen',
+              'arrows', 'hang', 'threatWarn', 'confirmResign', 'coords', 'legalDots', 'evalBar', 'liveBadges',
+              'snd', 'vol', 'vibrate', 'coachId', 'coachElo', 'coachLang', 'voiceAuto',
+              'uiLang', 'backdrop', 'coordMode', 'soundPack', 'confetti',
+              'winStreak', 'bestWinStreak', 'rushBest3', 'rushBest5', 'rushBestSurv',
+              'leagueXp', 'badges', 'dailyQuestState', 'ratingHistory',
+              'updatedAt'
+            ])
+            && incoming().diff(existing()).changedKeys().hasOnly([
+              'uid', 'createdAt',
+              'displayName', 'email', 'provider', 'avatar', 'bio', 'country',
+              'botElo', 'peakElo', 'puzElo', 'bullet', 'blitz', 'rapid',
+              'bulletGames', 'blitzGames', 'rapidGames', 'wonBots', 'puzStreak', 'lastDailyDate',
+              'theme', 'pc', 'dark', 'premove', 'moveInput', 'autoQueen',
+              'arrows', 'hang', 'threatWarn', 'confirmResign', 'coords', 'legalDots', 'evalBar', 'liveBadges',
+              'snd', 'vol', 'vibrate', 'coachId', 'coachElo', 'coachLang', 'voiceAuto',
+              'uiLang', 'backdrop', 'coordMode', 'soundPack', 'confetti',
+              'winStreak', 'bestWinStreak', 'rushBest3', 'rushBest5', 'rushBestSurv',
+              'leagueXp', 'badges', 'dailyQuestState', 'ratingHistory',
+              'updatedAt'
+            ])
+          ) ||
+          isAdmin()
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+
+      // Master Gate: user profile must exist to store saved games
+      match /games/{gameId} {
+        allow get: if isValidId(userId) && isValidId(gameId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && ((isVerified() && resource.data.ownerId == request.auth.uid && request.auth.uid == userId) || isAdmin());
+        allow create: if isValidId(userId) && isValidId(gameId)
+          && isOwner(userId)
+          && isValidSavedGame(incoming(), userId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(gameId) && (isOwner(userId) || isAdmin());
+      }
+    }
+
+    // Split public non-PII collection for durable online Elo & leaderboard standings
+    match /leaderboard/{userId} {
+      allow get: if isValidId(userId) && isSignedIn();
+      allow list: if isSignedIn() && request.query.limit <= 50;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidLeaderboardEntry(incoming(), userId)
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/users/$(userId));
+      allow update: if isValidId(userId)
+        && isVerified()
+        && isValidLeaderboardEntry(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time
+        && (
+          (isOwner(userId)
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'country', 'avatar', 'verified',
+              'bullet', 'blitz', 'rapid',
+              'bulletGames', 'blitzGames', 'rapidGames',
+              'games', 'wins', 'updatedAt'
+            ])
+          ) ||
+          isAdmin()
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    match /chatReports/{reportId} {
+      allow get: if isValidId(reportId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(reportId)
+        && isVerified()
+        && isValidChatReport(incoming())
+        && incoming().status == 'open'
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(reportId)
+        && isAdmin()
+        && existing().status == 'open'
+        && isValidChatReport(incoming())
+        && incoming().reporterId == existing().reporterId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isValidId(reportId) && isAdmin();
+    }
+
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isAdmin();
+      allow list, create, update, delete: if false;
+    }
+  }
+}

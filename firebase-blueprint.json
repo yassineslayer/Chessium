@@ -1,0 +1,232 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Private user account profile, chess ratings progression, and synced app preferences.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID matching the document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Player display nickname."
+        },
+        "email": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "User email address stored privately for the owner."
+        },
+        "provider": {
+          "type": "string",
+          "enum": ["google", "apple", "password", "unknown"],
+          "maxLength": 20,
+          "description": "Primary authentication provider."
+        },
+        "avatar": { "type": "string", "maxLength": 65000 },
+        "bio": { "type": "string", "maxLength": 240 },
+        "country": { "type": "string", "maxLength": 32 },
+        "botElo": { "type": "number", "description": "Bot progression Elo (100-3500)." },
+        "peakElo": { "type": "number", "description": "Peak bot Elo achieved (100-3500)." },
+        "puzElo": { "type": "number", "description": "Puzzle rating (100-3500)." },
+        "bullet": { "type": "number", "description": "Online Bullet Elo (100-3500)." },
+        "blitz": { "type": "number", "description": "Online Blitz Elo (100-3500)." },
+        "rapid": { "type": "number", "description": "Online Rapid Elo (100-3500)." },
+        "bulletGames": { "type": "number", "description": "Online Bullet games played." },
+        "blitzGames": { "type": "number", "description": "Online Blitz games played." },
+        "rapidGames": { "type": "number", "description": "Online Rapid games played." },
+        "wonBots": { "type": "number", "description": "Count of defeated bots (0-20)." },
+        "puzStreak": { "type": "number", "description": "Daily puzzle streak count." },
+        "lastDailyDate": { "type": "string", "maxLength": 12 },
+        "theme": { "type": "number", "description": "Selected board color theme index." },
+        "pc": { "type": "string", "maxLength": 24 },
+        "dark": { "type": "boolean" },
+        "premove": { "type": "boolean" },
+        "moveInput": { "type": "string", "enum": ["both", "tap", "drag"], "maxLength": 10 },
+        "autoQueen": { "type": "boolean" },
+        "arrows": { "type": "boolean" },
+        "hang": { "type": "boolean" },
+        "threatWarn": { "type": "boolean" },
+        "confirmResign": { "type": "boolean" },
+        "coords": { "type": "boolean" },
+        "legalDots": { "type": "boolean" },
+        "evalBar": { "type": "boolean" },
+        "liveBadges": { "type": "boolean" },
+        "snd": { "type": "boolean" },
+        "vol": { "type": "number" },
+        "vibrate": { "type": "boolean" },
+        "coachId": { "type": "string", "enum": ["nadia", "viktor", "mei", "atlas", "gotham", "magnus", "alexandra", "andrea"], "maxLength": 20 },
+        "coachElo": { "type": "number" },
+        "coachLang": { "type": "string", "enum": ["auto", "ar", "en"], "maxLength": 10 },
+        "voiceAuto": { "type": "boolean" },
+        "uiLang": { "type": "string", "enum": ["en", "ar"], "maxLength": 6 },
+        "backdrop": { "type": "number" },
+        "coordMode": { "type": "string", "enum": ["inside", "outside", "off"], "maxLength": 10 },
+        "soundPack": { "type": "string", "enum": ["wood", "glass", "tournament"], "maxLength": 16 },
+        "confetti": { "type": "boolean" },
+        "winStreak": { "type": "number" },
+        "bestWinStreak": { "type": "number" },
+        "rushBest3": { "type": "number" },
+        "rushBest5": { "type": "number" },
+        "rushBestSurv": { "type": "number" },
+        "leagueXp": { "type": "number" },
+        "badges": { "type": "array", "items": { "type": "string" } },
+        "dailyQuestState": { "type": "string", "maxLength": 64 },
+        "ratingHistory": { "type": "array", "items": { "type": "number" } },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "botElo", "puzElo", "wonBots", "createdAt", "updatedAt"]
+    },
+    "SavedGame": {
+      "title": "SavedGame",
+      "description": "Completed chess game synced from local offline storage or online play.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["play", "train", "coach", "online"],
+          "maxLength": 12
+        },
+        "opponent": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "humanColor": {
+          "type": "string",
+          "enum": ["w", "b"],
+          "maxLength": 2
+        },
+        "result": {
+          "type": "string",
+          "enum": ["win", "loss", "draw"],
+          "maxLength": 8
+        },
+        "pgn": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 12000
+        },
+        "movesCount": {
+          "type": "number"
+        },
+        "tc": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "mode", "opponent", "humanColor", "result", "pgn", "movesCount", "createdAt"]
+    },
+    "ChatReport": {
+      "title": "ChatReport",
+      "description": "User-submitted moderation report for abusive or spam chat messages.",
+      "type": "object",
+      "properties": {
+        "reporterId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reportedName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "roomCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "messageText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "reason": {
+          "type": "string",
+          "enum": ["harassment", "profanity", "spam", "cheating", "other"],
+          "maxLength": 24
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "reviewed", "dismissed"],
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["reporterId", "reportedName", "roomCode", "messageText", "reason", "status", "createdAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public non-PII online rating and leaderboard entry synchronized from verified players.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "country": { "type": "string", "maxLength": 32 },
+        "avatar": { "type": "string", "maxLength": 64 },
+        "verified": { "type": "boolean" },
+        "bullet": { "type": "number" },
+        "blitz": { "type": "number" },
+        "rapid": { "type": "number" },
+        "bulletGames": { "type": "number" },
+        "blitzGames": { "type": "number" },
+        "rapidGames": { "type": "number" },
+        "games": { "type": "number" },
+        "wins": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "bullet", "blitz", "rapid", "bulletGames", "blitzGames", "rapidGames", "games", "wins", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Private user profile, settings, and synced bot/puzzle ratings."
+    },
+    "/users/{userId}/games/{gameId}": {
+      "schema": { "$ref": "#/entities/SavedGame" },
+      "description": "User's saved games history synced between offline IndexedDB/localStorage and cloud."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Public non-PII online leaderboard entries with Bullet, Blitz, and Rapid Elo ratings."
+    },
+    "/chatReports/{reportId}": {
+      "schema": { "$ref": "#/entities/ChatReport" },
+      "description": "Moderation reports submitted by verified players against abusive match chat."
+    }
+  }
+}

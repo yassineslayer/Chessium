@@ -1,0 +1,32 @@
+{
+  "id": "/",
+  "name": "Chessium",
+  "short_name": "Chessium",
+  "description": "Play chess against calibrated Stockfish bots, challenge players online in Bullet, Blitz & Rapid, master 30+ openings, solve 120+ puzzles, and train with an AR/EN AI Coach.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#004da8",
+  "theme_color": "#07080a",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

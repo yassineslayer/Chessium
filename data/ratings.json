@@ -1,0 +1,50 @@
+{
+  "uid:8cmfiEzI7kXTxxYLaeYquQuJsyh1": {
+    "name": "Punhunter",
+    "uid": "8cmfiEzI7kXTxxYLaeYquQuJsyh1",
+    "verified": true,
+    "bullet": 800,
+    "blitz": 800,
+    "rapid": 800,
+    "catGames": {
+      "bullet": 0,
+      "blitz": 0,
+      "rapid": 0
+    },
+    "games": 0,
+    "wins": 0,
+    "updatedAt": 1796439031619
+  },
+  "test_w_1796439049476": {
+    "name": "TestW",
+    "uid": null,
+    "verified": false,
+    "bullet": 800,
+    "blitz": 730,
+    "rapid": 800,
+    "catGames": {
+      "bullet": 0,
+      "blitz": 1,
+      "rapid": 0
+    },
+    "games": 1,
+    "wins": 0,
+    "updatedAt": 1796439049656
+  },
+  "test_b_1796439049476": {
+    "name": "TestB",
+    "uid": null,
+    "verified": false,
+    "bullet": 800,
+    "blitz": 870,
+    "rapid": 800,
+    "catGames": {
+      "bullet": 0,
+      "blitz": 1,
+      "rapid": 0
+    },
+    "games": 1,
+    "wins": 1,
+    "updatedAt": 1796439049656
+  }
+}

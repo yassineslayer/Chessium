@@ -1,0 +1,8 @@
+{
+  "name": "Chessium",
+  "description": "Play chess against calibrated Stockfish bots, compete online in Bullet, Blitz & Rapid, train with an interactive Arabic/English AI & Strategy Coach, solve daily puzzles, and sync progress offline and online.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
