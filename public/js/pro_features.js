@@ -229,19 +229,19 @@ window.CHESSIUM_PRO = (() => {
       xp: 35,
       steps: [
         {
-          fen: "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1",
+          fen: "2k5/8/8/3p4/8/8/4P3/4K3 w - - 0 1",
           side: "w",
           demoSq: "e2",
           demoTargets: ["e3", "e4"],
           promptEn: "On its starting rank, a Pawn can push 1 or 2 squares forward (never backward!). Push e2 two squares to e4.",
           promptAr: "من مربع البداية يستطيع البيدق التقدم خطوة أو خطوتين للأمام (ولا يعود للخلف). ادفع البيدق من e2 إلى e4!",
           expected: "e4",
-          reply: "Kd7",
+          reply: "Kb7",
           explainEn: "Great! Pawns move straight ahead 1 square at a time—or 2 on their very first move.",
           explainAr: "أحسنت! البيدق يتقدم مستقيماً مربعاً واحداً، أو مربعين في حركته الأولى فقط."
         },
         {
-          fen: "8/3k4/8/3p4/4P3/8/8/4K3 w - - 0 2",
+          fen: "8/1k6/8/3p4/4P3/8/8/4K3 w - - 1 2",
           side: "w",
           demoSq: "e4",
           demoTargets: ["d5", "e5"],
@@ -253,13 +253,37 @@ window.CHESSIUM_PRO = (() => {
           explainAr: "ممتاز! البيدق يهدد ويأكل فقط في المربعين القطريين أمامه."
         },
         {
-          fen: "2k5/4P3/8/8/8/8/8/4K3 w - - 0 3",
+          fen: "8/2k5/8/3P4/8/8/8/4K3 w - - 1 3",
           side: "w",
-          demoSq: "e7",
-          demoTargets: ["e8"],
-          promptEn: "When a pawn reaches the last rank, it promotes! Push to e8 and promote to a Queen (e8=Q+).",
-          promptAr: "عند وصول البيدق للصف الأخير يترقّى! ادفع البيدق إلى e8 ورقِّه إلى وزير!",
-          expected: "e8=Q+",
+          demoSq: "d5",
+          demoTargets: ["d6"],
+          promptEn: "Keep marching your passed pawn straight toward the 8th rank! Push d5 to d6.",
+          promptAr: "واصل التقدم بالبيدق السالك نحو الصف الأخير! ادفع d5 إلى d6.",
+          expected: "d6+",
+          reply: "Kb7",
+          explainEn: "Check! The pawn pushes the Black king aside and gets closer to promotion.",
+          explainAr: "كش! البيدق يبعد ملك الأسود ويقترب خطوة من الترقية."
+        },
+        {
+          fen: "8/1k6/3P4/8/8/8/8/4K3 w - - 1 4",
+          side: "w",
+          demoSq: "d6",
+          demoTargets: ["d7"],
+          promptEn: "One step from promotion! Advance your pawn from d6 to d7.",
+          promptAr: "خطوة واحدة تفصلك عن الترقية! تقدّم بالبيدق من d6 إلى d7.",
+          expected: "d7",
+          reply: "Ka7",
+          explainEn: "Now your pawn reaches the last rank next move—get ready to promote!",
+          explainAr: "النقلة القادمة يصل البيدق للصف الثامن—استعد للترقية!"
+        },
+        {
+          fen: "8/k2P4/8/8/8/8/8/4K3 w - - 1 5",
+          side: "w",
+          demoSq: "d7",
+          demoTargets: ["d8"],
+          promptEn: "When a pawn reaches the last rank, it promotes! Push to d8 and promote to a Queen (d8=Q).",
+          promptAr: "عند وصول البيدق للصف الأخير يترقّى! ادفع البيدق إلى d8 ورقِّه إلى وزير!",
+          expected: "d8=Q",
           reply: null,
           explainEn: "Promotion complete! A humble Pawn becomes the mighty Queen.",
           explainAr: "اكتملت الترقية! البيدق البسيط تحوّل إلى أقوى قطعة في الرقعة."
@@ -278,24 +302,24 @@ window.CHESSIUM_PRO = (() => {
       xp: 35,
       steps: [
         {
-          fen: "4k3/8/8/8/8/4P3/3PPP2/4K1N1 w - - 0 1",
+          fen: "8/3k4/4q3/8/8/4P3/3PPP2/4K1N1 w - - 0 1",
           side: "w",
           demoSq: "g1",
           demoTargets: ["f3", "h3"],
           promptEn: "Only the Knight can jump over pawns! Move in an L-shape (2 up, 1 left) from g1 to f3.",
           promptAr: "الحصان هو القطعة الوحيدة التي تقفز فوق البيادق! اقفز على شكل L (خطوتان للأمام وواحدة يساراً) إلى f3.",
           expected: "Nf3",
-          reply: "Kd7",
-          explainEn: "Notice how your Knight jumped right over your own pawn wall! Every Knight move switches square color.",
-          explainAr: "لاحظ كيف قفز الحصان فوق البيادق! كل قفزة حصان تنقله إلى لون مربع مختلف."
+          reply: "Qe5",
+          explainEn: "Notice how your Knight jumped right over your own pawn wall! Black's Queen just stepped into your Knight's range.",
+          explainAr: "لاحظ كيف قفز الحصان فوق البيادق! الآن دخل وزير الأسود في مرمى حصانك."
         },
         {
-          fen: "8/3k4/8/4q3/8/5N2/8/4K3 w - - 0 2",
+          fen: "8/3k4/8/4q3/8/4PN2/3PPP2/4K3 w - - 2 2",
           side: "w",
           demoSq: "f3",
-          demoTargets: ["e5", "g5", "d4", "h4", "d2", "h2"],
-          promptEn: "Capture the enemy Queen on e5 with an L-shaped Knight jump!",
-          promptAr: "التقط وزير الخصم في e5 بقفزة حصان على شكل L!",
+          demoTargets: ["e5", "g5", "d4", "h4", "h2"],
+          promptEn: "Capture the enemy Queen on e5 with an L-shaped Knight jump and give check!",
+          promptAr: "التقط وزير الخصم في e5 بقفزة حصان على شكل L مع كش ملك!",
           expected: "Nxe5+",
           reply: null,
           explainEn: "Boom! Knights thrive in closed positions where other pieces are blocked.",
@@ -315,19 +339,19 @@ window.CHESSIUM_PRO = (() => {
       xp: 35,
       steps: [
         {
-          fen: "4k3/8/8/8/8/8/8/2B1K3 w - - 0 1",
+          fen: "8/2r2k2/8/8/8/8/8/2B1K3 w - - 0 1",
           side: "w",
           demoSq: "c1",
           demoTargets: ["d2", "e3", "f4", "g5", "h6", "b2", "a3"],
-          promptEn: "Bishops glide any distance along open diagonals. Slide your dark-squared Bishop from c1 to f4.",
-          promptAr: "الفيل يتحرك أي مسافة على القطر المفتوح فقط. حرّك فيلك من c1 إلى f4!",
+          promptEn: "Bishops glide any distance along open diagonals. Slide your dark-squared Bishop from c1 to f4 to target the Rook on c7!",
+          promptAr: "الفيل يتحرك أي مسافة على القطر المفتوح فقط. حرّك فيلك من c1 إلى f4 لتهديد القلعة في c7!",
           expected: "Bf4",
-          reply: "Kf7",
-          explainEn: "A Bishop stays on its starting square color forever—open diagonals make it a sniper!",
-          explainAr: "الفيل يبقى دائماً على نفس لون مربعه؛ الأقطار المفتوحة تمنحه قوة كبيرة."
+          reply: "Ke6",
+          explainEn: "A Bishop stays on its starting square color forever—and Black forgot to move the Rook!",
+          explainAr: "الفيل يبقى دائماً على نفس لون مربعه—والأسود نسي إبعاد قلعته!"
         },
         {
-          fen: "8/2r2k2/8/8/5B2/8/8/4K3 w - - 0 2",
+          fen: "8/2r5/4k3/8/5B2/8/8/4K3 w - - 2 2",
           side: "w",
           demoSq: "f4",
           demoTargets: ["e5", "d6", "c7", "g5", "h6", "e3", "g3"],
@@ -426,7 +450,7 @@ window.CHESSIUM_PRO = (() => {
       xp: 40,
       steps: [
         {
-          fen: "4k3/8/8/8/8/8/8/4K3 w - - 0 1",
+          fen: "4k3/p7/8/8/8/8/P7/4K3 w - - 0 1",
           side: "w",
           demoSq: "e1",
           demoTargets: ["d1", "d2", "e2", "f2", "f1"],
@@ -434,20 +458,32 @@ window.CHESSIUM_PRO = (() => {
           promptAr: "الملك يتحرك مربعاً واحداً في أي اتجاه (ولا يدخل في تهديد أبداً). تقدّم إلى e2.",
           expected: "Ke2",
           reply: "Kd7",
-          explainEn: "Great! In the endgame your King becomes an active fighter. Next, see how he stays safe in the opening!",
-          explainAr: "ممتاز! في النهايات يتحول الملك لمقاتل نشط. الآن تعلّم كيف تحميه في الافتتاح بالتبييت!"
+          explainEn: "Great! In the endgame your King becomes an active fighter—keep marching toward the center!",
+          explainAr: "ممتاز! في النهايات يتحول الملك لمقاتل نشط—واصل التقدم نحو الوسط!"
         },
         {
-          fen: "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4",
+          fen: "8/p2k4/8/8/8/8/P3K3/8 w - - 2 2",
           side: "w",
-          demoSq: "e1",
-          demoTargets: ["g1"],
-          promptEn: "Time to CASTLE! Move your King 2 squares toward the h1 rook (e1 → g1) to tuck him safely behind pawns.",
-          promptAr: "وقت التبييت! حرّك الملك مربعين جهة قلعة h1 (من e1 إلى g1) ليختبئ بأمان خلف البيادق.",
-          expected: "O-O",
+          demoSq: "e2",
+          demoTargets: ["d2", "d3", "e3", "f3", "f2", "d1", "e1", "f1"],
+          promptEn: "Activate your King another step up the board! Move from e2 to e3.",
+          promptAr: "نشّط ملكك خطوة أخرى للأمام! تحرّك من e2 إلى e3.",
+          expected: "Ke3",
+          reply: "Kd6",
+          explainEn: "The central squares are calling—one more diagonal or straight step claims d4!",
+          explainAr: "مربعات الوسط قريبة—خطوة واحدة إضافية تسيطر على d4!"
+        },
+        {
+          fen: "8/p7/3k4/8/8/4K3/P7/8 w - - 4 3",
+          side: "w",
+          demoSq: "e3",
+          demoTargets: ["d4", "e4", "f4", "d3", "f3", "d2", "e2", "f2"],
+          promptEn: "Claim the central outpost d4 while keeping safe distance from the Black king.",
+          promptAr: "سيطر على المربع المركزي d4 مع الحفاظ على مسافة آمنة من ملك الأسود.",
+          expected: "Kd4",
           reply: null,
-          explainEn: "Castling moves King + Rook together in one turn—protecting your King and activating your Rook!",
-          explainAr: "التبييت يحرّك الملك والقلعة معاً في نقلة واحدة—يحمي ملكك وينشّط قلعتك!"
+          explainEn: "Perfect! An active centralized King controls key squares and decides pawn endgames.",
+          explainAr: "مثالي! الملك المركزي النشط يسيطر على المربعات الحاسمة ويحسم نهايات البيادق."
         }
       ]
     },
@@ -491,7 +527,7 @@ window.CHESSIUM_PRO = (() => {
           fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
           side: "w",
           demoSq: "e2",
-          demoTargets: ["e4", "d4"],
+          demoTargets: ["e3", "e4"],
           promptEn: "Rule 1 — Open the center! Push your king pawn to e4 to fight for central squares d5 and f5.",
           promptAr: "القاعدة ١ — افتح الوسط! ادفع بيدق الملك إلى e4 للسيطرة على المربعات المركزية.",
           expected: "e4",
@@ -1327,17 +1363,42 @@ window.CHESSIUM_PRO = (() => {
           promptEn: "Slide your king two squares toward the h1 rook to castle kingside (O-O).",
           promptAr: "حرّك ملكك مربعين نحو القلعة h1 لتنفيذ التبييت القصير (O-O).",
           expected: "O-O",
-          reply: null,
-          explainEn: "Awesome! In one move your king hides safely behind pawns and your rook jumps to f1.",
-          explainAr: "ممتاز! بنقلة واحدة اختبأ ملكك بأمان خلف البيادق وقفزت القلعة إلى f1."
+          reply: "O-O",
+          explainEn: "Awesome! In one move your king hides safely behind pawns and your rook jumps to f1—now activate that rook!",
+          explainAr: "ممتاز! بنقلة واحدة اختبأ ملكك بأمان وقفزت القلعة إلى f1—الآن نشّط تلك القلعة!"
         },
+        {
+          fen: "r1bq1rk1/pppp1ppp/2n2n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQ1RK1 w - - 6 5",
+          side: "w",
+          demoSq: "f1",
+          demoTargets: ["e1"],
+          promptEn: "Slide the newly freed Rook from f1 to e1 to support your central e4 pawn!",
+          promptAr: "حرّك القلعة التي تحررت للتو من f1 إلى e1 لدعم بيدق الوسط e4!",
+          expected: "Re1",
+          reply: null,
+          explainEn: "King safety plus Rook activity—that is the true magic of castling.",
+          explainAr: "أمان الملك مع نشاط القلعة—هذه هي الفائدة الحقيقية للتبييت."
+        }
+      ]
+    },
+    {
+      id: "basics_castling_long",
+      category: "pieces",
+      levelEn: "Rules · Long Castle",
+      levelAr: "الأساسيات · التبييت الطويل",
+      titleEn: "Queenside Castling (O-O-O)",
+      titleAr: "التبييت الطويل (O-O-O)",
+      descEn: "Castle to the queenside to shelter your king and launch your rook straight onto the d-file.",
+      descAr: "نفّذ التبييت الطويل لحماية ملكك وإنزال القلعة مباشرة على العمود d النشط.",
+      xp: 35,
+      steps: [
         {
           fen: "r1bqkbnr/ppp1pppp/2n5/3p4/3P4/2NB4/PPPQPPPP/R3K1NR w KQkq - 2 5",
           side: "w",
           demoSq: "e1",
           demoTargets: ["c1"],
-          promptEn: "Now castle queenside (O-O-O) — slide your king two squares left!",
-          promptAr: "الآن نفّذ التبييت الطويل (O-O-O) بتحريك الملك مربعين نحو اليسار!",
+          promptEn: "Castle queenside (O-O-O) — slide your king two squares left toward the a1 rook!",
+          promptAr: "نفّذ التبييت الطويل (O-O-O) بتحريك الملك مربعين نحو اليسار باتجاه القلعة a1!",
           expected: "O-O-O",
           reply: null,
           explainEn: "Perfect! Queenside castling brings the rook straight to the active d-file.",
@@ -2202,6 +2263,839 @@ window.CHESSIUM_PRO = (() => {
           explainAr: "رائع! قاعدة المربع تمنحك حساب سباق البيادق في ثانية واحدة."
         }
       ]
+    },
+    /* === TACTICS (+8) === */
+    {
+      id: "tactic_skewer_bishop",
+      category: "tactics",
+      levelEn: "Tactics · Intermediate",
+      levelAr: "التكتيك · متوسط",
+      titleEn: "Diagonal Bishop Skewer",
+      titleAr: "السيخ القطري بالفيل",
+      descEn: "Use a protected bishop check to force the king aside and win the queen behind it.",
+      descAr: "وجّه كش ملك محمي بالفيل لإجبار الملك على الابتعاد واقتناص الوزير خلفه.",
+      xp: 55,
+      steps: [
+        {
+          fen: "1q6/8/3k4/8/5P2/2B5/8/6K1 w - - 0 1",
+          side: "w",
+          demoSq: "c3",
+          demoTargets: ["e5"],
+          promptEn: "Your f4 pawn guards e5! Slide your Bishop to e5 to skewer the Black King and Queen.",
+          promptAr: "بيدق f4 يحمي مربع e5! حرّك فيلك إلى e5 لعمل سيخ بين الملك والوزير.",
+          expected: "Be5+",
+          reply: "Ke6",
+          explainEn: "Check! The King must step off the diagonal, leaving the Queen defenseless on b8.",
+          explainAr: "كش! يضطر الملك للتحرك ويترك الوزير مكشوفاً على b8."
+        },
+        {
+          fen: "1q6/8/4k3/4B3/5P2/8/8/6K1 w - - 0 2",
+          side: "w",
+          demoSq: "e5",
+          demoTargets: ["b8"],
+          promptEn: "Finish the skewer! Capture the Black Queen on b8.",
+          promptAr: "أكمل السيخ! التقط وزير الأسود على مربع b8.",
+          expected: "Bxb8",
+          reply: null,
+          explainEn: "Clean win! Always scan diagonals where the enemy King stands in front of a Queen or Rook.",
+          explainAr: "مكسب نظيف! افحص دائماً الأقطار التي يقف فيها الملك أمام قطعة ثمينة."
+        }
+      ]
+    },
+    {
+      id: "tactic_decoy_sac",
+      category: "tactics",
+      levelEn: "Tactics · Intermediate",
+      levelAr: "التكتيك · متوسط",
+      titleEn: "Royal Fork on c7",
+      titleAr: "الشوكة الملكية على c7",
+      descEn: "Exploit an uncastled king and exposed corner rook with a classic Knight check on c7.",
+      descAr: "استغل بقاء الملك في الوسط بضربة حصان على c7 تلتقط القلعة في الزاوية.",
+      xp: 55,
+      steps: [
+        {
+          fen: "r3k2r/ppp2ppp/2n5/3N4/8/8/PPP2PPP/R3K2R w KQkq - 0 1",
+          side: "w",
+          demoSq: "d5",
+          demoTargets: ["c7"],
+          promptEn: "Black left c7 undefended! Leap your Knight to c7 to fork the King and the a8 Rook.",
+          promptAr: "مربع c7 غير محمي! اقفز بالحصان إلى c7 لعمل شوكة بين الملك وقلعة a8.",
+          expected: "Nxc7+",
+          reply: "Kd8",
+          explainEn: "Royal fork! Because it's check, Black has no time to save the rook in the corner.",
+          explainAr: "شوكة ملكية! لأنها كش ملك لا يملك الأسود وقتاً لإنقاذ قلعته."
+        },
+        {
+          fen: "r2k3r/ppN2ppp/2n5/8/8/8/PPP2PPP/R3K2R w KQ - 1 2",
+          side: "w",
+          demoSq: "c7",
+          demoTargets: ["a8"],
+          promptEn: "Claim your prize — capture the Rook on a8!",
+          promptAr: "احصد الجائزة — التقط القلعة على مربع a8!",
+          expected: "Nxa8",
+          reply: null,
+          explainEn: "A clean rook up! Always watch the c7/c2 squares when the opponent delays castling.",
+          explainAr: "مكسب قلعة كاملة! راقب دائماً مربعَي c7 وc2 قبل التبييت."
+        }
+      ]
+    },
+    {
+      id: "tactic_discovered_queen",
+      category: "tactics",
+      levelEn: "Tactics · Advanced",
+      levelAr: "التكتيك · متقدم",
+      titleEn: "Discovered Check Wins the Queen",
+      titleAr: "كش مكشوف يربح الوزير",
+      descEn: "Jump your knight aside to unleash a deadly Rook check while attacking the enemy Queen.",
+      descAr: "حرّك الحصان لكشف كش القلعة على العمود e مع مهاجمة الوزير في الوقت نفسه.",
+      xp: 60,
+      steps: [
+        {
+          fen: "4k3/8/8/4N3/1q6/8/4R3/6K1 w - - 0 1",
+          side: "w",
+          demoSq: "e5",
+          demoTargets: ["c6"],
+          promptEn: "Your Rook aims straight at Black's King through the Knight! Move Nc6+ to unleash a discovered check and attack the Queen.",
+          promptAr: "قلعتك تصوّب نحو ملك الأسود عبر الحصان! العب Nc6+ لكشف الكش ومهاجمة الوزير معاً.",
+          expected: "Nc6+",
+          reply: "Qe7",
+          explainEn: "Black blocked the check with the Queen — now capture it for free!",
+          explainAr: "اضطر الأسود لحجب الكش بالوزير — التقطه الآن!"
+        },
+        {
+          fen: "4k3/4q3/2N5/8/8/8/4R3/6K1 w - - 0 2",
+          side: "w",
+          demoSq: "c6",
+          demoTargets: ["e7"],
+          promptEn: "Capture the Black Queen on e7 with your Knight!",
+          promptAr: "التقط وزير الأسود على مربع e7 بالحصان!",
+          expected: "Nxe7",
+          reply: null,
+          explainEn: "Discovered checks are lethal because your moving piece gets a free attack while the King must react.",
+          explainAr: "الكش المكشوف سلاح فتاك لأن القطعة المتحركة تهاجم بحرية أثناء إجبار الملك على الرد."
+        }
+      ]
+    },
+    {
+      id: "tactic_xray_attack",
+      category: "tactics",
+      levelEn: "Tactics · Intermediate",
+      levelAr: "التكتيك · متوسط",
+      titleEn: "X-Ray Back-Rank Deflection",
+      titleAr: "أشعة إكس لكسر الصف الأخير",
+      descEn: "Double rooks on the e-file and sacrifice the front rook so the back rook mates.",
+      descAr: "ضاعف القلاع على العمود e وضحِّ بالقلعة الأمامية لتُتمّ الخلفية الكش مات.",
+      xp: 55,
+      steps: [
+        {
+          fen: "2r3k1/5ppp/8/8/8/3Q4/4RPPP/4R1K1 w - - 0 1",
+          side: "w",
+          demoSq: "e2",
+          demoTargets: ["e8"],
+          promptEn: "Black's back rank is defended only once! Force the issue with Re8+.",
+          promptAr: "الصف الأخير لدى الأسود محمي بقلعة واحدة فقط! اضغط بـ Re8+.",
+          expected: "Re8+",
+          reply: "Rxe8",
+          explainEn: "Deflection worked! Now your second Rook X-rays straight onto e8 with mate.",
+          explainAr: "نجح التضحية والإبعاد! الآن القلعة الثانية تصعد إلى e8 بكش مات."
+        },
+        {
+          fen: "4r1k1/5ppp/8/8/8/3Q4/5PPP/4R1K1 w - - 0 2",
+          side: "w",
+          demoSq: "e1",
+          demoTargets: ["e8"],
+          promptEn: "Recapture on e8 for checkmate!",
+          promptAr: "استعد القلعة على e8 لتحقيق كش مات!",
+          expected: "Rxe8#",
+          reply: null,
+          explainEn: "Checkmate! Always count defenders vs attackers along the back rank.",
+          explainAr: "كش مات! احسب دائماً عدد المهاجمين مقابل المدافعين على الصف الأخير."
+        }
+      ]
+    },
+    {
+      id: "tactic_clearance_sac",
+      category: "tactics",
+      levelEn: "Tactics · Advanced",
+      levelAr: "التكتيك · متقدم",
+      titleEn: "Opera Mate Queen Sacrifice",
+      titleAr: "تضحية الوزير (مات الأوبرا)",
+      descEn: "Sacrifice the Queen on b8 to deflect the knight and open the d-file for Rook + Bishop mate.",
+      descAr: "ضحِّ بالوزير على b8 لإبعاد الحصان وفتح عمود d لكش مات بالقلعة والفيل.",
+      xp: 65,
+      steps: [
+        {
+          fen: "4k2r/p1pn1ppp/8/6B1/4P3/1Q6/PPP2PPP/3R2K1 w - - 0 1",
+          side: "w",
+          demoSq: "b3",
+          demoTargets: ["b8"],
+          promptEn: "Channel Paul Morphy! Sacrifice your Queen with Qb8+ to force the knight off d7.",
+          promptAr: "بأسلوب بول مورفي! ضحِّ بالوزير بـ Qb8+ لإجبار الحصان على مغادرة d7.",
+          expected: "Qb8+",
+          reply: "Nxb8",
+          explainEn: "The d-file just opened wide! Drop the Rook to d8 backed by your g5 Bishop.",
+          explainAr: "انفتح عمود d تماماً! اهبط بالقلعة إلى d8 بحماية فيل g5."
+        },
+        {
+          fen: "1n2k2r/p1p2ppp/8/6B1/4P3/8/PPP2PPP/3R2K1 w - - 0 2",
+          side: "w",
+          demoSq: "d1",
+          demoTargets: ["d8"],
+          promptEn: "Deliver Opera Mate with Rd8#!",
+          promptAr: "نفّذ مات الأوبرا بنقلة Rd8#!",
+          expected: "Rd8#",
+          reply: null,
+          explainEn: "Masterpiece! The Bishop protects d8 and cuts off every escape square.",
+          explainAr: "تحفة فنية! الفيل يحمي القلعة ويغلق جميع مخارج الملك."
+        }
+      ]
+    },
+    {
+      id: "tactic_back_rank_bishop",
+      category: "tactics",
+      levelEn: "Tactics · Intermediate",
+      levelAr: "التكتيك · متوسط",
+      titleEn: "Queen Deflection + Back-Rank Mate",
+      titleAr: "إبعاد الحارس ومات الصف الأخير",
+      descEn: "Deflect the rook guarding the 8th rank to deliver an unstoppable rook checkmate.",
+      descAr: "أبعد القلعة التي تحمي الصف الأخير لتُنهي المباراة بكش مات حاسم.",
+      xp: 60,
+      steps: [
+        {
+          fen: "3r2k1/5ppp/8/8/8/1B6/4QPPP/4R1K1 w - - 0 1",
+          side: "w",
+          demoSq: "e2",
+          demoTargets: ["e8"],
+          promptEn: "Black's rook defends e8 alone! Force a deflection with Qe8+.",
+          promptAr: "قلعة الأسود تحمي e8 وحدها! أجبرها على الابتعاد بنقلة Qe8+.",
+          expected: "Qe8+",
+          reply: "Rxe8",
+          explainEn: "Now capture back on e8 with Rxe8# for instant checkmate!",
+          explainAr: "الآن التقط القلعة بـ Rxe8# لتحقيق كش مات فوري!"
+        },
+        {
+          fen: "4r1k1/5ppp/8/8/8/1B6/5PPP/4R1K1 w - - 0 2",
+          side: "w",
+          demoSq: "e1",
+          demoTargets: ["e8"],
+          promptEn: "Recapture on e8 for checkmate!",
+          promptAr: "استعد على e8 لتحقيق كش مات!",
+          expected: "Rxe8#",
+          reply: null,
+          explainEn: "Decisive deflection! Always count attackers versus defenders on the back rank.",
+          explainAr: "إبعاد حاسم! احسب دائماً المهاجمين مقابل المدافعين على الصف الأخير."
+        }
+      ]
+    },
+    {
+      id: "tactic_arabian_mate",
+      category: "tactics",
+      levelEn: "Tactics · Beginner",
+      levelAr: "التكتيك · مبتدئ",
+      titleEn: "Arabian Corner Checkmate",
+      titleAr: "كش مات الزاوية (المات العربي)",
+      descEn: "Use a Knight protecting the 8th rank to seal the cornered enemy King for mate.",
+      descAr: "استخدم الحصان لحماية القلعة على الصف الأخير وتطويق الملك في الزاوية.",
+      xp: 45,
+      steps: [
+        {
+          fen: "7k/5ppp/5N2/8/8/8/1R4PP/6K1 w - - 0 1",
+          side: "w",
+          demoSq: "b2",
+          demoTargets: ["b8"],
+          promptEn: "Your Knight on f6 controls g8 and h7! Lift your Rook straight to b8 for checkmate.",
+          promptAr: "حصانك على f6 يغلق g8 وh7! اصعد بالقلعة إلى b8 لتحقيق كش مات.",
+          expected: "Rb8#",
+          reply: null,
+          explainEn: "Spotless! Knight + Rook corner mates win countless endgames.",
+          explainAr: "مثالية! تعاون الحصان والقلعة ضد ملك الزاوية يحسم كثيراً من المباريات."
+        }
+      ]
+    },
+    {
+      id: "tactic_boden_mate",
+      category: "tactics",
+      levelEn: "Tactics · Intermediate",
+      levelAr: "التكتيك · متوسط",
+      titleEn: "Boden's Double-Bishop Mate",
+      titleAr: "مات بودن بالفيلين",
+      descEn: "Crisscross both bishops onto the castled queenside king for an unforgettable mate.",
+      descAr: "اقطع كل مربعات هروب الملك المبيّت طويلًا بتقاطع الفيلين.",
+      xp: 55,
+      steps: [
+        {
+          fen: "2kr4/p2p4/8/4B3/8/8/PPP5/2K2B2 w - - 0 1",
+          side: "w",
+          demoSq: "f1",
+          demoTargets: ["a6"],
+          promptEn: "Your e5 Bishop already guards b8 and d6! Swing the other Bishop to a6 for instant mate.",
+          promptAr: "فيل e5 يحاصر b8 وd6! وجّه الفيل الآخر إلى a6 لتحقيق كش مات فوري.",
+          expected: "Ba6#",
+          reply: null,
+          explainEn: "Boden's Mate! Opposite-colored diagonal slicing leaves the king zero safe squares.",
+          explainAr: "مات بودن! تقاطع الفيلين على أقطار معاكسة يخنق الملك تماماً."
+        }
+      ]
+    },
+
+    /* === MIDDLEGAME (+10) === */
+    {
+      id: "mid_outpost_knight",
+      category: "middlegame",
+      levelEn: "Middlegame · Strategy",
+      levelAr: "وسط اللعب · استراتيجية",
+      titleEn: "Plant a Knight Outpost",
+      titleAr: "تثبيت الحصان في موقع متقدم",
+      descEn: "Anchor your knight deep on e5 where no enemy pawn can kick it away.",
+      descAr: "ثبّت حصانك في مربع e5 المركزي لتفرض ضغطاً خانقاً على معسكر الخصم.",
+      xp: 50,
+      steps: [
+        {
+          fen: "r1bq1rk1/pp2bppp/2n1pn2/3p4/2PP4/2N2NP1/PP2PPBP/R1BQ1RK1 w - - 0 8",
+          side: "w",
+          demoSq: "f3",
+          demoTargets: ["e5"],
+          promptEn: "Jump your Knight to the commanding central outpost on e5!",
+          promptAr: "اقفز بحصانك إلى الموقع المتقدم القوي في وسط الرقعة على e5!",
+          expected: "Ne5",
+          reply: "Nxe5",
+          explainEn: "Black traded Knights — recapture with your pawn to seize space and drive the f6 knight back!",
+          explainAr: "بادل الأسود الحصانين — استعد بالبيدق لكسب المساحة وإبعاد حصان f6!"
+        },
+        {
+          fen: "r1bq1rk1/pp2bppp/4pn2/3pn3/2PP4/2N3P1/PP2PPBP/R1BQ1RK1 w - - 0 9",
+          side: "w",
+          demoSq: "d4",
+          demoTargets: ["e5"],
+          promptEn: "Recapture with dxe5 to gain a fierce space advantage!",
+          promptAr: "استعد ببيدق d4 على e5 لفرض أفضلية المساحة!",
+          expected: "dxe5",
+          reply: null,
+          explainEn: "Strong! Even when an outpost piece gets traded, your recapturing pawn often wins you the center.",
+          explainAr: "ممتاز! حتى عند تبادل الحصان المتقدم يمنحك البيدق سيطرة قوية على الوسط."
+        }
+      ]
+    },
+    {
+      id: "mid_open_file_rook",
+      category: "middlegame",
+      levelEn: "Middlegame · Rooks",
+      levelAr: "وسط اللعب · القلاع",
+      titleEn: "Claim the Open e-File",
+      titleAr: "السيطرة على العمود المفتوح",
+      descEn: "Bring your rook to the central file before your opponent contests it.",
+      descAr: "ادفع قلعتك إلى العمود المركزي المفتوح لتفرض المبادرة في وسط اللعب.",
+      xp: 45,
+      steps: [
+        {
+          fen: "r4rk1/ppp2ppp/2n1bn2/3p4/3P4/2N1PN2/PPP2PPP/R2Q1RK1 w - - 0 10",
+          side: "w",
+          demoSq: "f1",
+          demoTargets: ["e1"],
+          promptEn: "Activate your Rook onto the central e-file with Re1!",
+          promptAr: "نشّط قلعتك على العمود المركزي e بنقلة Re1!",
+          expected: "Re1",
+          reply: "Rfe8",
+          explainEn: "Now your pieces coordinate smoothly around the center — prepare e4 or Ne5!",
+          explainAr: "الآن تتناسق قطعك حول الوسط — مهّد لدفعة e4 أو قفزة Ne5!"
+        },
+        {
+          fen: "r3r1k1/ppp2ppp/2n1bn2/3p4/3P4/2N1PN2/PPP2PPP/R2QR1K1 w - - 2 11",
+          side: "w",
+          demoSq: "f3",
+          demoTargets: ["e5"],
+          promptEn: "Anchor your Knight on e5 to tighten central control.",
+          promptAr: "ثبّت حصانك على e5 لإحكام السيطرة على الوسط.",
+          expected: "Ne5",
+          reply: null,
+          explainEn: "Great middlegame harmony: Rooks belong on central/open files supporting your active minor pieces.",
+          explainAr: "تناسق رائع في وسط اللعب: القلاع تنشط على الأعمدة المفتوحة وتدعم القطع الخفيفة."
+        }
+      ]
+    },
+    {
+      id: "mid_pawn_break",
+      category: "middlegame",
+      levelEn: "Middlegame · Structure",
+      levelAr: "وسط اللعب · البيادق",
+      titleEn: "Central Pawn Break & Pin",
+      titleAr: "كسر الوسط والربط",
+      descEn: "Use timely pawn tension in the center to open lines for your developing pieces.",
+      descAr: "استغل التوتر في الوسط لفتح الخطوط أمام قطعك قبل الهجوم.",
+      xp: 45,
+      steps: [
+        {
+          fen: "rnbq1rk1/pp2bppp/4pn2/2pp4/2PP4/2N2N2/PP2PPPP/R1BQKB1R w KQ - 0 6",
+          side: "w",
+          demoSq: "c4",
+          demoTargets: ["d5"],
+          promptEn: "Release the tension in the center cleanly with cxd5!",
+          promptAr: "افتح التوتر في الوسط بطريقة سليمة بنقلة cxd5!",
+          expected: "cxd5",
+          reply: "exd5",
+          explainEn: "Now Black's c8-bishop diagonal opened, while your dark-squared bishop can pin the f6 knight!",
+          explainAr: "الآن اربط حصان f6 بوزير الأسود لفرض ضغط فوري على الوسط!"
+        },
+        {
+          fen: "rnbq1rk1/pp2bppp/5n2/2pp4/3P4/2N2N2/PP2PPPP/R1BQKB1R w KQ - 0 7",
+          side: "w",
+          demoSq: "c1",
+          demoTargets: ["g5"],
+          promptEn: "Pin the f6 knight with Bg5!",
+          promptAr: "اربط حصان f6 بنقلة Bg5!",
+          expected: "Bg5",
+          reply: null,
+          explainEn: "Textbook Carlsbad/QGD middlegame plan: open lines, pin f6, and pressure d5!",
+          explainAr: "خطة نموذجية في وسط اللعب: افتح الخطوط، اربط f6، واضغط على d5!"
+        }
+      ]
+    },
+    {
+      id: "mid_bishop_pair",
+      category: "middlegame",
+      levelEn: "Middlegame · Strategy",
+      levelAr: "وسط اللعب · استراتيجية",
+      titleEn: "Open the Center with e4",
+      titleAr: "فتح الوسط بدفعة e4",
+      descEn: "When both bishops aim at the kingside, blast the center open with e4.",
+      descAr: "عندما تنشط فيلاك نحو جناح الملك، افتح الوسط بدفعة e4 القوية.",
+      xp: 50,
+      steps: [
+        {
+          fen: "r2q1rk1/ppp2ppp/2nb1n2/3p4/3P4/2NBPN2/PPP2PPP/R2Q1RK1 w - - 0 8",
+          side: "w",
+          demoSq: "e3",
+          demoTargets: ["e4"],
+          promptEn: "Your pieces are fully developed! Strike the center with e4.",
+          promptAr: "قطعك مطوّرة بالكامل! اضرب الوسط بدفعة e4.",
+          expected: "e4",
+          reply: "dxe4",
+          explainEn: "Recapture with the Knight to keep both Bishops alive and dominating the open diagonals!",
+          explainAr: "استعد بالحصان لإبقاء الفيلين نشطين على الأقطار المفتوحة!"
+        },
+        {
+          fen: "r2q1rk1/ppp2ppp/2nb1n2/8/3Pp3/2NB1N2/PPP2PPP/R2Q1RK1 w - - 0 9",
+          side: "w",
+          demoSq: "c3",
+          demoTargets: ["e4"],
+          promptEn: "Recapture cleanly with Nxe4!",
+          promptAr: "استعد البيدق بـ Nxe4!",
+          expected: "Nxe4",
+          reply: null,
+          explainEn: "Awesome! Open centers reward piece activity and the bishop pair.",
+          explainAr: "رائع! الوسط المفتوح يكافئ نشاط القطع وثنائية الفيل."
+        }
+      ]
+    },
+    {
+      id: "mid_prophylaxis",
+      category: "middlegame",
+      levelEn: "Middlegame · Defense",
+      levelAr: "وسط اللعب · وقاية",
+      titleEn: "Prophylaxis: Stop Threats First",
+      titleAr: "التفكير الوقائي وإحباط خطة الخصم",
+      descEn: "Before launching your attack, prevent annoying pins like ...Bg4 and keep your bishop safe.",
+      descAr: "قبل بدء الهجوم امنع ربط ...Bg4 وحافظ على سلامة فيلك القوي.",
+      xp: 45,
+      steps: [
+        {
+          fen: "r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 2 6",
+          side: "w",
+          demoSq: "h2",
+          demoTargets: ["h3"],
+          promptEn: "Black wants ...Bg4 pinning your knight! Play the calm prophylactic move h3.",
+          promptAr: "ينوي الأسود لعب ...Bg4 لربط حصانك! امنعه بالنقلة الوقائية الهادئة h3.",
+          expected: "h3",
+          reply: "Be6",
+          explainEn: "Now tuck your strong bishop back to b3 so trading gives you an open a-file!",
+          explainAr: "الآن تراجع بفيلك إلى b3 ليبقى فاعلاً ويمسك وتر f7!"
+        },
+        {
+          fen: "r2q1rk1/ppp2ppp/2npbn2/2b1p3/2B1P3/2NP1N1P/PPP2PP1/R1BQ1RK1 w - - 3 7",
+          side: "w",
+          demoSq: "c4",
+          demoTargets: ["b3"],
+          promptEn: "Retreat calmly to b3, keeping tension on e6 and f7.",
+          promptAr: "تراجع بهدوء إلى b3 للحفاظ على ضغط القطر الطويل.",
+          expected: "Bb3",
+          reply: null,
+          explainEn: "Grandmaster habit: always ask 'What is my opponent threatening next?' before moving.",
+          explainAr: "عادة الأساتذة الكبار: اسأل دائماً «ماذا يخطط خصمي؟» قبل كل نقلة."
+        }
+      ]
+    },
+    {
+      id: "mid_minority_attack",
+      category: "middlegame",
+      levelEn: "Middlegame · Structure",
+      levelAr: "وسط اللعب · هيكل البيادق",
+      titleEn: "Solidify the Pawn Chain",
+      titleAr: "دعم سلسلة البيادق والسيطرة",
+      descEn: "Maintain a strong central pawn chain while keeping your light-squared bishop active.",
+      descAr: "حافظ على تماسك سلسلة البيادق المركزية وافتح طريق فيلك نحو الميدان.",
+      xp: 45,
+      steps: [
+        {
+          fen: "r2q1rk1/pp3ppp/2nbpn2/2pp4/2PP4/2N1PN2/PP3PPP/R1BQ1RK1 w - - 0 9",
+          side: "w",
+          demoSq: "b2",
+          demoTargets: ["b3"],
+          promptEn: "Prepare Bb2 to fianchetto your bishop onto the long diagonal with b3!",
+          promptAr: "مهّد لتطوير الفيل على القطر الطويل بنقلة b3!",
+          expected: "b3",
+          reply: "cxd4",
+          explainEn: "Recapture with exd4 — keep your central d4 outpost solid and open the e-file!",
+          explainAr: "استعد ببيدق e3 لتحافظ على قوة الوسط وتفتح العمود e!"
+        },
+        {
+          fen: "r2q1rk1/pp3ppp/2nbpn2/3p4/2Pp4/1PN1PN2/P4PPP/R1BQ1RK1 w - - 0 10",
+          side: "w",
+          demoSq: "e3",
+          demoTargets: ["d4"],
+          promptEn: "Recapture with exd4 to unleash your c1 bishop!",
+          promptAr: "استعد ببيدق e3 على d4 لإطلاق فيل c1!",
+          expected: "exd4",
+          reply: null,
+          explainEn: "Nice positional play! Pawn recaptures toward the center create open files and safe anchors.",
+          explainAr: "أداء موضعي ممتاز! استعادة البيادق باتجاه الوسط تخلق أعمدة مفتوحة."
+        }
+      ]
+    },
+    {
+      id: "mid_weak_squares",
+      category: "middlegame",
+      levelEn: "Middlegame · Maneuver",
+      levelAr: "وسط اللعب · مناورة",
+      titleEn: "Re-route & Build a Center",
+      titleAr: "إعادة توجيه الحصان وتدعيم المركز",
+      descEn: "In closed French-style chains, reinforce d4 with c3 and maneuver knights toward the kingside.",
+      descAr: "في الوضعيات المغلقة عزّز بيدق d4 بـ c3 ووجّه حصانك نحو جناح الملك.",
+      xp: 50,
+      steps: [
+        {
+          fen: "r1bq1rk1/pp1nbppp/2p1p3/3pP3/3P4/2NB1N2/PPP2PPP/R2Q1RK1 w - - 0 9",
+          side: "w",
+          demoSq: "c3",
+          demoTargets: ["e2"],
+          promptEn: "Make room for c3! Reroute the c3 knight to e2 so you can reinforce d4.",
+          promptAr: "أفسح المجال لبيدق c3! وجّه الحصان إلى e2 لتدعيم مربع d4.",
+          expected: "Ne2",
+          reply: "c5",
+          explainEn: "Black hits d4 immediately! Lock down the chain with c3.",
+          explainAr: "هاجم الأسود بيدق d4! ثبّت السلسلة الآن بنقلة c3."
+        },
+        {
+          fen: "r1bq1rk1/pp1nbppp/4p3/2ppP3/3P4/3B1N2/PPP1NPPP/R2Q1RK1 w - - 0 10",
+          side: "w",
+          demoSq: "c2",
+          demoTargets: ["c3"],
+          promptEn: "Support your d4 pawn chain firmly with c3!",
+          promptAr: "ادعم سلسلة البيادق بثبات عبر c3!",
+          expected: "c3",
+          reply: null,
+          explainEn: "Textbook maneuvering! Now your knight can hop to f4 or g3 to target Black's kingside.",
+          explainAr: "مناورة نموذجية! يمكن لحصانك الآن الانتقال إلى f4 أو g3 لمهاجمة الملك."
+        }
+      ]
+    },
+    {
+      id: "mid_trade_when_ahead",
+      category: "middlegame",
+      levelEn: "Middlegame · Conversion",
+      levelAr: "وسط اللعب · حسم الأفضلية",
+      titleEn: "Contest & Simplify Open Files",
+      titleAr: "منافسة الأعمدة المفتوحة والتبسيط",
+      descEn: "Use rook centralization and timely trades to neutralize counterplay.",
+      descAr: "استفد من مركزية القلاع والتبسيط المحسوب لإزالة فرص الخصم.",
+      xp: 45,
+      steps: [
+        {
+          fen: "r4rk1/ppp2ppp/3q4/3p4/3P4/3Q4/PPP2PPP/R4RK1 w - - 0 1",
+          side: "w",
+          demoSq: "f1",
+          demoTargets: ["e1"],
+          promptEn: "Seize the open e-file immediately with Rfe1!",
+          promptAr: "سيطر على العمود المفتوح فوراً بنقلة Rfe1!",
+          expected: "Rfe1",
+          reply: "Rfe8",
+          explainEn: "Trade off the opposing rook on e8 to simplify smoothly into an easier endgame.",
+          explainAr: "بادل القلعة المنافسة لتبسيط الوضعية نحو نهاية أسهل."
+        },
+        {
+          fen: "r3r1k1/ppp2ppp/3q4/3p4/3P4/3Q4/PPP2PPP/R3R1K1 w - - 2 2",
+          side: "w",
+          demoSq: "e1",
+          demoTargets: ["e8"],
+          promptEn: "Exchange rooks cleanly with Rxe8+!",
+          promptAr: "بادل القلاع بـ Rxe8+!",
+          expected: "Rxe8+",
+          reply: "Rxe8",
+          explainEn: "Solid technique: trading removes tactical tricks when converting or defending.",
+          explainAr: "أسلوب متين: التبسيط السليم يقلل التعقيدات والمفاجآت التكتيكية."
+        }
+      ]
+    },
+    {
+      id: "mid_centralize_queen",
+      category: "middlegame",
+      levelEn: "Middlegame · Coordination",
+      levelAr: "وسط اللعب · تناسق القطع",
+      titleEn: "Trade the Active Bishop",
+      titleAr: "تحييد فيل الخصم النشط",
+      descEn: "Challenge the opponent's strongest attacking bishop while opening the f-file for your rook.",
+      descAr: "تحدَّ أقوى فيل مهاجم لدى الخصم مع فتح عمود f لقلعتك.",
+      xp: 45,
+      steps: [
+        {
+          fen: "r2q1rk1/ppp2ppp/2n2n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 7",
+          side: "w",
+          demoSq: "c1",
+          demoTargets: ["e3"],
+          promptEn: "Neutralize Black's pressure on f2 by challenging their c5 Bishop with Be3!",
+          promptAr: "أزل ضغط الأسود على f2 بتحدي فيل c5 بنقلة Be3!",
+          expected: "Be3",
+          reply: "Bxe3",
+          explainEn: "Recapture with the f-pawn — your f-file opens straight onto f7 for your Rook!",
+          explainAr: "استعد ببيدق f — سيُفتح عمود f لقلعتك ضد مربع f7 مباشرة!"
+        },
+        {
+          fen: "r2q1rk1/ppp2ppp/2n2n2/4p3/2B1P3/2NPbN2/PPP2PPP/R2Q1RK1 w - - 0 8",
+          side: "w",
+          demoSq: "f2",
+          demoTargets: ["e3"],
+          promptEn: "Recapture with fxe3 to activate your Rook along the half-open f-file!",
+          promptAr: "استعد ببيدق f2 لتنشيط قلعتك على العمود شبه المفتوح!",
+          expected: "fxe3",
+          reply: null,
+          explainEn: "Don't fear 'doubled' pawns when they reinforce the center and open an attacking file for your Rook.",
+          explainAr: "لا تخف من البيادق المزدوجة عندما تدعم الوسط وتفتح عموداً للهجوم!"
+        }
+      ]
+    },
+    {
+      id: "mid_king_safety",
+      category: "middlegame",
+      levelEn: "Middlegame · King Safety",
+      levelAr: "وسط اللعب · أمان الملك",
+      titleEn: "Castle Early & Lock the Center",
+      titleAr: "التبييت المبكر وتأمين الوسط",
+      descEn: "Get your King out of the center first, then reinforce your e4 pawn smoothly.",
+      descAr: "أبعد ملكك عن وسط الرقعة مبكراً ثم ادعم بيدق e4 بثبات.",
+      xp: 40,
+      steps: [
+        {
+          fen: "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+          side: "w",
+          demoSq: "e1",
+          demoTargets: ["g1"],
+          promptEn: "Before pushing more pawns, tuck your King into safety with O-O!",
+          promptAr: "قبل تحريك المزيد من البيادق، أمّن ملكك بالتبييت O-O!",
+          expected: "O-O",
+          reply: "O-O",
+          explainEn: "Now stabilize your center with d3 so your c1 bishop joins the game!",
+          explainAr: "الآن ثبّت الوسط بنقلة d3 ليدخل فيلك c1 إلى المعركة!"
+        },
+        {
+          fen: "r1bq1rk1/pppp1ppp/2n2n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQ1RK1 w - - 6 5",
+          side: "w",
+          demoSq: "d2",
+          demoTargets: ["d3"],
+          promptEn: "Play d3 to defend e4 and open the diagonal for your dark-squared bishop.",
+          promptAr: "العب d3 لحماية e4 وفتح قطر الفيل.",
+          expected: "d3",
+          reply: null,
+          explainEn: "Rock-solid opening-to-middlegame transition: safe King, protected center, free bishops!",
+          explainAr: "انتقال مثالي من الافتتاح إلى وسط اللعب: ملك آمن، وسط محمي، وفيلة نشطة!"
+        }
+      ]
+    },
+
+    /* === ENDGAMES (+6) === */
+    {
+      id: "endgame_queen_mate",
+      category: "endgame",
+      levelEn: "Endgame · Essential Mate",
+      levelAr: "النهايات · كش مات أساسي",
+      titleEn: "Queen & King Checkmate",
+      titleAr: "كش مات بالوزير والملك",
+      descEn: "Deliver the decisive kiss-of-death mate with your King supporting the Queen.",
+      descAr: "نفّذ كش مات الوزير المدعوم بالملك دون الوقوع في مأزق التعادل (Stalemate).",
+      xp: 40,
+      steps: [
+        {
+          fen: "7k/5Q2/5K2/8/8/8/8/8 w - - 0 1",
+          side: "w",
+          demoSq: "f7",
+          demoTargets: ["g7"],
+          promptEn: "Your King guards g7! Slide the Queen right in front of the Black King for checkmate.",
+          promptAr: "ملكك يحمي مربع g7! قرّب الوزير أمام ملك الأسود لتحقيق كش مات.",
+          expected: "Qg7#",
+          reply: null,
+          explainEn: "Clean! Always double-check it's CHECK before stepping in so you never stalemate.",
+          explainAr: "رائع! تأكد دائماً أن النقلة كش ملك لتفادي التعادل بالخنق."
+        }
+      ]
+    },
+    {
+      id: "endgame_philidor",
+      category: "endgame",
+      levelEn: "Endgame · Defense",
+      levelAr: "النهايات · دفاع",
+      titleEn: "Active King & Rook Recapture",
+      titleAr: "نشاط الملك في نهايات القلاع",
+      descEn: "In rook endings, keep your King active and stop enemy infiltration quickly.",
+      descAr: "في نهايات القلاع استخدم ملكك بفاعلية لإيقاف اختراق الخصم.",
+      xp: 50,
+      steps: [
+        {
+          fen: "8/4k3/4R3/4p3/8/8/4K3/4r3 b - - 0 1",
+          side: "b",
+          demoSq: "e7",
+          demoTargets: ["e6"],
+          promptEn: "White sacrificed blindly on e6! Capture the hanging Rook with your King (Kxe6).",
+          promptAr: "أخطأ الأبيض باللعب على e6! التقط القلعة بملكك فوراً (Kxe6).",
+          expected: "Kxe6",
+          reply: null,
+          explainEn: "Active kings decide rook endgames — grab checks and loose pieces immediately!",
+          explainAr: "نشاط الملك يحسم نهايات القلاع — التقط القطع المكشوفة فوراً!"
+        }
+      ]
+    },
+    {
+      id: "endgame_passed_pawn",
+      category: "endgame",
+      levelEn: "Endgame · Conversion",
+      levelAr: "النهايات · ترقية البيدق",
+      titleEn: "Promote & Centralize the Queen",
+      titleAr: "الترقية والسيطرة بالوزير",
+      descEn: "Promote your passed pawn cleanly, then give a centralizing check to dominate the board.",
+      descAr: "رقِّ بيدقك السالك ثم وجّه كش ملك يضع الوزير في وسط الرقعة.",
+      xp: 45,
+      steps: [
+        {
+          fen: "8/1P3k2/8/8/8/8/6P1/6K1 w - - 0 1",
+          side: "w",
+          demoSq: "b7",
+          demoTargets: ["b8"],
+          promptEn: "Black's king is far too late! Push to b8 and promote to a Queen (b8=Q).",
+          promptAr: "ملك الأسود بعيد جداً! ادفع البيدق إلى b8 ورقِّه إلى وزير!",
+          expected: "b8=Q",
+          reply: "Kf6",
+          explainEn: "Now check with Qf4+ to activate your Queen and shield your kingside pawns!",
+          explainAr: "الآن وجّه كشاً بـ Qf4+ لتفعيل الوزير وحماية بيادقك!"
+        },
+        {
+          fen: "1Q6/8/5k2/8/8/8/6P1/6K1 w - - 1 2",
+          side: "w",
+          demoSq: "b8",
+          demoTargets: ["f4"],
+          promptEn: "Centralize your new Queen with Qf4+!",
+          promptAr: "مركِز وزيرك الجديد بكش ملك على f4!",
+          expected: "Qf4+",
+          reply: null,
+          explainEn: "Perfect conversion! An active Queen cuts off the enemy King and ends the game fast.",
+          explainAr: "حسم مثالي! الوزير النشط يقطع طريق الملك المنافس ويحسم المباراة بسرعة."
+        }
+      ]
+    },
+    {
+      id: "endgame_rook_behind",
+      category: "endgame",
+      levelEn: "Endgame · Tarrasch's Rule",
+      levelAr: "النهايات · قاعدة تاراش",
+      titleEn: "Rook Behind the Passed Pawn",
+      titleAr: "القلعة خلف البيدق السالك",
+      descEn: "Back up your passed pawn from behind so promotion arrives with deadly force.",
+      descAr: "ضع القلعة خلف بيدقك السالك لتهيئ ترقية قاتلة في الصف الأخير.",
+      xp: 50,
+      steps: [
+        {
+          fen: "6k1/1P6/6K1/8/8/8/8/1R6 w - - 0 1",
+          side: "w",
+          demoSq: "b7",
+          demoTargets: ["b8"],
+          promptEn: "Your Rook defends b8 from behind! Promote straight into checkmate (b8=Q#).",
+          promptAr: "قلعتك تحمي مربع b8 من الخلف! رقِّ البيدق مباشرة إلى كش مات (b8=Q#)!",
+          expected: "b8=Q#",
+          reply: null,
+          explainEn: "Tarrasch's Rule in action: Rooks belong BEHIND passed pawns—yours and your opponent's!",
+          explainAr: "قاعدة تاراش الذهبية: القلعة مكانها خلف البيدق السالك سواء كان لك أو لخصمك!"
+        }
+      ]
+    },
+    {
+      id: "endgame_active_king",
+      category: "endgame",
+      levelEn: "Endgame · Fundamentals",
+      levelAr: "النهايات · أساسيات",
+      titleEn: "Sprint Your King to the Center",
+      titleAr: "إيقاظ الملك نحو الوسط في النهايات",
+      descEn: "Once queens leave the board, your King becomes a powerful fighting piece—centralize immediately!",
+      descAr: "عند اختفاء الوزراء يتحول الملك إلى مقاتل رئيسي — أسرع به إلى الوسط!",
+      xp: 45,
+      steps: [
+        {
+          fen: "8/5ppp/8/4k3/8/4P3/5PPP/6K1 w - - 0 1",
+          side: "w",
+          demoSq: "g1",
+          demoTargets: ["f1"],
+          promptEn: "Black's King is already dominating the center! Begin marching immediately with Kf1.",
+          promptAr: "ملك الأسود يتقدم نحو الوسط! ابدأ السباق فوراً بنقلة Kf1.",
+          expected: "Kf1",
+          reply: "Kd5",
+          explainEn: "Keep marching straight to e2 toward the center squares!",
+          explainAr: "واصل التقدم مباشرة نحو e2 ومربعات الوسط!"
+        },
+        {
+          fen: "8/5ppp/8/3k4/8/4P3/5PPP/5K2 w - - 2 2",
+          side: "w",
+          demoSq: "f1",
+          demoTargets: ["e2"],
+          promptEn: "Step into e2 to contest the center!",
+          promptAr: "تقدّم إلى e2 لمنافسة السيطرة على الوسط!",
+          expected: "Ke2",
+          reply: null,
+          explainEn: "Remember: in the endgame, an idle King loses pawns and games.",
+          explainAr: "تذكّر: في النهايات، الملك الكسول يخسر البيادق والمباراة."
+        }
+      ]
+    },
+    {
+      id: "endgame_opposition_win",
+      category: "endgame",
+      levelEn: "Endgame · Opposition",
+      levelAr: "النهايات · المقابلة",
+      titleEn: "Winning King & Pawn Opposition",
+      titleAr: "الفوز بالمقابلة في نهاية الملك والبيدق",
+      descEn: "Keep your King ahead of your pawn and push decisively when seizing the key squares.",
+      descAr: "ابقَ بملكك أمام البيدق ثم ادفع البيدق في التوقيت الدقيق لفرض الترقية.",
+      xp: 55,
+      steps: [
+        {
+          fen: "4k3/8/4K3/4P3/8/8/8/8 w - - 0 1",
+          side: "w",
+          demoSq: "e6",
+          demoTargets: ["d6"],
+          promptEn: "Step sideways to d6 to keep the opposition and prepare e6!",
+          promptAr: "تحرّك جانبياً إلى d6 للحفاظ على التفوق والتمهيد لدفعة e6!",
+          expected: "Kd6",
+          reply: "Kd8",
+          explainEn: "Now push e6! Because your King is ahead, Black cannot block the promotion.",
+          explainAr: "الآن ادفع e6! طالما ملكك متقدم فلن يستطيع الأسود إيقاف الترقية."
+        },
+        {
+          fen: "3k4/8/3K4/4P3/8/8/8/8 w - - 2 2",
+          side: "w",
+          demoSq: "e5",
+          demoTargets: ["e6"],
+          promptEn: "Advance the pawn to e6 with total control!",
+          promptAr: "ادفع البيدق إلى e6 مع سيطرة كاملة على مربع الترقية!",
+          expected: "e6",
+          reply: "Ke8",
+          explainEn: "After e6 Ke8 e7 Kf7 Kd7 promotes cleanly! Key squares win every King + Pawn ending.",
+          explainAr: "ممتاز! بعد e7 ثم Kd7 تصبح الترقية مضمونة تماماً."
+        }
+      ]
     }
   ];
 
@@ -2464,6 +3358,202 @@ window.CHESSIUM_PRO = (() => {
       .slice(0, 15);
   }
 
+  /* ---------- Calibrated Real-Elo Bot Engine & Move Selector ---------- */
+  function getCalibratedBotProfile(bot = {}) {
+    const elo = Math.max(400, Math.min(3190, Number(bot?.e ?? bot?.elo ?? 1500) || 1500));
+    if (elo <= 550) {
+      return { mode: "multipv", elo, depth: 2, multipv: 8, maxDrop: 340, temp: 195, blunder: 0.25, spotMate: 0.58, tactLock: 9999, ms: Number(bot?.ms) || 260 };
+    }
+    if (elo <= 950) {
+      return { mode: "multipv", elo, depth: 3, multipv: 6, maxDrop: 170, temp: 92, blunder: 0.11, spotMate: 0.85, tactLock: 350, ms: Number(bot?.ms) || 320 };
+    }
+    if (elo <= 1250) {
+      return { mode: "multipv", elo, depth: 5, multipv: 4, maxDrop: 85, temp: 42, blunder: 0.035, spotMate: 0.96, tactLock: 180, ms: Number(bot?.ms) || 400 };
+    }
+    if (elo <= 1650) {
+      return { mode: "multipv", elo, depth: 7, multipv: 4, maxDrop: 44, temp: 20, blunder: 0.01, spotMate: 0.99, tactLock: 85, ms: Number(bot?.ms) || 720 };
+    }
+    if (elo <= 1960) {
+      return { mode: "multipv", elo, depth: 8, multipv: 3, maxDrop: 24, temp: 10, blunder: 0, spotMate: 1, tactLock: 42, ms: Number(bot?.ms) || 980 };
+    }
+    if (elo <= 2120) {
+      return { mode: "multipv", elo, depth: 9, multipv: 3, maxDrop: 16, temp: 7, blunder: 0, spotMate: 1, tactLock: 32, ms: Number(bot?.ms) || 1140 };
+    }
+    if (elo < 2600) {
+      return { mode: "multipv", elo, depth: 9, multipv: 3, maxDrop: 12, temp: 5, blunder: 0, spotMate: 1, tactLock: 24, ms: Number(bot?.ms) || 1350 };
+    }
+    return {
+      mode: "full",
+      elo,
+      multipv: 1,
+      uciLimitStrength: false,
+      ms: Math.max(1500, Number(bot?.ms) || 1950)
+    };
+  }
+
+  function pickCalibratedCandidate(candsInput, bot = {}, rng = Math.random) {
+    const rawList = candsInput instanceof Map
+      ? [...candsInput.values()]
+      : (Array.isArray(candsInput) ? candsInput : []);
+    const list = rawList.filter(x => x && x.move && Number.isFinite(Number(x.cp))).sort((a, b) => b.cp - a.cp);
+    if (!list.length) return null;
+    if (list.length === 1) return list[0].move;
+
+    const prof = (bot && bot.mode && typeof bot.tactLock === "number") ? bot : getCalibratedBotProfile(bot);
+    const bestCp = list[0].cp;
+    const secondCp = list[1].cp;
+    const gap = bestCp - secondCp;
+
+    if (bestCp >= 9000) {
+      const spot = prof.spotMate ?? 0.99;
+      if (spot >= 1 || rng() < spot) return list[0].move;
+    }
+
+    if (gap >= (prof.tactLock ?? 60)) {
+      return list[0].move;
+    }
+
+    if (bestCp >= 350 && prof.elo >= 800 && rng() < (prof.elo >= 1500 ? 0.94 : 0.72)) {
+      return list[0].move;
+    }
+
+    const blunderRate = Math.max(0, Number(prof.blunder) || 0);
+    if (blunderRate > 0 && rng() < blunderRate) {
+      const maxBlunderDrop = prof.elo <= 550 ? 620 : prof.elo <= 950 ? 380 : 240;
+      const weak = list.filter(x => (bestCp - x.cp) >= 70 && (bestCp - x.cp) <= maxBlunderDrop);
+      if (weak.length) return weak[Math.floor(rng() * weak.length)].move;
+      const alt = list.slice(1);
+      return alt[Math.floor(rng() * alt.length)].move;
+    }
+
+    const maxDrop = Math.max(1, Number(prof.maxDrop) || 18);
+    let pool = list.filter(x => (bestCp - x.cp) <= maxDrop);
+    if (prof.elo >= 1500) {
+      const safe = pool.filter(x => !(bestCp >= -50 && x.cp <= -140));
+      if (safe.length) pool = safe;
+    }
+    if (!pool.length) return list[0].move;
+    if (pool.length === 1) return pool[0].move;
+
+    const temp = Math.max(1, Number(prof.temp) || 10);
+    const weights = pool.map(x => Math.exp(-(bestCp - x.cp) / temp));
+    const sum = weights.reduce((a, c) => a + c, 0);
+    let r = rng() * sum;
+    for (let i = 0; i < pool.length; i++) {
+      r -= weights[i];
+      if (r <= 0) return pool[i].move;
+    }
+    return pool[0].move;
+  }
+
+  /* ---------- Win-Probability Game Review Classification & Sacrifice Detector ---------- */
+  function computeWinProb(cp = 0) {
+    const val = Math.max(-2500, Math.min(2500, Number(cp) || 0));
+    return 1 / (1 + Math.exp(-0.00368208 * val));
+  }
+
+  function isPieceSacrificeMove({ prevFen, mv, moverBefore = 0, moverAfter = 0, cpLoss = 0, matched = false, ChessCtor = null, VAL = null } = {}) {
+    if (!mv || !prevFen || !ChessCtor) return false;
+    const valMap = VAL || { p: 1, n: 3, b: 3, r: 5, q: 9 };
+    const capVal = mv.captured ? (valMap[mv.captured] || 0) : 0;
+    const pcVal = valMap[mv.piece] || 0;
+    if (mv.piece === "p") return false;
+    if (moverBefore > 520 || moverAfter < -30 || cpLoss > 25) return false;
+    if (!matched && cpLoss > 18) return false;
+    try {
+      const after = new ChessCtor(prevFen);
+      const played = after.move({ from: mv.from, to: mv.to, promotion: mv.promotion });
+      if (!played) return false;
+
+      // 1. Direct destination sacrifice onto mv.to
+      const oppCaps = after.moves({ verbose: true }).filter(x => x.to === mv.to && x.captured);
+      if (oppCaps.length) {
+        oppCaps.sort((a, b) => (valMap[a.piece] || 9) - (valMap[b.piece] || 9));
+        const cheapest = oppCaps[0];
+        const netRisk = pcVal - capVal;
+        const isForcingKingSac = Boolean(mv.san && mv.san.includes("+") && cheapest.piece === "k");
+        if (isForcingKingSac) return true;
+        if (netRisk >= 2 || (valMap[cheapest.piece] || 9) < pcVal) {
+          const branch = new ChessCtor(after.fen());
+          branch.move(cheapest);
+          const recaps = branch.moves({ verbose: true }).filter(x => x.to === mv.to && x.captured);
+          const maxRecap = recaps.reduce((mx, r) => Math.max(mx, valMap[r.captured] || 0), 0);
+          if (netRisk >= 2 && maxRecap < netRisk) return true;
+        }
+      }
+
+      // 2. Deflection / counter-attacking sacrifice: leaves another valuable piece (>= 3) cleanly hanging
+      if ((matched || cpLoss <= 12) && moverAfter >= -20 && !mv.san?.includes("#")) {
+        const oppAllCaps = after.moves({ verbose: true }).filter(x => x.captured && x.to !== mv.to);
+        for (const oc of oppAllCaps) {
+          const hungVal = valMap[oc.captured] || 0;
+          const attVal = valMap[oc.piece] || 9;
+          if (hungVal < 3) continue;
+          if (attVal >= hungVal && capVal >= hungVal) continue;
+          const b2 = new ChessCtor(after.fen());
+          b2.move(oc);
+          const recaps = b2.moves({ verbose: true }).filter(r => r.to === oc.to && r.captured);
+          const maxRecap = recaps.reduce((mx, r) => Math.max(mx, valMap[r.captured] || 0), 0);
+          if (hungVal - maxRecap >= 2) return true;
+        }
+      }
+      return false;
+    } catch {
+      return false;
+    }
+  }
+
+  function evaluateReviewMove({
+    cpLoss = 0,
+    beforeMoverCp = 0,
+    afterMoverCp = 0,
+    matchedBest = false,
+    isSacrifice = false,
+    isGreat = false,
+    isBook = false,
+    isMiss = false,
+    isTricky = false,
+    isCheckmate = false
+  } = {}) {
+    const loss = Math.max(0, Number(cpLoss) || 0);
+    const beforeCp = Number(beforeMoverCp) || 0;
+    const afterCp = Number(afterMoverCp) || 0;
+    const wpBefore = computeWinProb(beforeCp);
+    const wpAfter = computeWinProb(afterCp);
+    const wpLoss = matchedBest ? 0 : Math.max(0, wpBefore - wpAfter);
+
+    if (isBook && loss <= 35) return { code: "book", label: "Book", sym: "B", cls: "b-book", wpLoss };
+    if (isSacrifice && loss <= 25 && afterCp >= -30) return { code: "bril", label: "Brilliant", sym: "!!", cls: "b-bril", wpLoss };
+    if (isGreat && loss <= 12) return { code: "great", label: "Great", sym: "!", cls: "b-great", wpLoss };
+    if (matchedBest || loss <= 12) return { code: "best", label: "Best", sym: "★", cls: "b-best", wpLoss };
+    if (isTricky && loss > 12 && loss <= 175 && wpLoss < 0.14) return { code: "tricky", label: "Tricky", sym: "!?", cls: "b-tricky", wpLoss };
+
+    const missedMateToNonWin = beforeCp >= 9000 && afterCp < 450;
+    const isBlunder = !isCheckmate && (
+      (wpLoss >= 0.20 && afterCp < 450) ||
+      (beforeCp >= -150 && afterCp <= -120 && loss >= 210) ||
+      missedMateToNonWin ||
+      (loss >= 320 && afterCp < 450)
+    );
+    if (isBlunder) return { code: "blun", label: "Blunder", sym: "??", cls: "b-blun", wpLoss };
+
+    const autoMiss = !isCheckmate && (
+      isMiss ||
+      (beforeCp >= 9000 && afterCp >= 200) ||
+      (beforeCp >= 200 && afterCp >= -60 && afterCp <= 115 && loss >= 120)
+    );
+    if (autoMiss && loss <= 420) return { code: "miss", label: "Miss", sym: "✕", cls: "b-miss", wpLoss };
+
+    if (wpLoss >= 0.10 || (loss >= 120 && afterCp < 500)) {
+      return { code: "mist", label: "Mistake", sym: "?", cls: "b-mist", wpLoss };
+    }
+    if (wpLoss >= 0.045 || (loss >= 55 && afterCp < 550)) {
+      return { code: "inac", label: "Inaccuracy", sym: "?!", cls: "b-inac", wpLoss };
+    }
+    if (loss <= 35) return { code: "exc", label: "Excellent", sym: "+", cls: "b-exc", wpLoss };
+    return { code: "good", label: "Good", sym: "✓", cls: "b-good", wpLoss };
+  }
+
   /* ---------- WDL Estimator ---------- */
   function estimateWdlFromCp(cpWhite = 0) {
     const val = Math.max(-2500, Math.min(2500, Number(cpWhite) || 0));
@@ -2481,11 +3571,274 @@ window.CHESSIUM_PRO = (() => {
     return { w, d, l };
   }
 
+  /* ---------- Account Isolation & Auth Helpers ---------- */
+  function isSafeAvatarUrl(raw) {
+    if (typeof raw !== "string") return false;
+    const val = raw.trim();
+    if (!val) return false;
+    if (/^preset:[a-z0-9_-]{1,24}$/i.test(val)) return true;
+    if (/^\/assets\/[a-z0-9_./-]{1,120}\.(png|jpe?g|webp)$/i.test(val) && !val.includes("..")) return true;
+    if (/^https:\/\/lh[0-9a-z-]*\.googleusercontent\.com\/[A-Za-z0-9_./=-]{4,300}$/i.test(val)) return true;
+    if (/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]{10,64000}$/.test(val)) return true;
+    return false;
+  }
+
+  function resolveAccountSwitchAction({ prevUid = null, nextUid = null, nextVerified = false, lastHandledKey = "" } = {}) {
+    const cleanPrev = typeof prevUid === "string" && prevUid.trim() ? prevUid.trim() : null;
+    const cleanNext = typeof nextUid === "string" && nextUid.trim() ? nextUid.trim() : null;
+    const verifiedFlag = cleanNext ? (nextVerified ? "1" : "0") : "0";
+    const key = `${cleanNext || "guest"}:${verifiedFlag}`;
+    if (lastHandledKey && lastHandledKey === key && cleanPrev === cleanNext) {
+      return { action: "skip", key, switchedAccount: false };
+    }
+    if (!cleanNext) {
+      return { action: "signout", key, switchedAccount: Boolean(cleanPrev) };
+    }
+    if (cleanPrev !== cleanNext) {
+      return { action: "switch", key, switchedAccount: true };
+    }
+    return { action: "verifyChange", key, switchedAccount: false };
+  }
+
+  function mergeCloudProfileForAccount({ baseState = {}, cloudProfile = null, user = null, hasPendingLocalEdit = false } = {}) {
+    const out = { ...baseState };
+    const safeUserPhoto = isSafeAvatarUrl(user?.photoURL || "") ? String(user.photoURL).trim() : "";
+    const fallbackName = String(user?.displayName || user?.email?.split("@")[0] || "Chessium Player").trim().slice(0, 32) || "Chessium Player";
+
+    if (cloudProfile && typeof cloudProfile === "object") {
+      // Authoritative identity fields: never let stale local/previous-account identity override this account's cloud profile
+      if (!hasPendingLocalEdit) {
+        out.avatar = isSafeAvatarUrl(cloudProfile.avatar) ? String(cloudProfile.avatar).trim() : "";
+        out.nick = (typeof cloudProfile.displayName === "string" && cloudProfile.displayName.trim())
+          ? cloudProfile.displayName.trim().slice(0, 32)
+          : fallbackName;
+        out.bio = typeof cloudProfile.bio === "string" ? cloudProfile.bio.slice(0, 80) : "";
+        out.country = typeof cloudProfile.country === "string" ? cloudProfile.country.slice(0, 12) : "";
+      } else {
+        if (!out.avatar && isSafeAvatarUrl(cloudProfile.avatar)) out.avatar = String(cloudProfile.avatar).trim();
+        if ((!out.nick || out.nick === "Chessium Player") && cloudProfile.displayName) out.nick = String(cloudProfile.displayName).trim().slice(0, 32);
+      }
+
+      const cloudElo = Number(cloudProfile.botElo);
+      const cloudPeak = Number(cloudProfile.peakElo);
+      const cloudPuz = Number(cloudProfile.puzElo);
+      if (hasPendingLocalEdit) {
+        out.elo = Math.max(Number(out.elo) || 800, Number.isFinite(cloudElo) ? cloudElo : 800);
+        out.peakElo = Math.max(out.elo, Number(out.peakElo) || 800, Number.isFinite(cloudPeak) ? cloudPeak : 800);
+        out.puzElo = Math.max(Number(out.puzElo) || 800, Number.isFinite(cloudPuz) ? cloudPuz : 800);
+      } else {
+        out.elo = Number.isFinite(cloudElo) ? cloudElo : 800;
+        out.peakElo = Math.max(out.elo, Number.isFinite(cloudPeak) ? cloudPeak : out.elo);
+        out.puzElo = Number.isFinite(cloudPuz) ? cloudPuz : 800;
+      }
+
+      ["bullet", "blitz", "rapid"].forEach((cat) => {
+        const cg = Number(cloudProfile[cat + "Games"]) || 0;
+        const lg = Number(out[cat + "Games"]) || 0;
+        if (typeof cloudProfile[cat] === "number" && (!hasPendingLocalEdit || cg >= lg)) {
+          out[cat] = cloudProfile[cat];
+          out[cat + "Games"] = cg;
+        }
+      });
+
+      const takeNum = (targetKey, cloudKey, fallback = 0) => {
+        const cv = Number(cloudProfile[cloudKey]);
+        if (!Number.isFinite(cv)) return;
+        out[targetKey] = hasPendingLocalEdit ? Math.max(Number(out[targetKey]) || fallback, cv) : cv;
+      };
+      takeNum("won", "wonBots", 0);
+      takeNum("puzStreak", "puzStreak", 0);
+      takeNum("winStreak", "winStreak", 0);
+      takeNum("bestWinStreak", "bestWinStreak", 0);
+      takeNum("rushBest3", "rushBest3", 0);
+      takeNum("rushBest5", "rushBest5", 0);
+      takeNum("rushBestSurv", "rushBestSurv", 0);
+      takeNum("leagueXp", "leagueXp", 0);
+
+      if (Array.isArray(cloudProfile.badges)) {
+        const cleanCloudBadges = cloudProfile.badges.filter(x => typeof x === "string" && x.length > 0);
+        out.badges = hasPendingLocalEdit
+          ? [...new Set([...(Array.isArray(out.badges) ? out.badges : []), ...cleanCloudBadges])].slice(0, 24)
+          : [...new Set(cleanCloudBadges)].slice(0, 24);
+      }
+      if (Array.isArray(cloudProfile.ratingHistory) && cloudProfile.ratingHistory.length) {
+        out.ratingHistory = (hasPendingLocalEdit && Array.isArray(out.ratingHistory) && out.ratingHistory.length > cloudProfile.ratingHistory.length)
+          ? out.ratingHistory.slice(-30)
+          : cloudProfile.ratingHistory.slice(-30);
+      }
+      if (typeof cloudProfile.lastDailyDate === "string") {
+        if (!hasPendingLocalEdit || !out.lastDailyDate || cloudProfile.lastDailyDate > out.lastDailyDate) {
+          out.lastDailyDate = cloudProfile.lastDailyDate;
+        }
+      }
+      if (cloudProfile.uiLang === "ar" || cloudProfile.uiLang === "en") out.uiLang = cloudProfile.uiLang;
+      if (typeof cloudProfile.backdrop === "number") out.backdrop = cloudProfile.backdrop;
+      if (["inside", "outside", "off"].includes(cloudProfile.coordMode)) {
+        out.coordMode = cloudProfile.coordMode;
+        out.coords = cloudProfile.coordMode === "inside";
+      }
+      if (["wood", "glass", "tournament"].includes(cloudProfile.soundPack)) out.soundPack = cloudProfile.soundPack;
+      if (typeof cloudProfile.confetti === "boolean") out.confetti = cloudProfile.confetti;
+      if (typeof cloudProfile.threatWarn === "boolean") out.threatWarn = cloudProfile.threatWarn;
+      if (typeof cloudProfile.coachId === "string") out.coachId = cloudProfile.coachId;
+      out.dark = true;
+      return out;
+    }
+
+    // Brand-new account with no Firestore doc yet: seed only from this user's Auth info, never stale data
+    if (!hasPendingLocalEdit) {
+      out.avatar = safeUserPhoto;
+      out.nick = fallbackName;
+      out.bio = "";
+      out.country = "";
+    } else if (!out.avatar && safeUserPhoto) {
+      out.avatar = safeUserPhoto;
+    }
+    return out;
+  }
+
+  /* ---------- Smart End-Game Move Badge Selector ---------- */
+  const END_BADGE_META = {
+    bril:   { code: "bril",   sym: "!!", cls: "mc-bril",   en: "Brilliant",  ar: "عبقرية",       group: "hi",  priority: 100 },
+    tricky: { code: "tricky", sym: "!?", cls: "mc-tricky", en: "Tricky",     ar: "ماكرة",        group: "hi",  priority: 95 },
+    great:  { code: "great",  sym: "!",  cls: "mc-great",  en: "Great",      ar: "رائعة",        group: "pos", priority: 82 },
+    best:   { code: "best",   sym: "★",  cls: "mc-best",   en: "Best",       ar: "الأفضل",       group: "pos", priority: 72 },
+    exc:    { code: "exc",    sym: "+",  cls: "mc-exc",    en: "Excellent",  ar: "ممتازة",       group: "pos", priority: 60 },
+    good:   { code: "good",   sym: "✓",  cls: "mc-good",   en: "Good",       ar: "جيدة",         group: "pos", priority: 50 },
+    book:   { code: "book",   sym: "B",  cls: "mc-book",   en: "Book",       ar: "نظرية",        group: "pos", priority: 40 },
+    inac:   { code: "inac",   sym: "?!", cls: "mc-inac",   en: "Inaccuracy", ar: "غير دقيقة",    group: "err", priority: 45 },
+    mist:   { code: "mist",   sym: "?",  cls: "mc-mist",   en: "Mistake",    ar: "خطأ",          group: "err", priority: 68 },
+    miss:   { code: "miss",   sym: "✕",  cls: "mc-miss",   en: "Miss",       ar: "فرصة ضائعة",   group: "err", priority: 78 },
+    blun:   { code: "blun",   sym: "??", cls: "mc-blun",   en: "Blunder",    ar: "خطأ فادح",     group: "err", priority: 85 }
+  };
+
+  function pickSmartEndBadges(rawCounts = {}, limit = 3) {
+    const cap = Math.max(1, Math.min(6, Number(limit) || 3));
+    const codes = Object.keys(END_BADGE_META);
+    const counts = {};
+    for (const k of codes) {
+      counts[k] = Math.max(0, Math.round(Number(rawCounts?.[k]) || 0));
+    }
+    const nonZero = codes.filter(k => counts[k] > 0);
+    if (!nonZero.length) {
+      return ["bril", "best", "good"].slice(0, cap).map(k => ({
+        ...END_BADGE_META[k],
+        count: 0,
+        labelEn: END_BADGE_META[k].en,
+        labelAr: END_BADGE_META[k].ar
+      }));
+    }
+
+    const picked = [];
+    const take = (k) => {
+      if (!k || picked.includes(k) || counts[k] <= 0 || picked.length >= cap) return false;
+      picked.push(k);
+      return true;
+    };
+
+    // 1. Always showcase signature highlights when they happened
+    take("bril");
+    take("tricky");
+
+    // 2. Always include the single highest-count remaining category (e.g., Good 48 or Best 14)
+    const byCountDesc = (a, b) => (counts[b] - counts[a]) || (END_BADGE_META[b].priority - END_BADGE_META[a].priority);
+    const remainingTop = nonZero.filter(k => !picked.includes(k)).sort(byCountDesc);
+    if (remainingTop.length && picked.length < cap) {
+      take(remainingTop[0]);
+    }
+
+    // 3. Ensure balanced storytelling: include top critical error if none yet and slots remain
+    const hasErr = picked.some(k => END_BADGE_META[k].group === "err");
+    if (!hasErr && picked.length < cap) {
+      const errPool = ["blun", "miss", "mist", "inac"].filter(k => counts[k] > 0 && !picked.includes(k));
+      if (errPool.length) {
+        errPool.sort((a, b) => (END_BADGE_META[b].priority + counts[b] * 2) - (END_BADGE_META[a].priority + counts[a] * 2));
+        take(errPool[0]);
+      }
+    }
+
+    // 4. Fill remaining slots with next highest-count / highest-impact categories
+    const rest = nonZero.filter(k => !picked.includes(k)).sort(byCountDesc);
+    for (const k of rest) {
+      if (picked.length >= cap) break;
+      take(k);
+    }
+
+    // Sort displayed slots naturally: highlights -> positive/volume -> errors
+    const groupOrder = { hi: 0, pos: 1, err: 2 };
+    picked.sort((a, b) => {
+      const gDiff = groupOrder[END_BADGE_META[a].group] - groupOrder[END_BADGE_META[b].group];
+      if (gDiff !== 0) return gDiff;
+      return (counts[b] - counts[a]) || (END_BADGE_META[b].priority - END_BADGE_META[a].priority);
+    });
+
+    const pluralEn = {
+      bril: "Brilliant",
+      tricky: "Tricky",
+      great: "Great",
+      best: "Best",
+      exc: "Excellent",
+      good: "Good",
+      book: "Book",
+      inac: "Inaccuracies",
+      mist: "Mistakes",
+      miss: "Misses",
+      blun: "Blunders"
+    };
+    const pluralAr = {
+      bril: "عبقرية",
+      tricky: "ماكرة",
+      great: "رائعة",
+      best: "الأفضل",
+      exc: "ممتازة",
+      good: "جيدة",
+      book: "نظرية",
+      inac: "غير دقيقة",
+      mist: "أخطاء",
+      miss: "فرص ضائعة",
+      blun: "أخطاء فادحة"
+    };
+
+    return picked.map(k => {
+      const meta = END_BADGE_META[k];
+      const n = counts[k];
+      return {
+        ...meta,
+        count: n,
+        labelEn: n === 1 ? meta.en : (pluralEn[k] || meta.en),
+        labelAr: n === 1 ? meta.ar : (pluralAr[k] || meta.ar)
+      };
+    });
+  }
+
+  function shouldEnablePerfLite({
+    deviceMemory = 0,
+    hardwareConcurrency = 0,
+    reducedMotion = false,
+    isCoarsePointer = false,
+    viewportWidth = 1024
+  } = {}) {
+    if (reducedMotion) return true;
+    const mem = Number(deviceMemory) || 0;
+    const cores = Number(hardwareConcurrency) || 0;
+    const vw = Number(viewportWidth) || 0;
+    if (mem > 0 && mem <= 4) return true;
+    if (cores > 0 && cores <= 4) return true;
+    if (isCoarsePointer && mem === 0 && (cores === 0 || cores <= 6)) return true;
+    if (isCoarsePointer && vw > 0 && vw <= 420 && mem > 0 && mem <= 4) return true;
+    return false;
+  }
+
   return {
     BLINDFOLD_ELOS,
     LESSONS: CLEAN_LESSONS,
     isTrickyMove,
     buildBlindfoldBotConfig,
+    getCalibratedBotProfile,
+    pickCalibratedCandidate,
+    computeWinProb,
+    isPieceSacrificeMove,
+    evaluateReviewMove,
     computeProfileAnalytics,
     projectVirtualBoard,
     canPiecePremove,
@@ -2503,6 +3856,11 @@ window.CHESSIUM_PRO = (() => {
     resolveOnlineWaitingSide,
     shouldShowWelcomeGate,
     mergeOnlineLeaderboard,
-    estimateWdlFromCp
+    estimateWdlFromCp,
+    isSafeAvatarUrl,
+    resolveAccountSwitchAction,
+    mergeCloudProfileForAccount,
+    pickSmartEndBadges,
+    shouldEnablePerfLite
   };
 })();

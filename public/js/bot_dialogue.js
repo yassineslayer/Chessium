@@ -667,12 +667,12 @@ window.CHESSIUM_BOT_CHAT = (() => {
           "Dare play Caro-Kann? 4...Nf6 gets the Alien Gambit, 4...Bf5 goes straight to Mars!"
         ],
         gambitNg5: [
-          "Ng5!! My gambiiit, my legacyyyy, my precious! Alien Gambit or Martian Gambit — pick your poison!",
-          "ENGAGING ALIEN WARP DRIVE — Ng5! Eyes locked on f7 and e6!"
+          "Alien Gambit incoming — Ng5! Eyes locked on f7!",
+          "Alien Gambit setup: Ng5!! Dare play ...h6 or go straight to Mars?"
         ],
         gambitSac: [
-          "MY GAMBIIIT! MY LEGACYYYY! MY PRECIOUS!! I'm the inventor of the Alien Gambit — Nxf7!!",
-          "BOOM! Nxf7!! My gambit, my legacy, my precious — shields shattered, king in deep space!"
+          "Alien Gambit!! Nxf7!! My gambit, my legacy, my precious!!",
+          "Alien Gambit — Nxf7!! My legacy strikes: shields shattered, king dragged into deep space!"
         ],
         martianSac: [
           "THE MARTIAN GAMBIT — Ne6!! If they go bishop, they go to MARS! My gambiiit, my legacyyyy!",
@@ -739,8 +739,8 @@ window.CHESSIUM_BOT_CHAT = (() => {
           "Clever earthling! Launching emergency swindle {san}!"
         ],
         win: [
-          "MY GAMBIIIT, MY LEGACYYYY, MY PRECIOUS! Witty Alien conquers Earth!",
-          "Mission accomplished! The inventor of the Alien & Martian Gambit strikes again!"
+          "Alien Gambit!! Victory is mine — my gambit, my legacy, my precious!",
+          "Alien Gambit conquers Earth — mission accomplished!"
         ],
         loss: [
           "Earthling defenses held! Even the Alien & Martian Gambits salute that calculation!",
@@ -757,12 +757,12 @@ window.CHESSIUM_BOT_CHAT = (() => {
           "جرّب لعب الكارو-كان: إن لعبت Nf6 ينتظرك Alien Gambit، وإن لعبت Bf5 فإلى المريخ مع Martian Gambit!"
         ],
         gambitNg5: [
-          "Ng5!! ماي جامبيت، ماي ليغاسي، ماي بريشس! التصويب على f7 و e6!",
-          "تشغيل محرك القفز الفضائي — Ng5! هل أنت جاهز للفضائي أو المريخي؟"
+          "تجهيز Alien Gambit — Ng5! التصويب على f7… هل تجرؤ على ...h6؟",
+          "Alien Gambit قادم — Ng5! القفز نحو f7 أو المريخ!"
         ],
         gambitSac: [
-          "ماي جامبيييت!! ماي ليغاسييي!! ماي بريشس!! أنا مخترع الـ Alien Gambit — Nxf7!!",
-          "بوم!! Nxf7!! ماي جامبيت، ماي ليغاسي، ماي بريشس — الدروع سقطت وملكك مكشوف!"
+          "Alien Gambit!! Nxf7!! ماي جامبيت، ماي ليغاسي، ماي بريشس!!",
+          "Alien Gambit — Nxf7!! ماي ليغاسي تضرب بقوة: تضحية الفضائي تكسر الدروع وتكشف الملك!"
         ],
         martianSac: [
           "جامبيت المريخ — Ne6!! من يلعب الفيل نرسله إلى المريخ! ماي جامبيت، ماي ليغاسي!",
@@ -829,8 +829,8 @@ window.CHESSIUM_BOT_CHAT = (() => {
           "ذكي أيها الأرضي! سأحاول خدعة طارئة بـ {san}!"
         ],
         win: [
-          "ماي جامبيييت، ماي ليغاسييي، ماي بريشس! Witty Alien ينتصر مجدداً!",
-          "المهمة مكتملة بنجاح — مخترع الـ Alien & Martian Gambit يحسم الجولة!"
+          "Alien Gambit!! انتصر الفضائي — جامبيتي، إرثي، كنزي الثمين!",
+          "انتصار الـ Alien Gambit! المهمة الفضائية اكتملت بنجاح!"
         ],
         loss: [
           "دفاعات الأرض صمدت! أحيّي حساباتك ضد الـ Alien و Martian Gambit!",
@@ -3169,10 +3169,11 @@ window.CHESSIUM_BOT_CHAT = (() => {
     const flags = String(move.flags || "");
 
     if (botKey === "alien") {
-      if (san === "Nxf7" || san === "Nxf7+") return "gambitSac";
-      if (san === "Ne6" || san === "Ne6+") return "martianSac";
-      if (san === "Ne5" && Number(ply) >= 13 && Number(ply) <= 18) return "martianFollow";
-      if (san === "Ng5" && Number(ply) <= 12) return "gambitNg5";
+      const cleanSan = san.replace(/[+#!?]+$/g, "");
+      if (cleanSan === "Nxf7") return "gambitSac";
+      if (cleanSan === "Ne6") return "martianSac";
+      if (cleanSan === "Ne5" && Number(ply) >= 13 && Number(ply) <= 18) return "martianFollow";
+      if (cleanSan === "Ng5" && Number(ply) <= 12) return "gambitNg5";
     }
 
     if (flags.includes("p") || san.includes("=") || move.promotion) return "promotion";
@@ -3812,6 +3813,157 @@ window.CHESSIUM_BOT_CHAT = (() => {
       .replace(/\{tactic\}/g, tactic);
   }
 
+  const ALIEN_PUPPET_STATES = ["", "rise", "wg", "chest", "think", "happy", "rip", "brill", "shock hands", "hands", "shut"];
+  const ALIEN_TAP_CYCLE = ["wg", "happy", "rip", "think", "shock hands", "hands", "shut"];
+
+  function isAlienGambitLineMove(move = null, historySans = null, ply = 0) {
+    const clean = s => String(s || "").replace(/[+#!?]+$/g, "");
+    const san = clean(move?.san);
+    if (san !== "Nxf7") return false;
+    if (Array.isArray(historySans) && historySans.length > 0) {
+      const cleaned = historySans.map(clean);
+      const hasNg5 = cleaned.includes("Ng5");
+      const hasCaroOrFried = cleaned.includes("c6") || cleaned.includes("Bc4");
+      return hasNg5 && hasCaroOrFried;
+    }
+    return (Number(ply) || 0) <= 16;
+  }
+
+  function resolveAlienPuppetReaction({
+    event = "idle",
+    move = null,
+    historySans = null,
+    ply = 0,
+    cpBot = null,
+    humanCpLoss = 0,
+    humanClsCode = "",
+    botClsCode = "",
+    isBrilliant = false,
+    result = null,
+    isCheck = false,
+    isCheckmate = false,
+    tapIndex = 0
+  } = {}) {
+    const ev = String(event || "idle");
+    const san = String(move?.san || "");
+    const flags = String(move?.flags || "");
+    const cap = move?.captured ? String(move.captured).toLowerCase() : "";
+    const p = Number(ply) || 0;
+    const hasCheck = Boolean(isCheck || san.includes("+") || san.includes("#"));
+    const hasMate = Boolean(isCheckmate || san.includes("#"));
+    const isPromo = Boolean(move?.promotion || flags.includes("p") || san.includes("="));
+    const isAlienGambitSac = isAlienGambitLineMove(move, historySans, p);
+
+    if (ev === "tap") {
+      const idx = Math.abs(Number(tapIndex) || 0) % ALIEN_TAP_CYCLE.length;
+      return { state: ALIEN_TAP_CYCLE[idx], holdMs: 3200, priority: 94, reason: "user_tap" };
+    }
+
+    if (ev === "end") {
+      if (result === "win") {
+        return { state: "rip", holdMs: 0, priority: 100, reason: "bot_win_rip" };
+      }
+      if (result === "loss") {
+        if (hasMate) return { state: "shock hands", holdMs: 0, priority: 100, reason: "bot_checkmated" };
+        return { state: "shut", holdMs: 0, priority: 100, reason: "bot_loss" };
+      }
+      return { state: "hands", holdMs: 0, priority: 100, reason: "draw" };
+    }
+
+    if (ev === "start") {
+      return { state: "rise", holdMs: 1850, priority: 90, reason: "match_start" };
+    }
+
+    if (ev === "hero") {
+      return { state: "wg", holdMs: 2600, priority: 40, reason: "hero_preview" };
+    }
+
+    if (ev === "thinking") {
+      return { state: "think", holdMs: 0, priority: 60, reason: "bot_thinking" };
+    }
+
+    if (ev === "botMove") {
+      if (hasMate) {
+        return { state: "rip", holdMs: 4200, priority: 98, reason: "bot_checkmate_rip" };
+      }
+      if (isAlienGambitSac) {
+        return { state: "chest", holdMs: 4200, priority: 98, reason: "alien_gambit_chest" };
+      }
+      if (isBrilliant || botClsCode === "bril") {
+        return { state: "brill", holdMs: 2900, priority: 97, reason: "bot_brilliant_move" };
+      }
+      if (/^Ne6[+#]?$/.test(san)) {
+        return { state: "rip", holdMs: 3600, priority: 95, reason: "martian_gambit_rip" };
+      }
+      if (/^Ng5[+#]?$/.test(san) && p <= 12) {
+        return { state: "wg", holdMs: 2600, priority: 86, reason: "alien_gambit_setup" };
+      }
+      if (hasCheck || isPromo) {
+        return { state: "happy", holdMs: 2900, priority: 84, reason: "bot_check_or_promo" };
+      }
+      if (cap === "q" || cap === "r") {
+        return { state: "happy", holdMs: 3200, priority: 83, reason: "bot_capture_major" };
+      }
+      if (cap) {
+        return { state: "happy", holdMs: 2500, priority: 76, reason: "bot_capture_minor" };
+      }
+      if (typeof cpBot === "number" && Number.isFinite(cpBot)) {
+        if (cpBot >= 220) return { state: "happy", holdMs: 2600, priority: 72, reason: "bot_winning" };
+        if (cpBot <= -220) return { state: "hands", holdMs: 2400, priority: 70, reason: "bot_under_pressure" };
+      }
+      if (p <= 8) {
+        return { state: "wg", holdMs: 2200, priority: 64, reason: "bot_opening_wiggle" };
+      }
+      return { state: "wg", holdMs: 1700, priority: 50, reason: "bot_move" };
+    }
+
+    if (ev === "humanMove") {
+      if (isAlienGambitSac) {
+        return { state: "chest", holdMs: 4200, priority: 98, reason: "human_alien_gambit_chest" };
+      }
+      if (hasMate) {
+        return { state: "shock hands", holdMs: 4200, priority: 98, reason: "human_checkmate" };
+      }
+      if (hasCheck || cap === "q" || cap === "r") {
+        return { state: "shock hands", holdMs: 1500, priority: 86, reason: "human_threat_or_major_capture" };
+      }
+      if (/^(Kxf7|fxe6)[+#]?$/.test(san) || (/^h6$/.test(san) && p >= 8 && p <= 14) || cap === "b" || cap === "n") {
+        return { state: "hands", holdMs: 1200, priority: 76, reason: "human_capture_or_challenge" };
+      }
+      if (p === 2 && san === "c6") {
+        return { state: "wg", holdMs: 1400, priority: 74, reason: "caro_kann_invited" };
+      }
+      return null;
+    }
+
+    if (ev === "humanEval") {
+      const code = String(humanClsCode || "");
+      const loss = Number(humanCpLoss) || 0;
+      if (code === "blun" || code === "miss" || loss >= 180) {
+        return { state: "happy", holdMs: 2800, priority: 84, reason: "human_blunder_glee" };
+      }
+      if (code === "bril" || code === "great") {
+        return { state: "shock hands", holdMs: 1800, priority: 87, reason: "human_brilliant" };
+      }
+      if (typeof cpBot === "number" && Number.isFinite(cpBot) && cpBot <= -300) {
+        return { state: "shut", holdMs: 2200, priority: 79, reason: "human_crushing" };
+      }
+      if (loss >= 95 || code === "mist" || code === "inacc") {
+        return { state: "wg", holdMs: 1800, priority: 68, reason: "human_inaccuracy" };
+      }
+      return null;
+    }
+
+    if (ev === "botEval") {
+      if (isBrilliant || String(botClsCode || "") === "bril") {
+        return { state: "brill", holdMs: 2900, priority: 97, reason: "bot_brilliant_move" };
+      }
+      return null;
+    }
+
+    return { state: "", holdMs: 0, priority: 10, reason: "idle" };
+  }
+
   return {
     resolveBotKey,
     shouldHidePlayerSelfBar,
@@ -3819,6 +3971,9 @@ window.CHESSIUM_BOT_CHAT = (() => {
     getBotMoveDialogue,
     getBotPickerIntro,
     getPuzzleCoachDialogue,
+    isAlienGambitLineMove,
+    resolveAlienPuppetReaction,
+    ALIEN_PUPPET_STATES,
     COACH_PUZZLE_KEYS: Object.keys(PUZZLE_COACH_BANK),
     BOT_KEYS: Object.keys(BANKS)
   };

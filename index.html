@@ -3,22 +3,33 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Chessium – Online Chess, Stockfish Bots, Puzzles &amp; AI Coach</title>
-<meta name="description" content="Play live online chess in Bullet, Blitz &amp; Rapid, challenge calibrated Stockfish bots (400–3190 Elo), solve 2,200+ puzzles, and train with an AR/EN AI Coach.">
-<meta name="robots" content="index, follow">
+<title>Chessium – Play Chess Online, Bots, Puzzles &amp; AI Coach</title>
+<meta name="description" content="Play live online chess with Chessium (شيسيوم): Bullet, Blitz &amp; Rapid matches, Stockfish bots (400–3190 Elo), 2,200+ puzzles, 67 interactive lessons, and an AR/EN AI Coach.">
+<meta name="keywords" content="Chessium, شيسيوم, play chess online, online chess, chess puzzles, chess lessons, Stockfish bots, AI chess coach, شطرنج اونلاين, تعلم الشطرنج, ألغاز شطرنج">
+<meta name="application-name" content="Chessium">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="googlebot" content="index, follow">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Chessium">
-<meta property="og:title" content="Chessium – Online Chess, Stockfish Bots, Puzzles &amp; AI Coach">
-<meta property="og:description" content="Play live online chess in Bullet, Blitz &amp; Rapid, challenge calibrated Stockfish bots (400–3190 Elo), solve 2,200+ puzzles, and train with an AR/EN AI Coach.">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ar_AR">
+<meta property="og:title" content="Chessium – Play Chess Online, Bots, Puzzles &amp; AI Coach">
+<meta property="og:description" content="Play live online chess with Chessium (شيسيوم): Bullet, Blitz &amp; Rapid matches, Stockfish bots (400–3190 Elo), 2,200+ puzzles, 67 interactive lessons, and an AR/EN AI Coach.">
 <meta property="og:image" id="metaOgImage" content="/og-chessium.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Chessium live online chess board, AI Coach and grandmaster training platform">
 <meta property="og:url" id="metaOgUrl" content="/">
 <link rel="canonical" id="linkCanonical" href="/">
+<link rel="alternate" hreflang="en" id="hreflangEn" href="/">
+<link rel="alternate" hreflang="ar" id="hreflangAr" href="/">
+<link rel="alternate" hreflang="x-default" id="hreflangDefault" href="/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Chessium – Online Chess, Stockfish Bots, Puzzles &amp; AI Coach">
-<meta name="twitter:description" content="Play live online chess in Bullet, Blitz &amp; Rapid, challenge calibrated Stockfish bots (400–3190 Elo), solve 2,200+ puzzles, and train with an AR/EN AI Coach.">
+<meta name="twitter:title" content="Chessium – Play Chess Online, Bots, Puzzles &amp; AI Coach">
+<meta name="twitter:description" content="Play live online chess with Chessium (شيسيوم): Bullet, Blitz &amp; Rapid matches, Stockfish bots (400–3190 Elo), 2,200+ puzzles, 67 interactive lessons, and an AR/EN AI Coach.">
 <meta name="twitter:image" id="metaTwitterImage" content="/og-chessium.jpg">
-<meta name="theme-color" content="#302e2b" id="metaTheme">
+<meta name="twitter:image:alt" content="Chessium – Play Chess Online">
+<meta name="theme-color" content="#090b10" id="metaTheme">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -26,18 +37,35 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" type="image/png" href="/pwa-192x192.png">
-<link rel="shortcut icon" href="/favicon.ico">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/css/styles.css?v=65">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./pwa-192x192.png">
+<link rel="shortcut icon" href="./favicon.ico">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="stylesheet" href="./css/styles.css?v=93">
+<link rel="prefetch" href="./assets/aistudio/chessium-coach-v8_d44d38e8.html" as="document">
+<link rel="prefetch" href="./assets/aistudio/chessium-coach-glasses-v2_94933501.html" as="document">
 <script>
 (() => {
   try {
+    const mem = Number(navigator.deviceMemory) || 0;
+    const cores = Number(navigator.hardwareConcurrency) || 0;
+    const reduced = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const coarse = Boolean(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+    if (
+      reduced ||
+      (mem > 0 && mem <= 4) ||
+      (cores > 0 && cores <= 4) ||
+      (coarse && mem === 0 && (cores === 0 || cores <= 6))
+    ) {
+      document.documentElement.classList.add("perf-lite");
+    }
     const absUrl = window.location.origin + window.location.pathname;
-    const absImg = window.location.origin + "/og-chessium.jpg";
+    const absImg = new URL("./og-chessium.jpg", window.location.href).href;
     document.getElementById("metaOgUrl")?.setAttribute("content", absUrl);
     document.getElementById("linkCanonical")?.setAttribute("href", absUrl);
+    document.getElementById("hreflangEn")?.setAttribute("href", absUrl);
+    document.getElementById("hreflangAr")?.setAttribute("href", absUrl);
+    document.getElementById("hreflangDefault")?.setAttribute("href", absUrl);
     document.getElementById("metaOgImage")?.setAttribute("content", absImg);
     document.getElementById("metaTwitterImage")?.setAttribute("content", absImg);
   } catch {}
@@ -46,17 +74,45 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": "Chessium",
-  "applicationCategory": "GameApplication",
-  "operatingSystem": "Web, Android, iOS, Windows, macOS",
-  "inLanguage": ["en", "ar"],
-  "description": "Play live online chess in Bullet, Blitz & Rapid, challenge calibrated Stockfish bots (400–3190 Elo), solve 2,200+ puzzles, and train with an AR/EN AI Coach.",
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "USD"
-  }
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "name": "Chessium",
+      "alternateName": ["شيسيوم", "Chessium Online"],
+      "url": "__CHESSIUM_ORIGIN__/",
+      "inLanguage": ["en", "ar"]
+    },
+    {
+      "@type": "Organization",
+      "name": "Chessium",
+      "alternateName": "شيسيوم",
+      "url": "__CHESSIUM_ORIGIN__/",
+      "logo": "__CHESSIUM_ORIGIN__/pwa-512x512.png"
+    },
+    {
+      "@type": "WebApplication",
+      "name": "Chessium",
+      "alternateName": "شيسيوم",
+      "url": "__CHESSIUM_ORIGIN__/",
+      "image": "__CHESSIUM_ORIGIN__/og-chessium.jpg",
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "All",
+      "inLanguage": ["en", "ar"],
+      "description": "Play live online chess with Chessium (شيسيوم): Bullet, Blitz & Rapid matches, Stockfish bots (400–3190 Elo), 2,200+ puzzles, 67 interactive lessons, and an AR/EN AI Coach.",
+      "featureList": [
+        "Live online multiplayer chess (Bullet, Blitz, Rapid)",
+        "Calibrated Stockfish bots from 400 to 3190 Elo",
+        "2,200+ interactive chess puzzles and Puzzle Rush",
+        "67 interactive chess lessons & opening trainer",
+        "Bilingual Arabic & English AI Chess Coach & Game Review"
+      ],
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    }
+  ]
 }
 </script>
 </head>
@@ -67,7 +123,7 @@
 <div class="shell">
   <header class="top">
     <div class="top-start">
-      <button type="button" class="ib game-top-btn" id="gameBackBtn" onclick="exitGame()" aria-label="Back"><svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <button type="button" class="ib game-top-btn" id="gameBackBtn" onclick="handleGameTopBack()" aria-label="Back"><svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
       <button class="acct-btn" id="acctBtn" onclick="openProfileModal()" aria-label="Profile &amp; Account">
         <span class="acct-av" id="acctAv"><span class="dot"></span></span>
         <span id="acctLabel">Profile</span>
@@ -75,28 +131,16 @@
     </div>
 
     <div class="top-center">
-      <button type="button" class="logo" id="topLogoBtn" onclick="home()" aria-label="Chessium Home">
-        <img src="/assets/aistudio/1796429104360_b7c84669.png" alt="Chessium">
-        <span>Chessium</span>
+      <button type="button" class="logo logo-wordmark" id="topLogoBtn" onclick="home()" aria-label="Chessium Home">
+        <img src="./assets/aistudio/1798264066193_fad6c9c9.jpg" alt="Chessium" decoding="async" fetchpriority="high">
       </button>
-
-      <div class="dynamic-island-wrap" id="dynamicIslandWrap">
-        <div class="dynamic-island" id="dynamicIsland" aria-label="Chessium Live Status">
-          <span class="di-emblem"><img src="/assets/aistudio/1796429104360_b7c84669.png" alt=""></span>
-          <span class="di-pulse" id="diPulse"></span>
-          <span class="di-main">
-            <b id="diTitle">Chessium</b>
-            <small id="diSub">Ready</small>
-          </span>
-          <span class="di-eval" id="diEval">+0.0</span>
-        </div>
-      </div>
+      <span class="review-top-title" id="revTopTitle">Game Review</span>
     </div>
 
     <div class="top-act">
       <button type="button" class="ib game-top-btn" id="gameFlipBtn" onclick="flip()" aria-label="Flip board" title="Flip board (F)"><svg class="ico" viewBox="0 0 24 24"><path d="M7 4v14M7 18l-3-3M7 18l3-3M17 20V6M17 6l-3 3M17 6l3 3"/></svg></button>
+      <button type="button" class="ib review-top-btn" id="revReportTopBtn" onclick="openReviewReportModal()" aria-label="Review Summary" title="Review Summary"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg></button>
       <button class="ib" id="installBtn" onclick="openAppModal()" aria-label="Install app" title="Install App" style="display:none"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></button>
-      <button class="ib" id="themeBtn" onclick="toggleTheme()" aria-label="Toggle day/night theme" title="Day / Night Mode"></button>
       <button class="ib settings-btn" id="settingsBtn" onclick="openSet()" aria-label="Settings" title="Settings"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
     </div>
   </header>
@@ -118,7 +162,7 @@
       <div class="splash-logo-wrap">
         <span class="splash-ring" aria-hidden="true"></span>
         <span class="splash-ring splash-ring-2" aria-hidden="true"></span>
-        <img class="splash-logo-img" src="/assets/aistudio/1796429104360_b7c84669.png" alt="Chessium">
+        <img class="splash-logo-img" src="./assets/aistudio/1796429104360_b7c84669.png" alt="Chessium" decoding="async" fetchpriority="high">
       </div>
       <h1 class="splash-wordmark">Chessium</h1>
       <p class="splash-tagline" id="lblWelcomeAuthWait">Master Every Move</p>
@@ -132,7 +176,6 @@
         <span class="hero-play-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></svg></span>
         <span>
           <b id="lblHeroPlayTitle">Play</b>
-          <small id="lblHeroPlaySub">Bullet · Blitz · Rapid · Coach · Training</small>
         </span>
       </span>
       <span class="hero-play-arrow" aria-hidden="true">→</span>
@@ -140,26 +183,26 @@
 
     <div class="home-quick-tiles">
       <button type="button" class="hq-tile glass" onclick="showBots()">
-        <span class="hq-ico hq-ico-sf" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12c2.7-3.8 6.3-5.6 10.5-5.6 2.6 0 4.6 1.8 6.2 5.6-1.6 3.8-3.6 5.6-6.2 5.6C11.3 17.6 7.7 15.8 5 12z" fill="currentColor" fill-opacity="0.16"/><path d="M5 12l-3-3.5v7L5 12z" fill="currentColor" fill-opacity="0.28"/><path d="M12.5 6.6l2-2.6M12.5 17.4l2 2.6"/><circle cx="17" cy="11.2" r="1.2" fill="currentColor" stroke="none"/></svg></span>
-        <span class="hq-txt"><b id="lblPlayBots">Play Bots</b><small id="lblPlayBotsSub">Stockfish 400–3190 Elo</small></span>
+        <span class="hq-ico hq-ico-sf" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16h5"/></svg></span>
+        <span class="hq-txt"><b id="lblPlayBots">Play Bots</b></span>
       </button>
       <button type="button" class="hq-tile glass" onclick="goPuzzles(true)">
-        <span class="hq-ico hq-ico-puz" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#f97316" stroke="#fed7aa" stroke-width="1.3" stroke-linejoin="round"><path d="M19.5 13v4.2a1.8 1.8 0 0 1-1.8 1.8h-4.1v-1.7a2.1 2.1 0 1 0-4.2 0V19H5.3a1.8 1.8 0 0 1-1.8-1.8V13h1.7a2.1 2.1 0 1 0 0-4.2H3.5V4.8A1.8 1.8 0 0 1 5.3 3h4.1v1.7a2.1 2.1 0 1 0 4.2 0V3h4.1a1.8 1.8 0 0 1 1.8 1.8v4h-1.7a2.1 2.1 0 1 0 0 4.2h1.7z"/></svg></span>
-        <span class="hq-txt"><b id="lblRowDaily">Daily Puzzle</b><small id="lblRowDailySub">Today's offline tactic</small></span>
+        <span class="hq-ico hq-ico-puz" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 13v4.2a1.8 1.8 0 0 1-1.8 1.8h-4.1v-1.7a2.1 2.1 0 1 0-4.2 0V19H5.3a1.8 1.8 0 0 1-1.8-1.8V13h1.7a2.1 2.1 0 1 0 0-4.2H3.5V4.8A1.8 1.8 0 0 1 5.3 3h4.1v1.7a2.1 2.1 0 1 0 4.2 0V3h4.1a1.8 1.8 0 0 1 1.8 1.8v4h-1.7a2.1 2.1 0 1 0 0 4.2h1.7z"/></svg></span>
+        <span class="hq-txt"><b id="lblRowDaily">Daily Puzzle</b></span>
       </button>
       <button type="button" class="hq-tile glass" onclick="openRushModal()">
-        <span class="hq-ico hq-ico-rush" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 10-12h-7z" fill="currentColor" fill-opacity="0.18"/></svg></span>
-        <span class="hq-txt"><b id="lblPuzzleRush">Puzzle Rush</b><small id="lblPuzzleRushSub">3m · 5m · Survival sprint</small></span>
+        <span class="hq-ico hq-ico-rush" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 10-12h-7z"/></svg></span>
+        <span class="hq-txt"><b id="lblPuzzleRush">Puzzle Rush</b></span>
       </button>
       <button type="button" class="hq-tile glass" onclick="openLeagueModal()">
-        <span class="hq-ico hq-ico-league" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z" fill="currentColor" fill-opacity="0.16"/><path d="M4 6h3M17 6h3"/></svg></span>
-        <span class="hq-txt"><b id="lblRowLeague">League &amp; Badges</b><small id="lblRowLeagueSub">Divisions &amp; rating curve</small></span>
+        <span class="hq-ico hq-ico-league" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M4 6h3M17 6h3"/></svg></span>
+        <span class="hq-txt"><b id="lblRowLeague">League</b></span>
       </button>
     </div>
 
     <button type="button" class="home-academy-btn glass" id="homeAcademyBtn" onclick="openLessonsModal()">
-      <span class="hq-ico hq-ico-academy" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" fill="currentColor" fill-opacity="0.14"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/></svg></span>
-      <span class="hq-txt"><b id="lblRowAcademy">Interactive Chess Academy</b><small id="lblRowAcademySub">42 lessons with your coach: pieces, London System, openings &amp; tactics</small></span>
+      <span class="hq-ico hq-ico-academy" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/></svg></span>
+      <span class="hq-txt"><b id="lblRowAcademy">Chess Academy</b><small id="lblRowAcademySub">67 lessons</small></span>
       <span class="phr-arrow" aria-hidden="true">›</span>
     </button>
 
@@ -176,12 +219,11 @@
           <div class="board spot-mini-board" id="spotMiniBoard"></div>
         </div>
         <div class="spot-body">
-          <span class="spot-kicker" id="lblSpotlightKicker">TODAY'S OPENING SPOTLIGHT</span>
+          <span class="spot-kicker" id="lblSpotlightKicker">OPENING SPOTLIGHT</span>
           <b class="spot-title" id="spotTitle">Alien Gambit (vs Caro-Kann)</b>
-          <p class="spot-desc" id="spotDesc"></p>
           <div class="spot-foot">
             <span class="spot-eco" id="spotEco">B15 · White</span>
-            <button type="button" class="hd-btn spot-cta" id="lblSpotlightAction" onclick="openSpotlightOpening()">Explore &amp; Practice →</button>
+            <button type="button" class="hd-btn spot-cta" id="lblSpotlightAction" onclick="openSpotlightOpening()">Practice →</button>
           </div>
         </div>
       </div>
@@ -190,16 +232,16 @@
     <div class="sect" id="lblTrainingStudioTitle">Training &amp; Archive</div>
     <div class="home-tools-clean">
       <button type="button" class="hq-tile glass" id="btnHomeEndgame" onclick="openEndgameModal()">
-        <span class="hq-ico hq-ico-endgame" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M10 4h4M8 20h8M9 17l1-9h4l1 9"/></svg></span>
-        <span class="hq-txt"><b id="lblRowEndgame">Endgame Mastery</b><small id="lblRowEndgameSub">Lucena, Philidor &amp; GM drills</small></span>
+        <span class="hq-ico hq-ico-endgame" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M10 4h4M8 20h8M9 17l1-9h4l1 9"/></svg></span>
+        <span class="hq-txt"><b id="lblRowEndgame">Endgames</b></span>
       </button>
       <button type="button" class="hq-tile glass" id="btnHomeCoord" onclick="openCoordTrainer()">
-        <span class="hq-ico hq-ico-coord" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg></span>
-        <span class="hq-txt"><b id="lblRowCoord">Coordinate Vision</b><small id="lblRowCoordSub">30s square speed challenge</small></span>
+        <span class="hq-ico hq-ico-coord" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg></span>
+        <span class="hq-txt"><b id="lblRowCoord">Coordinates</b></span>
       </button>
       <button type="button" class="hq-tile glass home-saved-wide" id="btnHomeSaved" onclick="openHistoryModal()">
-        <span class="hq-ico hq-ico-saved" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h6M9 11h4"/></svg></span>
-        <span class="hq-txt"><b id="lblRowHistory">Saved Games</b><small id="lblRowHistorySub">Replay &amp; review archive</small></span>
+        <span class="hq-ico hq-ico-saved" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h6M9 11h4"/></svg></span>
+        <span class="hq-txt"><b id="lblRowHistory">Saved Games</b></span>
       </button>
     </div>
 
@@ -300,8 +342,9 @@
           <div class="coach-speech glass">
             <div class="coach-speech-head">
               <div class="coach-speech-title">
+                <span class="cb-rev-badge badge" id="cbRevBadge" style="display:none"></span>
                 <b id="cbName">Hikaru Nakamura</b>
-                <span class="coach-src-badge" id="cbSource">Stockfish 19</span>
+                <span class="coach-src-badge" id="cbSource">Coach</span>
               </div>
               <button type="button" class="hd-btn coach-hide-btn" onclick="hideCoachBubble()" aria-label="Hide coach">✕</button>
             </div>
@@ -340,25 +383,6 @@
                     <marker id="arr-r" markerWidth="4" markerHeight="4" refX="2.5" refY="2" orient="auto"><path d="M0,0 L4,2 L0,4 z" fill="rgba(239,68,68,.94)"/></marker>
                   </defs>
                 </svg>
-                <div class="end-banner" id="endBanner">
-                  <div class="end-banner-card glass">
-                    <button type="button" class="end-close-btn" id="endCloseBtn" onclick="hideEndBanner()" aria-label="Close">✕</button>
-                    <div class="end-res-head" id="endBannerHead">
-                      <span class="end-res-pill" id="endBannerPill">RESULT</span>
-                      <h2 id="endBannerTitle">Game Over</h2>
-                      <p id="endBannerSub"></p>
-                    </div>
-                    <button class="end-rev-big" id="endRevBtnBig" onclick="openAnalysis()">
-                      <span class="end-rev-t" id="endRevBigTitle">Game Review</span>
-                      <span class="end-rev-s" id="endRevBigSub">Analyze every move, accuracy &amp; retry mistakes on the board</span>
-                    </button>
-                    <div class="end-actions">
-                      <button class="end-new-btn" id="endNewMatchBtn" onclick="startNewMatchFromEnd()">New Match</button>
-                      <button class="end-new-btn sec" id="endBannerRematchBtn" style="display:none" onclick="handleEndRematch()">Rematch</button>
-                      <button class="end-new-btn sec" id="endHomeBtn" onclick="exitGame()">Home</button>
-                    </div>
-                  </div>
-                </div>
               </div>
               <div class="coord-files-out" id="coordFilesOut"></div>
             </div>
@@ -371,13 +395,13 @@
           <button type="button" class="ribbon-nav-btn" id="replayFirstBtn" onclick="goStart()" aria-label="First move" title="First move"><svg class="ico" viewBox="0 0 24 24"><path d="M18 18l-6-6 6-6"/><path d="M7 6v12"/></svg></button>
           <button type="button" class="ribbon-nav-btn" id="replayPrevBtn" onclick="navBack()" aria-label="Previous move" title="Previous move (←)"><svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
           <div class="bar-moves chesscom-moves" id="barMoves"></div>
-          <button type="button" class="hd-btn pre-clear-chip" id="premoveClearChip" style="display:none" onclick="clearAllPremoves()">✕</button>
           <button type="button" class="ribbon-nav-btn" id="replayNextBtn" onclick="navFwd()" aria-label="Next move" title="Next move (→)"><svg class="ico" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
           <button type="button" class="ribbon-nav-btn" id="replayLastBtn" onclick="goLastMove()" aria-label="Last move" title="Last move"><svg class="ico" viewBox="0 0 24 24"><path d="M6 18l6-6-6-6"/><path d="M17 6v12"/></svg></button>
           <span class="bot-my-clk" id="botMyClockWrap" style="display:none"><span class="clk" id="botMyClockVal" data-c="w">0:00</span></span>
         </div>
 
         <div class="puzzle-strip glass" id="puzzleStrip" style="display:none">
+          <div class="daily-trio-bar" id="dailyTrioBar" style="display:none"></div>
           <div class="puz-cats-wrap">
             <div class="puz-cats" id="puzCatsBar" role="tablist" aria-label="Puzzle categories"></div>
           </div>
@@ -434,9 +458,55 @@
             <span id="lblBtnUndo">Undo</span>
           </button>
         </div>
+
+        <div class="review-dock glass" id="reviewDock">
+          <button type="button" class="rev-dock-btn" id="revDockExplainBtn" onclick="askReviewMoveCoach()">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.7.6 1 1.3 1 2.3h6c0-1 .3-1.7 1-2.3A7 7 0 0 0 12 2z"/></svg>
+            <span id="lblRevExplain">Explain</span>
+          </button>
+          <button type="button" class="rev-dock-btn" id="revDockBestBtn" onclick="toggleReviewBestPreview()">
+            <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/><path d="M11 8.5l.8 1.6 1.7.2-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.7-1.2-1.2 1.7-.2z" fill="currentColor" stroke="none"/></svg>
+            <span id="lblRevBest">Best</span>
+          </button>
+          <button type="button" class="rev-dock-btn" id="revDockReportBtn" onclick="openReviewReportModal()">
+            <svg class="ico" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span id="lblRevSummary">Summary</span>
+          </button>
+          <button type="button" class="rev-dock-next" id="revDockNextBtn" onclick="reviewNextStep()">
+            <span id="lblRevNext">Next</span>
+          </button>
+        </div>
       </section>
     </div>
     <div class="err" id="err"></div>
+    <div class="end-banner" id="endBanner">
+      <div class="end-banner-card glass">
+        <button type="button" class="end-close-btn" id="endCloseBtn" onclick="hideEndBanner()" aria-label="Close">✕</button>
+        <div class="end-res-head" id="endBannerHead">
+          <span class="end-res-pill" id="endBannerPill"></span>
+          <h2 id="endBannerTitle">Game Over</h2>
+          <p id="endBannerSub"></p>
+        </div>
+        <div class="end-coach-note" id="endCoachNote" style="display:none">
+          <div class="end-coach-av" id="endCoachAv"></div>
+          <div class="end-coach-bubble">
+            <b id="endCoachName">Coach</b>
+            <p id="endCoachText" dir="auto"></p>
+          </div>
+        </div>
+        <div class="end-move-counts" id="endMoveCounts" style="display:none"></div>
+        <button type="button" class="end-rev-big" id="endRevBtnBig" onclick="openAnalysis()">
+          <span class="end-rev-row">
+            <span class="end-rev-star" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.6 6.2 6.6.6-5 4.4 1.5 6.5L12 16.3 6.3 19.7 7.8 13.2l-5-4.4 6.6-.6z"/></svg></span>
+            <span class="end-rev-t" id="endRevBigTitle">Game Review</span>
+          </span>
+        </button>
+        <div class="end-actions">
+          <button type="button" class="end-new-btn" id="endNewMatchBtn" onclick="startNewMatchFromEnd()">New Game</button>
+          <button type="button" class="end-new-btn sec" id="endBannerRematchBtn" onclick="handleEndRematch()">Rematch</button>
+        </div>
+      </div>
+    </div>
   </section>
 
   <section class="view" id="lab">
@@ -471,10 +541,18 @@
           <button class="hd-btn" onclick="stepLab(999)">»</button>
         </div>
         <div class="lab-explain" id="labStepExplain"></div>
+        <div class="lab-drill-banner" id="labDrillBanner" style="display:none">
+          <span id="labDrillMsg">Play the opening move on the board</span>
+          <div class="lab-drill-acts">
+            <button type="button" class="hd-btn" id="btnLabDrillHint" onclick="showLabDrillHint()">Hint</button>
+            <button type="button" class="hd-btn" id="btnLabDrillExit" onclick="toggleLabDrill(false)">Exit</button>
+          </div>
+        </div>
         <div class="lab-footer-btns">
           <button type="button" class="hd-btn lab-moves-btn" id="btnLabMovesModal" onclick="openLabStepsModal()">Moves</button>
+          <button type="button" class="hd-btn lab-moves-btn" id="btnLabDrill" onclick="toggleLabDrill()">Drill</button>
           <button type="button" class="hd-btn lab-moves-btn" id="btnLabAnalyze" onclick="analyzeLabPosition()">Analyze</button>
-          <button class="go gold lab-practice-btn" id="lblPracticeLineBtn" onclick="practiceLab()">Practice This Line vs Stockfish</button>
+          <button class="go gold lab-practice-btn" id="lblPracticeLineBtn" onclick="practiceLab()">Practice Line with Coach</button>
         </div>
       </div>
     </div>
@@ -482,9 +560,8 @@
 
   <section class="view onboard-view" id="onboardingView" aria-label="Account Onboarding">
     <div class="onb-shell">
-      <div class="onb-brand">
-        <img src="/assets/aistudio/1796429104360_b7c84669.png" alt="Chessium">
-        <span>Chessium</span>
+      <div class="onb-brand brand-wordmark" aria-label="Chessium">
+        <img src="./assets/aistudio/1798264066193_fad6c9c9.jpg" alt="Chessium" decoding="async">
       </div>
 
       <div class="onb-pane on" id="onbStep1">
@@ -559,9 +636,8 @@
   <section class="view welcome-view" id="welcomeGateView" aria-label="Welcome &amp; Sign In">
     <div class="welcome-shell">
       <div class="welcome-topbar">
-        <div class="welcome-brand">
-          <img src="/assets/aistudio/1796429104360_b7c84669.png" alt="Chessium">
-          <span>Chessium</span>
+        <div class="welcome-brand brand-wordmark" aria-label="Chessium">
+          <img src="./assets/aistudio/1798264066193_fad6c9c9.jpg" alt="Chessium" decoding="async">
         </div>
         <div class="seg welcome-lang-seg" id="welcomeLangSeg" aria-label="App Language">
           <button type="button" data-v="en">EN</button>
@@ -634,7 +710,7 @@
   <button type="button" data-nav="puzzles" onclick="goPuzzles(false)"><svg viewBox="0 0 24 24"><path d="M12 2l2.6 5.3 5.9.8-4.2 4.1 1 5.8L12 15.3 6.7 18l1-5.8L3.5 8.1l5.9-.8z"/></svg><span id="navPuzLbl">Puzzles</span></button>
 </nav>
 
-<div class="ov" id="playHubOv"><div class="card glass play-hub-card">
+<div class="ov play-hub-page-ov" id="playHubOv">
   <div class="hub-top">
     <button type="button" class="ib hub-back" onclick="closePlayHub()" aria-label="Back"><svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
     <div class="hub-title-wrap">
@@ -643,141 +719,131 @@
     <span class="hub-spacer" aria-hidden="true"></span>
   </div>
 
-  <div class="hub-auth-gate" id="hubAuthGate" style="display:none">
-    <span class="hub-auth-ico" aria-hidden="true"><svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
-    <div class="hub-auth-txt">
-      <b id="lblHubAuthTitle">Sign In Required for Online</b>
-      <small id="lblHubAuthSub">Create or sign in to your account to join ranked matches, invite rooms &amp; leaderboards.</small>
-    </div>
-    <button type="button" class="hd-btn hub-auth-cta" id="btnHubSignIn" onclick="closePlayHub();openAuthModal()">Sign In</button>
-  </div>
-
-  <div class="hub-match-box" id="hubMatchBox" style="display:none">
-    <div class="hub-match-head">
-      <span class="hub-search-pulse" aria-hidden="true"></span>
-      <div class="hub-match-txt">
-        <b id="hubQueueTxt">Searching…</b>
-        <small id="hubQueueSub">Pairing with the closest opponent automatically</small>
+  <div class="hub-page-body">
+    <div class="hub-auth-gate" id="hubAuthGate" style="display:none">
+      <span class="hub-auth-ico" aria-hidden="true"><svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+      <div class="hub-auth-txt">
+        <b id="lblHubAuthTitle">Sign In Required for Online</b>
+        <small id="lblHubAuthSub">Create or sign in to your account to join ranked matches, invite rooms &amp; leaderboards.</small>
       </div>
-      <span class="hub-queue-timer" id="hubQueueTimer">0:00</span>
-    </div>
-    <button type="button" class="go sec hub-cancel-btn" id="btnHubCancelSearch" onclick="cancelQuick()">Cancel Search</button>
-  </div>
-
-  <div id="waitingRoomBox" class="room-box hub-room-box" style="display:none">
-    <div class="note" style="margin-top:0;text-align:center">Share this code with your opponent:</div>
-    <div class="room-code" id="waitCode">------</div>
-    <div class="row2">
-      <button type="button" class="go sec" id="btnCopyRoomCode" style="margin-top:6px" onclick="copyRoomCode()">Copy Code</button>
-      <button type="button" class="go sec" id="btnCancelRoom" style="margin-top:6px" onclick="cancelCreatedRoom()">Cancel Room</button>
-    </div>
-  </div>
-
-  <button type="button" class="go black-glass hub-start-btn" id="hubStartBtn" onclick="startQuickHubGame()">
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-    <span id="lblHubStartText">Quick Online Match</span>
-  </button>
-
-  <div class="hub-side-row">
-    <span class="hub-side-lbl" id="lblOnlineSide">Your Color</span>
-    <div class="seg hub-side-seg" id="onlineSide">
-      <button type="button" data-v="r" id="lblSideRandom" class="on">Random</button>
-      <button type="button" data-v="w" id="lblSideWhite">White</button>
-      <button type="button" data-v="b" id="lblSideBlack">Black</button>
-    </div>
-  </div>
-
-  <div class="hub-tc-sections">
-    <div class="hub-tc-cat">
-      <div class="hub-tc-cat-head">
-        <span class="hub-tc-cat-lbl"><span class="hub-tc-cat-ico cat-bullet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L4 14h7l-1 8 10-12h-7z"/></svg></span><span>Bullet</span></span>
-        <span class="hub-tc-live-tag" id="lblHubBulletTag">0 waiting</span>
-      </div>
-      <div class="hub-tc-times">
-        <button type="button" class="hub-tc-time-btn" data-tc="1" onclick="startHubOnlineTc(1)">1 min</button>
-        <button type="button" class="hub-tc-time-btn" data-tc="2" onclick="startHubOnlineTc(2)">1|1</button>
-        <button type="button" class="hub-tc-time-btn" data-tc="3" onclick="startHubOnlineTc(3)">2|1</button>
-      </div>
+      <button type="button" class="hd-btn hub-auth-cta" id="btnHubSignIn" onclick="closePlayHub();openAuthModal()">Sign In</button>
     </div>
 
-    <div class="hub-tc-cat">
-      <div class="hub-tc-cat-head">
-        <span class="hub-tc-cat-lbl"><span class="hub-tc-cat-ico cat-blitz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2c1.5 3.4 4.5 5.2 4.5 9.2A4.5 4.5 0 0 1 7.5 11.2c0-1.9.9-3.6 2-5.1.4 1.6 1.5 2.4 2.5 2.4V2z"/></svg></span><span>Blitz</span></span>
-        <span class="hub-tc-live-tag" id="lblHubBlitzTag">0 waiting</span>
+    <div class="hub-match-box" id="hubMatchBox" style="display:none">
+      <div class="hub-match-head">
+        <span class="hub-search-pulse" aria-hidden="true"></span>
+        <div class="hub-match-txt">
+          <b id="hubQueueTxt">Searching…</b>
+          <small id="hubQueueSub">Pairing with the closest opponent automatically</small>
+        </div>
+        <span class="hub-queue-timer" id="hubQueueTimer">0:00</span>
       </div>
-      <div class="hub-tc-times">
-        <button type="button" class="hub-tc-time-btn" data-tc="4" onclick="startHubOnlineTc(4)">3 min</button>
-        <button type="button" class="hub-tc-time-btn" data-tc="5" onclick="startHubOnlineTc(5)">3|2</button>
-        <button type="button" class="hub-tc-time-btn" data-tc="6" onclick="startHubOnlineTc(6)">5 min</button>
-      </div>
+      <button type="button" class="go sec hub-cancel-btn" id="btnHubCancelSearch" onclick="cancelQuick()">Cancel Search</button>
     </div>
 
-    <div class="hub-tc-cat">
-      <div class="hub-tc-cat-head">
-        <span class="hub-tc-cat-lbl"><span class="hub-tc-cat-ico cat-rapid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg></span><span>Rapid</span></span>
-        <span class="hub-tc-live-tag" id="lblHubRapidTag">0 waiting</span>
-      </div>
-      <div class="hub-tc-times cols-2">
-        <button type="button" class="hub-tc-time-btn" data-tc="7" onclick="startHubOnlineTc(7)">10 min</button>
-        <button type="button" class="hub-tc-time-btn" data-tc="8" onclick="startHubOnlineTc(8)">15|10</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="play-hub-list">
-    <button type="button" class="play-hub-row" id="btnOpenLocal2p" onclick="closePlayHub();openLocal2pModal()">
-      <span class="phr-ico phr-emerald" aria-hidden="true"><svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
-      <span class="phr-body"><b id="lblHubLocal2p">Pass &amp; Play (2 Players)</b><small id="lblHubLocal2pSub">Same phone · Auto-flip per move · Time controls</small></span>
-      <span class="phr-arrow" aria-hidden="true">›</span>
-    </button>
-    <button type="button" class="play-hub-row" onclick="closePlayHub();openPlayCoach()">
-      <span class="phr-ico phr-coach" aria-hidden="true"><svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg></span>
-      <span class="phr-body"><b id="lblHubCoach">Play Coach</b><small id="lblHubCoachSub">Hikaru Nakamura · AR/EN tactical guidance</small></span>
-      <span class="phr-arrow" aria-hidden="true">›</span>
-    </button>
-    <button type="button" class="play-hub-row" onclick="closePlayHub();askNew('play')">
-      <span class="phr-ico phr-gold" aria-hidden="true"><svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4"/><circle cx="9.2" cy="12.5" r="1" fill="currentColor"/><circle cx="14.8" cy="12.5" r="1" fill="currentColor"/></svg></span>
-      <span class="phr-body"><b id="lblHubBots">Play vs Bots</b><small id="lblHubBotsSub">Calibrated 400–3190 Elo · Offline ready</small></span>
-      <span class="phr-arrow" aria-hidden="true">›</span>
-    </button>
-    <button type="button" class="play-hub-row" onclick="closePlayHub();askNew('train')">
-      <span class="phr-ico phr-blue" aria-hidden="true"><svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></span>
-      <span class="phr-body"><b id="lblHubTrain">Training Mode</b><small id="lblHubTrainSub">All bots unlocked, hints &amp; threat alerts</small></span>
-      <span class="phr-arrow" aria-hidden="true">›</span>
-    </button>
-    <button type="button" class="play-hub-row" id="btnHubAcademy" onclick="closePlayHub();openLessonsModal()">
-      <span class="phr-ico phr-purple" aria-hidden="true"><svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/></svg></span>
-      <span class="phr-body"><b id="lblHubAcademy">Chess Lessons &amp; Openings</b><small id="lblHubAcademySub">42 interactive lessons with your coach</small></span>
-      <span class="phr-arrow" aria-hidden="true">›</span>
-    </button>
-  </div>
-
-  <button type="button" class="hub-more-toggle" id="hubMoreToggle" onclick="toggleHubMore()" aria-expanded="false">
-    <span id="lblHubMore">Challenge a Friend &amp; Open Tables</span>
-    <span class="hub-more-chev" aria-hidden="true">⌄</span>
-  </button>
-
-  <div class="play-hub-more" id="hubMorePanel">
-    <div class="hub-friend-card">
-      <div class="sect" id="lblFriendMatchTitle" style="margin:0 0 8px">Challenge a Friend (Room Code)</div>
-      <button type="button" class="go gold" id="btnCreateRoom" style="margin-top:0;margin-bottom:10px" onclick="createOnlineRoom()">Create Invite Room</button>
+    <div id="waitingRoomBox" class="room-box hub-room-box" style="display:none">
+      <div class="note" style="margin-top:0;text-align:center">Share this code with your opponent:</div>
+      <div class="room-code" id="waitCode">------</div>
       <div class="row2">
-        <input class="inp" id="joinCodeInp" maxlength="6" placeholder="Code e.g. CHX492" style="text-transform:uppercase">
-        <button type="button" class="hd-btn" id="btnJoinCode" style="padding:10px 14px;font-size:13px" onclick="joinRoomCode()">Join</button>
+        <button type="button" class="go sec" id="btnCopyRoomCode" style="margin-top:6px" onclick="copyRoomCode()">Copy Code</button>
+        <button type="button" class="go sec" id="btnCancelRoom" style="margin-top:6px" onclick="cancelCreatedRoom()">Cancel Room</button>
       </div>
-      <div class="err" id="onlineErr"></div>
-      <div class="hub-sub-head"><span>Open Tables</span><button type="button" class="hd-btn" onclick="refreshLobby()">Refresh</button></div>
-      <div id="openRoomsList"><div class="note" style="margin-top:4px">No open tables yet.</div></div>
-      <div class="hub-sub-head" style="margin-top:10px"><span>Leaderboard (<span id="lbCatLabel">Blitz</span>)</span></div>
-      <div id="lbList"><div class="note" style="margin-top:4px">Play rated matches to appear on the leaderboard.</div></div>
+    </div>
+
+    <div class="hub-tc-select">
+      <div class="hub-tc-sections hub-tc-drawer open" id="hubTcDrawer">
+        <div class="hub-tc-cat">
+          <div class="hub-tc-cat-head">
+            <span class="hub-tc-cat-lbl"><span class="hub-tc-cat-ico cat-bullet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L4 14h7l-1 8 10-12h-7z"/></svg></span><span>Bullet</span></span>
+            <span class="hub-tc-live-tag" id="lblHubBulletTag"></span>
+          </div>
+          <div class="hub-tc-times">
+            <button type="button" class="hub-tc-time-btn" data-tc="1" onclick="selectHubTc(1)">1 min</button>
+            <button type="button" class="hub-tc-time-btn" data-tc="2" onclick="selectHubTc(2)">1|1</button>
+            <button type="button" class="hub-tc-time-btn" data-tc="3" onclick="selectHubTc(3)">2|1</button>
+          </div>
+        </div>
+
+        <div class="hub-tc-cat">
+          <div class="hub-tc-cat-head">
+            <span class="hub-tc-cat-lbl"><span class="hub-tc-cat-ico cat-blitz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2c1.5 3.4 4.5 5.2 4.5 9.2A4.5 4.5 0 0 1 7.5 11.2c0-1.9.9-3.6 2-5.1.4 1.6 1.5 2.4 2.5 2.4V2z"/></svg></span><span>Blitz</span></span>
+            <span class="hub-tc-live-tag" id="lblHubBlitzTag"></span>
+          </div>
+          <div class="hub-tc-times">
+            <button type="button" class="hub-tc-time-btn on" data-tc="4" onclick="selectHubTc(4)">3 min</button>
+            <button type="button" class="hub-tc-time-btn" data-tc="5" onclick="selectHubTc(5)">3|2</button>
+            <button type="button" class="hub-tc-time-btn" data-tc="6" onclick="selectHubTc(6)">5 min</button>
+          </div>
+        </div>
+
+        <div class="hub-tc-cat">
+          <div class="hub-tc-cat-head">
+            <span class="hub-tc-cat-lbl"><span class="hub-tc-cat-ico cat-rapid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg></span><span>Rapid</span></span>
+            <span class="hub-tc-live-tag" id="lblHubRapidTag"></span>
+          </div>
+          <div class="hub-tc-times cols-2">
+            <button type="button" class="hub-tc-time-btn" data-tc="7" onclick="selectHubTc(7)">10 min</button>
+            <button type="button" class="hub-tc-time-btn" data-tc="8" onclick="selectHubTc(8)">15|10</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="go black-glass hub-start-btn" id="hubStartBtn" onclick="startQuickHubGame()">
+      <span id="lblHubStartText">Start Game</span>
+    </button>
+
+    <div class="hub-primary-menu">
+      <button type="button" class="hub-menu-btn" id="btnOpenLocal2p" onclick="closePlayHub();openLocal2pModal()">
+        <span class="hub-menu-ico hmi-friend" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+        <span class="hub-menu-label" id="lblHubLocal2p">Play a Friend</span>
+      </button>
+      <button type="button" class="hub-menu-btn" onclick="closePlayHub();askNew('play')">
+        <span class="hub-menu-ico hmi-bot" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4"/><circle cx="9.2" cy="12.5" r="1" fill="currentColor"/><circle cx="14.8" cy="12.5" r="1" fill="currentColor"/></svg></span>
+        <span class="hub-menu-label" id="lblHubBots">Play Bots</span>
+      </button>
+      <button type="button" class="hub-menu-btn" onclick="closePlayHub();openPlayCoach()">
+        <span class="hub-menu-coach-av" id="hubCoachAv" aria-hidden="true"></span>
+        <span class="hub-menu-label" id="lblHubCoach">Play Coach</span>
+      </button>
+    </div>
+
+    <button type="button" class="hub-more-toggle" id="hubMoreToggle" onclick="toggleHubMore()" aria-expanded="false">
+      <span id="lblHubMore">More Options</span>
+      <span class="hub-more-chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+    </button>
+
+    <div class="play-hub-more" id="hubMorePanel">
+      <button type="button" class="play-hub-row" onclick="closePlayHub();askNew('train')">
+        <span class="phr-ico phr-blue" aria-hidden="true"><svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></span>
+        <span class="phr-body"><b id="lblHubTrain">Training Mode</b></span>
+        <span class="phr-arrow" aria-hidden="true">›</span>
+      </button>
+      <button type="button" class="play-hub-row" id="btnHubAcademy" onclick="closePlayHub();openLessonsModal()">
+        <span class="phr-ico phr-purple" aria-hidden="true"><svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/></svg></span>
+        <span class="phr-body"><b id="lblHubAcademy">Chess Academy</b><small id="lblHubAcademySub">67 lessons</small></span>
+        <span class="phr-arrow" aria-hidden="true">›</span>
+      </button>
+      <div class="hub-friend-card">
+        <div class="sect" id="lblFriendMatchTitle" style="margin:0 0 8px">Challenge a Friend (Room Code)</div>
+        <button type="button" class="go gold" id="btnCreateRoom" style="margin-top:0;margin-bottom:10px" onclick="createOnlineRoom()">Create Invite Room</button>
+        <div class="row2">
+          <input class="inp" id="joinCodeInp" maxlength="6" placeholder="Code e.g. CHX492" style="text-transform:uppercase">
+          <button type="button" class="hd-btn" id="btnJoinCode" style="padding:10px 14px;font-size:13px" onclick="joinRoomCode()">Join</button>
+        </div>
+        <div class="err" id="onlineErr"></div>
+        <div class="hub-sub-head"><span>Open Tables</span><button type="button" class="hd-btn" onclick="refreshLobby()">Refresh</button></div>
+        <div id="openRoomsList"><div class="note" style="margin-top:4px">No open tables yet.</div></div>
+        <div class="hub-sub-head" style="margin-top:10px"><span>Leaderboard (<span id="lbCatLabel">Blitz</span>)</span></div>
+        <div id="lbList"><div class="note" style="margin-top:4px">Play rated matches to appear on the leaderboard.</div></div>
+      </div>
     </div>
   </div>
-</div></div>
+</div>
 
 <div class="ov" id="ng"><div class="card glass">
   <h3 id="ngT">New game</h3>
   <div id="bots"></div>
-  <div class="note">Bots 400–1100 use calibrated multi-candidate selection; 1500–3190 use calibrated Stockfish 19 strength &amp; signature openings.</div>
   <div class="ng-bot-note" id="ngBotNote" style="display:none"></div>
   <div id="ngBlindEloWrap" style="display:none">
     <label id="lblNgBlindElo">Blindfold Strength (Elo)</label>
@@ -790,7 +856,6 @@
 
 <div class="ov" id="rushOv"><div class="card glass">
   <h3 id="lblRushModalTitle">Puzzle Rush</h3>
-  <p class="note" id="lblRushModalSub" style="margin-top:0">Solve as many tactical puzzles as possible before time runs out or you hit 3 strikes!</p>
   <div class="rush-best-grid" id="rushBestGrid"></div>
   <label>Select Rush Mode</label>
   <div class="seg" id="rushModeSeg">
@@ -798,6 +863,14 @@
     <button data-v="5m" id="lblRush5Btn">5 Min</button>
     <button data-v="surv" id="lblRushSurvBtn">Survival (3 Lives)</button>
   </div>
+  <label id="lblRushTheme">Theme</label>
+  <div class="seg" id="rushThemeSeg">
+    <button type="button" data-v="all" class="on" id="lblRushThemeAll">All</button>
+    <button type="button" data-v="mate" id="lblRushThemeMate">Mate</button>
+    <button type="button" data-v="fork" id="lblRushThemeFork">Forks</button>
+    <button type="button" data-v="pin" id="lblRushThemePin">Pins</button>
+  </div>
+  <div class="rush-missed-wrap" id="rushMissedWrap" style="display:none"></div>
   <button class="go gold" id="lblStartRushBtn" onclick="startPuzzleRush()">Start Puzzle Rush</button>
   <button class="go sec" onclick="$('rushOv').classList.remove('open')">Close</button>
 </div></div>
@@ -814,25 +887,60 @@
   <button class="go sec" onclick="$('leagueOv').classList.remove('open')">Close</button>
 </div></div>
 
-<div class="ov" id="coachNg"><div class="card glass">
-  <div class="prof-header">
-    <h3 id="lblPlayCoachModalTitle" style="margin:0">Play Coach</h3>
-    <button type="button" class="hd-btn" onclick="$('coachNg').classList.remove('open')" aria-label="Close">✕</button>
+<div class="ov coach-setup-ov" id="coachNg" aria-label="Play Coach">
+  <div class="coach-setup-page">
+    <header class="coach-setup-top">
+      <button type="button" class="coach-setup-icon-btn" onclick="closeCoachSetup()" aria-label="Back">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </button>
+      <div class="coach-setup-head-title">
+        <img id="coachSetupTopAv" class="coach-setup-top-av" src="./assets/aistudio/1797287788060_ed935f93.jpg" alt="" decoding="async">
+        <span id="lblPlayCoachModalTitle">Play Coach</span>
+      </div>
+      <button type="button" class="coach-setup-icon-btn" onclick="closeCoachSetup();openCoachPicker('play')" aria-label="Change Coach" title="Change Coach">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </header>
+
+    <div class="coach-setup-stage">
+      <div id="activeCoachPlayCard" class="coach-setup-intro"></div>
+      <div class="coach-setup-board-wrap">
+        <div class="coach-setup-board" id="coachSetupBoard"></div>
+      </div>
+    </div>
+
+    <div class="coach-setup-dock" id="coachSetupDock">
+      <div class="coach-level-drawer" id="coachLevelList" role="listbox" aria-label="Coach Strength"></div>
+      <div class="coach-setup-controls">
+        <button type="button" class="coach-level-btn" id="coachLevelTrigger" onclick="toggleCoachLevelMenu()" aria-expanded="false">
+          <span id="coachLevelLabel">Intermediate (1200)</span>
+          <svg class="ico coach-level-chev" viewBox="0 0 24 24"><path d="M18 15l-6-6-6 6"/></svg>
+        </button>
+        <div class="coach-side-picker" id="coachSideSeg" role="radiogroup" aria-label="Your color">
+          <button type="button" data-v="w" aria-label="Play as White">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M10 4h4"/><path d="M7 10c0-2.5 2-4 5-4s5 1.5 5 4c0 2-1 3.5-2 5l1 5H8l1-5c-1-1.5-2-3-2-5z"/><path d="M6 20h12"/></svg>
+          </button>
+          <button type="button" data-v="r" aria-label="Random color">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/><circle cx="12" cy="12" r="9"/></svg>
+          </button>
+          <button type="button" data-v="b" aria-label="Play as Black">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M12 2v4M10 4h4" fill="none" stroke-width="1.8"/><path d="M7 10c0-2.5 2-4 5-4s5 1.5 5 4c0 2-1 3.5-2 5l1 5H8l1-5c-1-1.5-2-3-2-5z"/><path d="M6 20h12" fill="none" stroke-width="2"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="seg" id="coachEloSeg" style="display:none">
+        <button data-v="400">400</button>
+        <button data-v="600">600</button>
+        <button data-v="800">800</button>
+        <button data-v="1200">1200</button>
+        <button data-v="1500">1500</button>
+        <button data-v="1800">1800</button>
+        <button data-v="2200">2200</button>
+      </div>
+      <button type="button" class="coach-setup-play-btn" id="btnCoachSetupPlay" onclick="startCoachGame()">Play</button>
+    </div>
   </div>
-  <div class="note" id="lblPlayCoachModalNote" style="margin-top:4px">Play against your active Coach from Settings with real-time tactical &amp; strategic guidance.</div>
-  <div id="activeCoachPlayCard" class="active-coach-play-card"></div>
-  <label>Coach Strength (Elo)</label>
-  <div class="seg" id="coachEloSeg">
-    <button data-v="800">800</button>
-    <button data-v="1200">1200</button>
-    <button data-v="1500">1500</button>
-    <button data-v="1800">1800</button>
-    <button data-v="2200">2200</button>
-  </div>
-  <label>Your color</label>
-  <div class="seg" id="coachSideSeg"><button data-v="w">White</button><button data-v="b">Black</button><button data-v="r">Random</button></div>
-  <button class="go blue" onclick="startCoachGame()">Start Play Coach</button>
-</div></div>
+</div>
 
 <div class="ov coach-pick-ov" id="coachPickerOv" aria-label="Choose Your Coach">
   <div class="coach-pick-shell">
@@ -857,7 +965,6 @@
     <h3 id="lblLocal2pModalTitle" style="margin:0">2 Players · Same Phone</h3>
     <button type="button" class="hd-btn" onclick="$('local2pOv').classList.remove('open')" aria-label="Close">✕</button>
   </div>
-  <p class="note" id="lblLocal2pModalSub" style="margin-top:0">Pass the phone after each move. The board flips automatically and engine hints stay hidden until the match ends.</p>
 
   <div class="local2p-players-box">
     <div class="local2p-field">
@@ -886,80 +993,109 @@
   <button type="button" class="go sec" id="lblLocal2pCloseBtn" onclick="$('local2pOv').classList.remove('open')">Close</button>
 </div></div>
 
-<div class="ov" id="set"><div class="card glass set-card" style="max-width:500px">
+<div class="ov" id="set"><div class="card set-card">
   <div class="set-head" id="setHead">
     <button type="button" class="ib set-back-btn" id="setBackBtn" onclick="setSettingsSection('menu')" aria-label="Back" style="display:none"><svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
-    <h3 id="lblSettingsTitle" style="margin:0;flex:1">Settings</h3>
+    <h3 id="lblSettingsTitle" style="margin:0;flex:1">Account</h3>
     <button type="button" class="hd-btn" id="lblSetDoneTop" onclick="$('set').classList.remove('open')">Done</button>
   </div>
 
   <div id="setMenuPane" class="set-pane on">
-    <button type="button" class="set-prof-card" id="setProfPreviewBtn" onclick="closeSetAndOpenProfile()">
-      <div class="prof-av set-prof-av" id="setProfAv">C</div>
-      <div class="set-prof-meta">
-        <b id="setProfName">Chessium Player</b>
-        <small id="setProfSub">Customize photo, name, country &amp; cloud sync</small>
-      </div>
-      <span class="phr-arrow" aria-hidden="true">›</span>
-    </button>
-
-    <button type="button" class="set-prof-card set-coach-card" id="setCoachPreviewBtn" onclick="openCoachPicker('settings')">
-      <div class="prof-av set-prof-av set-coach-av" id="setCoachAv">H</div>
-      <div class="set-prof-meta">
-        <b id="setCoachName">Hikaru Nakamura</b>
-        <small id="setCoachSub">AI Coach · Tap to switch</small>
-      </div>
-      <span class="set-coach-pill" id="lblSetCoachChange">Change</span>
-    </button>
-
-    <div class="set-cat-list">
-      <button type="button" class="set-cat-card" onclick="closeSetAndOpenStats()">
-        <span class="set-cat-ico set-ico-stats" aria-hidden="true"><svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V11M10 20V5M16 20v-7M22 20H2"/></svg></span>
-        <span class="set-cat-meta">
-          <b id="lblSetCatStats">Stats</b>
-          <small id="lblSetCatStatsSub">Rating curve, W/D/L, online Elo &amp; badges</small>
-        </span>
-        <span class="phr-arrow" aria-hidden="true">›</span>
+    <div class="set-menu-sec" id="lblSetAccountSec">Account</div>
+    <div class="set-row-list">
+      <button type="button" class="set-row" id="setProfEditBtn" onclick="$('set').classList.remove('open');openProfileEditPage()">
+        <span class="set-row-av" id="setProfAv">C</span>
+        <span class="set-row-label" id="lblSetRowEditProf">Edit Profile &amp; Photo</span>
+        <span class="set-row-meta" id="setProfName">Chessium Player</span>
+        <span class="set-row-arrow" aria-hidden="true">›</span>
       </button>
 
-      <button type="button" class="set-cat-card" onclick="setSettingsSection('theme')">
-        <span class="set-cat-ico set-ico-theme" aria-hidden="true"><svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5" fill="currentColor" fill-opacity="0.28"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5" fill="currentColor" fill-opacity="0.28"/></svg></span>
-        <span class="set-cat-meta">
-          <b id="lblSetCatTheme">Theme &amp; Sound</b>
-          <small id="lblSetCatThemeSub">Piece skins, board colors, sound pack &amp; language</small>
-        </span>
-        <span class="phr-arrow" aria-hidden="true">›</span>
+      <button type="button" class="set-row" onclick="closeSetAndOpenStats()">
+        <span class="set-row-ico set-ico-stats" aria-hidden="true"><svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg></span>
+        <span class="set-row-label" id="lblSetCatStats">Stats</span>
+        <span class="set-row-meta" id="setStatsMini"></span>
+        <span class="set-row-arrow" aria-hidden="true">›</span>
       </button>
 
-      <button type="button" class="set-cat-card" onclick="setSettingsSection('games')">
-        <span class="set-cat-ico set-ico-games" aria-hidden="true"><svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg></span>
-        <span class="set-cat-meta">
-          <b id="lblSetCatGames">Games &amp; Gameplay</b>
-          <small id="lblSetCatGamesSub">Premove, threat warning, controls, eval bar &amp; coach</small>
-        </span>
-        <span class="phr-arrow" aria-hidden="true">›</span>
+      <button type="button" class="set-row" onclick="setSettingsSection('theme')">
+        <span class="set-row-ico set-ico-theme" aria-hidden="true"><svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5" fill="currentColor" fill-opacity="0.32"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5" fill="currentColor" fill-opacity="0.32"/></svg></span>
+        <span class="set-row-label" id="lblSetCatTheme">Theme</span>
+        <span class="set-row-meta" id="setThemeMini"></span>
+        <span class="set-row-arrow" aria-hidden="true">›</span>
       </button>
 
-      <button type="button" class="set-cat-card" onclick="$('set').classList.remove('open');openAuthModal()">
-        <span class="set-cat-ico set-ico-cloud" aria-hidden="true"><svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg></span>
-        <span class="set-cat-meta">
-          <b id="lblSetCatAccount">Account &amp; Cloud Sync</b>
-          <small id="setCloudSummary">Sign in with Google, Apple or Email</small>
-        </span>
-        <span class="phr-arrow" aria-hidden="true">›</span>
+      <button type="button" class="set-row" onclick="closeSetAndOpenAwards()">
+        <span class="set-row-ico set-ico-awards" aria-hidden="true"><svg class="ui-svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2l2.6 5.27 5.82.85-4.21 4.1.99 5.8L12 16.48l-5.2 2.74.99-5.8-4.21-4.1 5.82-.85L12 3.2z"/></svg></span>
+        <span class="set-row-label" id="lblSetRowAwards">Awards</span>
+        <span class="set-row-meta" id="setAwardsMini"></span>
+        <span class="set-row-arrow" aria-hidden="true">›</span>
+      </button>
+
+      <button type="button" class="set-row" id="setCoachPreviewBtn" onclick="openCoachPicker('settings')">
+        <span class="set-row-av set-row-av-coach" id="setCoachAv">H</span>
+        <span class="set-row-label" id="lblSetRowCoach">Coach</span>
+        <span class="set-row-meta" id="setCoachName">Hikaru Nakamura</span>
+        <span class="set-row-arrow" aria-hidden="true">›</span>
+      </button>
+
+      <button type="button" class="set-row" onclick="setSettingsSection('games')">
+        <span class="set-row-ico set-ico-games" aria-hidden="true"><svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+        <span class="set-row-label" id="lblSetCatGames">Settings</span>
+        <span class="set-row-arrow" aria-hidden="true">›</span>
+      </button>
+
+      <button type="button" class="set-row" onclick="$('set').classList.remove('open');openProfileEditPage('account')">
+        <span class="set-row-ico set-ico-cloud" aria-hidden="true"><svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg></span>
+        <span class="set-row-label" id="lblSetCatAccount">Account &amp; Cloud Sync</span>
+        <span class="set-row-meta" id="setCloudSummary">Sign in</span>
+        <span class="set-row-arrow" aria-hidden="true">›</span>
+      </button>
+
+      <button type="button" class="set-row" onclick="$('set').classList.remove('open');openLegalModal('privacy')">
+        <span class="set-row-ico set-ico-help" aria-hidden="true"><svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 1.5-2.5 2-2.5 3.5"/><circle cx="12" cy="17" r=".8" fill="currentColor" stroke="none"/></svg></span>
+        <span class="set-row-label" id="lblSetLegalBtn">Support &amp; Legal</span>
+        <span class="set-row-arrow" aria-hidden="true">›</span>
       </button>
     </div>
-    <button type="button" class="legal-footer-btn" id="lblSetLegalBtn" onclick="$('set').classList.remove('open');openLegalModal('privacy')">Privacy, Terms &amp; Fair Play</button>
   </div>
 
   <div id="setThemePane" class="set-pane">
-    <label id="lblSetSkins" style="margin-top:6px">Piece Skins</label>
-    <div class="pss" id="pss"></div>
-    <label id="lblSetBoardColor">Board Theme</label>
-    <div class="sws" id="sws"></div>
-    <label id="lblSetBackdrop">Board Surround Backdrop</label>
-    <div class="bds" id="bds"></div>
-    <div id="setThemeTgs"></div>
+    <div class="theme-preview-wrap" id="themePreviewBackdrop">
+      <div class="theme-preview-board" id="themePreviewBoard" aria-label="Live board preview"></div>
+    </div>
+
+    <div class="theme-tabs" id="themeTabs" role="tablist" aria-label="Theme customization tabs">
+      <button type="button" role="tab" aria-selected="true" class="theme-tab on" data-ttab="board" id="lblThemeTabBoard">Board</button>
+      <button type="button" role="tab" aria-selected="false" class="theme-tab" data-ttab="pieces" id="lblThemeTabPieces">Pieces</button>
+      <button type="button" role="tab" aria-selected="false" class="theme-tab" data-ttab="bg" id="lblThemeTabBg">Background</button>
+      <button type="button" role="tab" aria-selected="false" class="theme-tab" data-ttab="sounds" id="lblThemeTabSounds">Sounds</button>
+      <button type="button" role="tab" aria-selected="false" class="theme-tab" data-ttab="more" id="lblThemeTabMore">More</button>
+    </div>
+
+    <div class="theme-tab-body">
+      <div id="themeTabBoard" class="theme-tab-pane on">
+        <div class="board-swatch-wrap" id="sws"></div>
+      </div>
+
+      <div id="themeTabPieces" class="theme-tab-pane">
+        <div class="ps-cats" id="psCats" role="tablist" aria-label="Piece categories"></div>
+        <div class="pss" id="pss"></div>
+      </div>
+
+      <div id="themeTabBg" class="theme-tab-pane">
+        <div class="bds-grid" id="bds"></div>
+      </div>
+
+      <div id="themeTabSounds" class="theme-tab-pane">
+        <div id="setThemeSoundsBox"></div>
+      </div>
+
+      <div id="themeTabMore" class="theme-tab-pane">
+        <div id="setThemeMoreBox"></div>
+      </div>
+    </div>
+
+    <div class="theme-active-bar" id="themeActiveBar" aria-live="polite"></div>
   </div>
 
   <div id="setGamesPane" class="set-pane">
@@ -1033,11 +1169,18 @@
     </div>
   </div>
   <div class="acc-grid" id="revAcc" style="display:none">
-    <div class="acc-box"><small>White Accuracy</small><b id="accW">—</b></div>
-    <div class="acc-box"><small>Black Accuracy</small><b id="accB">—</b></div>
+    <div class="acc-box"><small id="lblAccW">White Accuracy</small><b id="accW">—</b><span class="acc-perf" id="revPerfW"></span></div>
+    <div class="acc-box"><small id="lblAccB">Black Accuracy</small><b id="accB">—</b><span class="acc-perf" id="revPerfB"></span></div>
   </div>
+  <div class="rev-opening-meta" id="revOpeningMeta" style="display:none"></div>
+  <div class="rev-phase-grid" id="revPhaseGrid" style="display:none"></div>
   <svg class="rev-chart" id="revChart" viewBox="0 0 320 78" preserveAspectRatio="none" style="display:none"></svg>
   <div class="rev-stats" id="revStats"></div>
+  <div class="seg rev-filter-seg" id="revFilterSeg" style="display:none">
+    <button type="button" data-rf="all" class="on" id="lblRevFilterAll" onclick="setReviewFilter('all')">All</button>
+    <button type="button" data-rf="key" id="lblRevFilterKey" onclick="setReviewFilter('key')">Key Moments</button>
+    <button type="button" data-rf="err" id="lblRevFilterErr" onclick="setReviewFilter('err')">Mistakes</button>
+  </div>
   <div id="revList" style="margin-top:6px;max-height:36vh;overflow:auto"></div>
   <div style="display:flex;gap:8px;margin-top:10px">
     <button class="go" id="revInspectBtn" onclick="enterBoardReview(1)" style="flex:1;margin-top:0;display:none">Review Moves on Board</button>
@@ -1133,66 +1276,28 @@
 
 <div class="ov" id="profileOv"><div class="card glass prof-card" style="max-width:540px">
   <div class="prof-header">
-    <h3 id="lblProfileModalTitle" style="margin:0">Profile &amp; Account</h3>
+    <h3 id="lblProfileModalTitle" style="margin:0">Career Profile</h3>
     <span class="sync-badge" id="profSyncPill">Local only</span>
   </div>
 
   <div class="prof-hero">
-    <div class="prof-av-wrap">
+    <div class="prof-av-wrap" onclick="openProfileEditPage()" style="cursor:pointer" title="Edit Profile &amp; Photo">
       <div class="prof-av prof-av-lg" id="profAvPreview">C</div>
-      <button type="button" class="prof-av-edit" onclick="$('profFileInp').click()" aria-label="Upload photo" title="Upload Photo"><svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+      <button type="button" class="prof-av-edit" onclick="event.stopPropagation();openProfileEditPage()" aria-label="Edit Profile" title="Edit Profile">
+        <svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      </button>
     </div>
     <div class="prof-hero-info">
       <div class="prof-hero-name" id="profHeroName">Chessium Player</div>
       <div class="prof-hero-bio" id="profHeroBio">Bronze League · 0 XP</div>
       <div class="prof-hero-actions">
-        <button type="button" class="hd-btn" id="lblProfResetBtn" onclick="clearProfileAvatar()">Reset</button>
+        <button type="button" class="hd-btn prof-edit-cta-btn" id="lblEditProfileBtn" onclick="openProfileEditPage()">
+          <svg class="ico" viewBox="0 0 24 24" style="width:13px;height:13px;display:inline-block"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          <span id="lblEditProfileTxt">Edit Profile &amp; Photo</span>
+        </button>
       </div>
     </div>
-    <input type="file" id="profFileInp" accept="image/*" style="display:none" onchange="handleAvatarUpload(this)">
   </div>
-
-  <div class="row2 prof-form-row" style="margin-top:14px">
-    <div style="flex:1;min-width:0">
-      <label id="lblProfNameField" style="margin-top:2px">Display Name</label>
-      <input class="inp" id="profNameInp" maxlength="32" placeholder="Your name">
-    </div>
-    <div style="width:128px;flex:none">
-      <label id="lblProfCountryField" style="margin-top:2px">Country</label>
-      <select class="inp" id="profCountryInp" aria-label="Country">
-        <option value="">Global</option>
-        <option value="MA">MA · Morocco</option>
-        <option value="DZ">DZ · Algeria</option>
-        <option value="TN">TN · Tunisia</option>
-        <option value="EG">EG · Egypt</option>
-        <option value="SA">SA · Saudi Arabia</option>
-        <option value="AE">AE · UAE</option>
-        <option value="QA">QA · Qatar</option>
-        <option value="KW">KW · Kuwait</option>
-        <option value="BH">BH · Bahrain</option>
-        <option value="OM">OM · Oman</option>
-        <option value="JO">JO · Jordan</option>
-        <option value="LB">LB · Lebanon</option>
-        <option value="PS">PS · Palestine</option>
-        <option value="IQ">IQ · Iraq</option>
-        <option value="SY">SY · Syria</option>
-        <option value="YE">YE · Yemen</option>
-        <option value="LY">LY · Libya</option>
-        <option value="SD">SD · Sudan</option>
-        <option value="TR">TR · Turkey</option>
-        <option value="FR">FR · France</option>
-        <option value="DE">DE · Germany</option>
-        <option value="ES">ES · Spain</option>
-        <option value="UK">UK · United Kingdom</option>
-        <option value="US">US · USA</option>
-        <option value="CA">CA · Canada</option>
-      </select>
-    </div>
-  </div>
-
-  <label id="lblProfBioField" style="margin-top:10px">Bio / Chess Title</label>
-  <input class="inp" id="profBioInp" maxlength="80" placeholder="e.g. Caro-Kann &amp; Alien Gambit fan">
-  <button class="go gold" id="lblSaveProfBtn" onclick="saveProfileForm()">Save Profile</button>
 
   <label style="margin-top:16px" id="lblRatingCurveTitle">Rating Progression</label>
   <svg class="prof-chart" id="profRatingChart" viewBox="0 0 360 88" preserveAspectRatio="none"></svg>
@@ -1215,13 +1320,111 @@
       </div>
       <div style="display:flex;gap:6px;flex:none">
         <button class="hd-btn" id="profSyncNowBtn" style="display:none" onclick="flushCloudSync(false)">Sync Now</button>
-        <button class="hd-btn" id="lblManageAcctBtn" onclick="$('profileOv').classList.remove('open');openAuthModal()">Manage Account</button>
+        <button class="hd-btn" id="lblManageAcctBtn" onclick="$('profileOv').classList.remove('open');openProfileEditPage('account')">Account</button>
       </div>
     </div>
   </div>
 
   <button class="go sec" id="lblProfCloseBtn" onclick="$('profileOv').classList.remove('open')">Close</button>
 </div></div>
+
+<div class="ov prof-page-ov" id="profEditOv" aria-label="Profile and Account Settings">
+  <div class="prof-page-shell">
+    <header class="prof-page-top">
+      <button type="button" class="ib prof-page-back-btn" onclick="closeProfileEditPage()" aria-label="Back">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </button>
+      <h3 class="prof-page-title" id="lblProfEditPageTitle">Profile &amp; Account</h3>
+      <button type="button" class="hd-btn prof-save-top-btn" onclick="saveProfileForm(true)" id="lblProfSaveTopBtn">Save</button>
+    </header>
+
+    <div class="prof-page-body">
+      <!-- Section 1: Avatar Studio -->
+      <div class="prof-sec-card">
+        <div class="prof-sec-head">
+          <span class="prof-sec-title" id="lblProfPhotoSecTitle">Profile Photo</span>
+          <span class="sync-badge" id="profEditSyncPill">Local only</span>
+        </div>
+        
+        <div class="prof-edit-hero">
+          <div class="prof-av-wrap">
+            <div class="prof-av prof-av-xl" id="profEditAvPreview">C</div>
+            <button type="button" class="prof-av-edit" onclick="$('profFileInp').click()" aria-label="Upload photo" title="Upload Photo">
+              <svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            </button>
+          </div>
+          <div class="prof-hero-info">
+            <div class="prof-hero-name" id="profEditHeroName">Chessium Player</div>
+            <div class="prof-hero-bio" id="profEditHeroBio">Bronze League · 0 XP</div>
+            <div class="prof-hero-actions">
+              <button type="button" class="hd-btn" onclick="$('profFileInp').click()" id="lblProfUploadBtn">Upload Photo</button>
+              <button type="button" class="hd-btn" id="lblProfResetBtn" onclick="clearProfileAvatar()">Remove</button>
+            </div>
+          </div>
+          <input type="file" id="profFileInp" accept="image/*" style="display:none" onchange="handleAvatarUpload(this)">
+        </div>
+      </div>
+
+      <!-- Section 2: Personal Information -->
+      <div class="prof-sec-card">
+        <div class="prof-sec-title" id="lblProfDetailsSecTitle">Personal Information</div>
+        <div class="prof-field">
+          <label for="profNameInp" id="lblProfNameField">Display Name</label>
+          <input class="inp" id="profNameInp" maxlength="32" placeholder="Your name">
+        </div>
+
+        <div class="prof-field">
+          <label for="profCountryInp" id="lblProfCountryField">Country</label>
+          <select class="inp" id="profCountryInp" aria-label="Country">
+            <option value="">Global</option>
+            <option value="MA">MA · Morocco</option>
+            <option value="DZ">DZ · Algeria</option>
+            <option value="TN">TN · Tunisia</option>
+            <option value="EG">EG · Egypt</option>
+            <option value="SA">SA · Saudi Arabia</option>
+            <option value="AE">AE · UAE</option>
+            <option value="QA">QA · Qatar</option>
+            <option value="KW">KW · Kuwait</option>
+            <option value="BH">BH · Bahrain</option>
+            <option value="OM">OM · Oman</option>
+            <option value="JO">JO · Jordan</option>
+            <option value="LB">LB · Lebanon</option>
+            <option value="PS">PS · Palestine</option>
+            <option value="IQ">IQ · Iraq</option>
+            <option value="SY">SY · Syria</option>
+            <option value="YE">YE · Yemen</option>
+            <option value="LY">LY · Libya</option>
+            <option value="SD">SD · Sudan</option>
+            <option value="TR">TR · Turkey</option>
+            <option value="FR">FR · France</option>
+            <option value="DE">DE · Germany</option>
+            <option value="ES">ES · Spain</option>
+            <option value="UK">UK · United Kingdom</option>
+            <option value="US">US · USA</option>
+            <option value="CA">CA · Canada</option>
+          </select>
+        </div>
+
+        <div class="prof-field">
+          <label for="profBioInp" id="lblProfBioField">Bio / Chess Title</label>
+          <input class="inp" id="profBioInp" maxlength="80" placeholder="e.g. Caro-Kann &amp; Alien Gambit fan">
+        </div>
+
+        <button type="button" class="go pri" id="lblSaveProfBtn" onclick="saveProfileForm()">Save Changes</button>
+      </div>
+
+      <!-- Section 3: Cloud Account & Security -->
+      <div class="prof-sec-card" id="profEditAccountSec">
+        <div class="prof-sec-head">
+          <span class="prof-sec-title" id="lblProfAccountSecTitle">Chessium Cloud Account</span>
+          <span id="profAccountStatusTag" class="prof-status-tag">Guest</span>
+        </div>
+        <p class="note" id="lblProfAccountNote" style="margin-top:2px;margin-bottom:12px">Sync your rating, game history, and settings across devices.</p>
+        <div id="profAccountContent"></div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <div class="ov" id="fenPgnOv"><div class="card glass" style="max-width:480px">
   <div class="prof-header">
@@ -1276,11 +1479,13 @@
     <button type="button" class="hd-btn" onclick="$('lessonsOv').classList.remove('open')">✕</button>
   </div>
   <p class="note" id="lblAcademyModalSub" style="margin-top:0">Learn every piece's movement with your selected coach, then master the London System, openings, tactics &amp; endgames.</p>
+  <div class="academy-path-bar" id="academyPathBar"></div>
   <div class="seg lessons-cat-seg" id="lessonsCatSeg">
     <button type="button" data-cat="all" class="on" id="lblLessonCatAll" onclick="setLessonCat('all')">All</button>
     <button type="button" data-cat="pieces" id="lblLessonCatPieces" onclick="setLessonCat('pieces')">Pieces</button>
     <button type="button" data-cat="opening" id="lblLessonCatOpening" onclick="setLessonCat('opening')">Openings</button>
     <button type="button" data-cat="tactics" id="lblLessonCatTactics" onclick="setLessonCat('tactics')">Tactics</button>
+    <button type="button" data-cat="middlegame" id="lblLessonCatMiddlegame" onclick="setLessonCat('middlegame')">Middle</button>
     <button type="button" data-cat="endgame" id="lblLessonCatEndgame" onclick="setLessonCat('endgame')">Endgames</button>
   </div>
   <div id="lessonsList" class="lessons-list"></div>
@@ -1323,14 +1528,14 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="/chess.min.js"></script>
-<script src="/js/i18n.js?v=65"></script>
-<script src="/js/data.js?v=65"></script>
-<script src="/js/audio.js?v=65"></script>
-<script src="/js/local2p.js?v=65"></script>
-<script src="/js/pro_features.js?v=65"></script>
-<script src="/js/bot_dialogue.js?v=65"></script>
-<script type="module" src="/js/firebase-client.js?v=65"></script>
-<script src="/js/app.js?v=65"></script>
+<script src="./chess.min.js"></script>
+<script src="./js/i18n.js?v=93"></script>
+<script src="./js/data.js?v=93"></script>
+<script src="./js/audio.js?v=93"></script>
+<script src="./js/local2p.js?v=93"></script>
+<script src="./js/pro_features.js?v=93"></script>
+<script src="./js/bot_dialogue.js?v=93"></script>
+<script type="module" src="./js/firebase-client.js?v=93"></script>
+<script src="./js/app.js?v=93"></script>
 </body>
 </html>

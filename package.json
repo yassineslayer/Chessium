@@ -7,6 +7,7 @@
     "dev": "node server.js",
     "start": "node server.js",
     "build": "node --check server.js && node --check public/js/i18n.js && node --check public/js/data.js && node --check public/js/audio.js && node --check public/js/local2p.js && node --check public/js/pro_features.js && node --check public/js/bot_dialogue.js && node --check public/js/firebase-client.js && node --check public/js/app.js && node --check public/sw.js",
+    "build:pages": "node scripts/build-pages.mjs",
     "lint": "npx eslint firestore.rules && node --check server.js && node --check public/js/i18n.js && node --check public/js/data.js && node --check public/js/audio.js && node --check public/js/local2p.js && node --check public/js/pro_features.js && node --check public/js/bot_dialogue.js && node --check public/js/firebase-client.js && node --check public/js/app.js && node --check public/sw.js"
   },
   "dependencies": {

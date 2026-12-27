@@ -55,6 +55,8 @@ let existingCreatedAt = null;
 let existingHasUid = false;
 let existingNeedsMigration = false;
 let onAuthChangeCb = null;
+let lastEmittedAuthKey = "";
+let lastVerifySentAt = 0;
 
 const ALLOWED_USER_KEYS = new Set([
   "uid", "displayName", "email", "provider", "avatar", "bio", "country",
@@ -119,15 +121,26 @@ function mapAuthError(err) {
   if (code === "auth/operation-not-allowed") {
     return "هذا المزود غير مفعل حالياً في Firebase Console > Authentication > Sign-in method (Enable Google / Apple / Email).";
   }
+  if (code === "auth/unauthorized-domain") {
+    const host = typeof window !== "undefined" ? window.location.hostname : "";
+    return `هذا النطاق (${host}) غير مصرح به في Firebase Console > Authentication > Settings > Authorized domains. أضف "${host}" ثم أعد المحاولة.`;
+  }
   if (code === "auth/popup-closed-by-user") return "تم إغلاق نافذة تسجيل الدخول قبل الإتمام.";
+  if (code === "auth/cancelled-popup-request") return "تم إلغاء طلب تسجيل الدخول السابق. اضغط مرة واحدة فقط وانتظر النافذة.";
   if (code === "auth/popup-blocked") return "المتصفح منع النافذة المنبثقة. اسمح بالنوافذ المنبثقة ثم حاول مجدداً.";
-  if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
+  if (code === "auth/account-exists-with-different-credential") return "هذا البريد مرتبط بطريقة تسجيل دخول مختلفة (مثل Google أو كلمة المرور).";
+  if (code === "auth/too-many-requests") return "محاولات كثيرة متتالية. انتظر دقيقة ثم حاول مجدداً.";
+  if (code === "auth/user-disabled") return "هذا الحساب موقوف حالياً.";
+  if (code === "auth/requires-recent-login") return "يرجى إعادة تسجيل الدخول لإتمام هذه العملية.";
+  if (code === "auth/missing-password") return "يرجى إدخال كلمة المرور.";
+  if (code === "auth/invalid-credential" || code === "auth/invalid-login-credentials" || code === "auth/wrong-password" || code === "auth/user-not-found") {
     return "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
   }
   if (code === "auth/email-already-in-use") return "هذا البريد مسجل مسبقاً. جرّب تسجيل الدخول.";
   if (code === "auth/weak-password") return "كلمة المرور ضعيفة (6 أحرف على الأقل).";
   if (code === "auth/invalid-email") return "صيغة البريد الإلكتروني غير صحيحة.";
   if (code === "auth/network-request-failed") return "أنت غير متصل بالإنترنت. يمكنك اللعب أوفلاين وسيتم المزامنة لاحقاً.";
+  if (code === "auth/quota-exceeded") return "تم تجاوز الحد اليومي للمزامنة مؤقتاً. حاول لاحقاً.";
   return err?.message || "تعذر تسجيل الدخول.";
 }
 
@@ -137,6 +150,17 @@ function getProviderName(user) {
   if (id.includes("apple")) return "apple";
   if (id.includes("password")) return "password";
   return "unknown";
+}
+
+function sanitizeAvatarField(raw) {
+  if (typeof raw !== "string") return "";
+  const val = raw.trim();
+  if (!val) return "";
+  if (/^preset:[a-z0-9_-]{1,24}$/i.test(val)) return val;
+  if (/^\/assets\/[a-z0-9_./-]{1,120}\.(png|jpe?g|webp)$/i.test(val) && !val.includes("..")) return val;
+  if (/^https:\/\/lh[0-9a-z-]*\.googleusercontent\.com\/[A-Za-z0-9_./=-]{4,300}$/i.test(val)) return val;
+  if (/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]{10,64000}$/.test(val)) return val;
+  return "";
 }
 
 function sanitizeProfilePayload(S, user, isCreate) {
@@ -162,7 +186,7 @@ function sanitizeProfilePayload(S, user, isCreate) {
     displayName: safeName,
     email: clipUtf8(user.email || "", 120),
     provider: getProviderName(user),
-    avatar: clipUtf8(S.avatar || "", 64000),
+    avatar: sanitizeAvatarField(S.avatar),
     bio: clipUtf8(S.bio || "", 220),
     country: clipUtf8(S.country || "", 30),
     botElo,
@@ -224,8 +248,11 @@ function sanitizeProfilePayload(S, user, isCreate) {
 async function init(cb) {
   onAuthChangeCb = cb;
   try {
-    const res = await fetch("/firebase-applet-config.json", { cache: "no-store" });
-    if (!res.ok) throw new Error("Missing firebase-applet-config.json");
+    let res = await fetch("./firebase-applet-config.json", { cache: "no-store" }).catch(() => null);
+    if (!res || !res.ok) {
+      res = await fetch("/firebase-applet-config.json", { cache: "no-store" }).catch(() => null);
+    }
+    if (!res || !res.ok) throw new Error("Missing firebase-applet-config.json");
     const cfg = await res.json();
     if (!cfg?.projectId || cfg.projectId === "remixed-project-id") {
       authReady = true;
@@ -280,24 +307,39 @@ async function init(cb) {
       enableNetwork(db).then(() => testConnection()).catch(() => {});
     });
 
-    onAuthStateChanged(auth, (user) => {
+    const resetProfileMeta = () => {
+      profileDocExists = false;
+      existingCreatedAt = null;
+      existingHasUid = false;
+      existingNeedsMigration = false;
+    };
+
+    const emitAuthChange = (user, force = false) => {
+      const nextUid = user?.uid || "";
+      const nextVerified = Boolean(user?.emailVerified);
+      const authKey = `${nextUid || "guest"}:${nextVerified ? "1" : "0"}`;
+      if (!force && lastEmittedAuthKey && lastEmittedAuthKey === authKey) {
+        currentUser = user;
+        return;
+      }
+      const prevUid = currentUser?.uid || "";
+      if (prevUid !== nextUid) {
+        resetProfileMeta();
+      }
       currentUser = user;
       authReady = true;
-      if (!user) {
-        profileDocExists = false;
-        existingCreatedAt = null;
-        existingHasUid = false;
-        existingNeedsMigration = false;
-      }
+      lastEmittedAuthKey = authKey;
       onAuthChangeCb?.(user);
+    };
+
+    onAuthStateChanged(auth, (user) => {
+      emitAuthChange(user, false);
     });
     if (typeof auth.authStateReady === "function") {
       try { await auth.authStateReady(); } catch {}
     }
     if (!authReady) {
-      currentUser = auth.currentUser || null;
-      authReady = true;
-      onAuthChangeCb?.(currentUser);
+      emitAuthChange(auth.currentUser || null, true);
     }
   } catch (e) {
     console.warn("Firebase offline or unavailable:", e?.message || e);
@@ -355,7 +397,10 @@ async function registerWithEmail(email, password, displayName) {
     if (displayName?.trim()) {
       await updateProfile(cred.user, { displayName: displayName.trim().slice(0, 32) });
     }
-    try { await sendEmailVerification(cred.user); } catch {}
+    try {
+      await sendEmailVerification(cred.user);
+      lastVerifySentAt = Date.now();
+    } catch {}
     return cred.user;
   } catch (err) {
     throw new Error(mapAuthError(err));
@@ -373,19 +418,39 @@ async function resetPassword(email) {
 
 async function resendVerification() {
   if (!auth?.currentUser) return;
-  await sendEmailVerification(auth.currentUser);
+  if (auth.currentUser.emailVerified) return;
+  const now = Date.now();
+  if (now - lastVerifySentAt < 60000) {
+    const waitSec = Math.ceil((60000 - (now - lastVerifySentAt)) / 1000);
+    throw new Error(`انتظر ${waitSec} ثانية قبل إعادة إرسال رابط التفعيل.`);
+  }
+  try {
+    await sendEmailVerification(auth.currentUser);
+    lastVerifySentAt = now;
+  } catch (err) {
+    throw new Error(mapAuthError(err));
+  }
 }
 
 let loadInFlightPromise = null;
 
 async function refreshUser() {
   if (!auth?.currentUser) return null;
+  if (auth.currentUser.emailVerified) {
+    currentUser = auth.currentUser;
+    return currentUser;
+  }
+  const prevVerified = Boolean(auth.currentUser.emailVerified);
   await reload(auth.currentUser);
-  try {
-    await auth.currentUser.getIdToken(true);
-  } catch {}
+  const nextVerified = Boolean(auth.currentUser.emailVerified);
+  if (nextVerified && !prevVerified) {
+    try { await auth.currentUser.getIdToken(true); } catch {}
+  }
   currentUser = auth.currentUser;
-  onAuthChangeCb?.(currentUser);
+  if (nextVerified !== prevVerified) {
+    lastEmittedAuthKey = `${currentUser.uid}:${nextVerified ? "1" : "0"}`;
+    onAuthChangeCb?.(currentUser);
+  }
   return currentUser;
 }
 
@@ -442,7 +507,7 @@ function inspectExistingProfile(data, uid) {
     isOptStr(data, "pc", 24) &&
     isOptStr(data, "moveInput", 10, ["both", "tap", "drag"]) &&
     isOptNum(data, "vol", 0, 100) &&
-    isOptStr(data, "coachId", 20, ["nadia", "viktor", "mei", "atlas", "gotham", "magnus"]) &&
+    isOptStr(data, "coachId", 20, ["nadia", "viktor", "mei", "atlas", "gotham", "magnus", "alexandra", "andrea"]) &&
     isOptNum(data, "coachElo", 400, 3200) &&
     isOptStr(data, "coachLang", 10, ["auto", "ar", "en"]) &&
     isOptStr(data, "uiLang", 6, ["en", "ar"]) &&
@@ -494,6 +559,7 @@ async function loadCloudProfile() {
   const run = (async () => {
     try {
       const snap = await fetchProfileSnap(doc(db, "users", uid));
+      if (auth?.currentUser?.uid !== uid) return null;
       if (snap.exists()) {
         const data = snap.data() || {};
         profileDocExists = true;
@@ -523,6 +589,7 @@ let saveQueuePromise = Promise.resolve();
 async function hydrateServerCreatedAt(ref, uid) {
   try {
     const snap = await getDocFromServer(ref);
+    if (auth?.currentUser?.uid !== uid) return;
     if (snap.exists()) {
       profileDocExists = true;
       inspectExistingProfile(snap.data() || {}, uid);
@@ -530,11 +597,13 @@ async function hydrateServerCreatedAt(ref, uid) {
   } catch {}
 }
 
-async function performSaveCloudProfile(S) {
+async function performSaveCloudProfile(S, expectedUid = null) {
   if (!db || !auth?.currentUser || !auth.currentUser.emailVerified || !navigator.onLine) return false;
+  if (expectedUid && auth.currentUser.uid !== expectedUid) return false;
   if (loadInFlightPromise) {
     await loadInFlightPromise;
   }
+  if (!auth?.currentUser || (expectedUid && auth.currentUser.uid !== expectedUid)) return false;
   const user = auth.currentUser;
   const path = `users/${user.uid}`;
   const ref = doc(db, "users", user.uid);
@@ -658,8 +727,9 @@ async function performSaveCloudProfile(S) {
   }
 }
 
-function saveCloudProfile(S) {
-  const run = saveQueuePromise.then(() => performSaveCloudProfile(S));
+function saveCloudProfile(S, expectedUid = null) {
+  const uid = expectedUid || auth?.currentUser?.uid || null;
+  const run = saveQueuePromise.then(() => performSaveCloudProfile(S, uid));
   saveQueuePromise = run.catch(() => false);
   return run;
 }
@@ -730,7 +800,7 @@ async function syncLeaderboardEntry(S) {
   const rawName = String(S.nick || user.displayName || user.email?.split("@")[0] || "Chessium Player").trim() || "Chessium Player";
   const displayName = clipUtf8(rawName, 60).trim() || "Chessium Player";
   const rawAv = typeof S.avatar === "string" ? S.avatar.trim() : "";
-  const safeAvatar = (rawAv.startsWith("preset:") || (rawAv.startsWith("/assets/") && !rawAv.includes("..")))
+  const safeAvatar = (rawAv.startsWith("preset:") || ((rawAv.startsWith("/assets/") || rawAv.startsWith("./assets/")) && !rawAv.includes("..")))
     ? clipUtf8(rawAv, 64)
     : "";
   const bulletGames = clampInt(S.bulletGames, 0, 100000, 0);

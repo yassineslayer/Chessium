@@ -29,7 +29,9 @@ app.use((_req, res, next) => {
 // Serve only public assets + explicitly allowlisted root runtime files (never expose server.js/data/.env)
 app.use(express.static(path.join(__dirname, 'public'), {
   setHeaders(res, filePath) {
-    if (/\.(html|js|css|webmanifest|json)$/i.test(filePath)) {
+    if (/[\\/]assets[\\/]aistudio[\\/].*\.html$/i.test(filePath)) {
+      res.setHeader('Cache-Control', 'public, max-age=604800, immutable');
+    } else if (/\.(html|js|css|webmanifest|json)$/i.test(filePath)) {
       res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
     } else {
       res.setHeader('Cache-Control', 'public, max-age=86400');
@@ -236,7 +238,8 @@ function sanitizeAvatar(raw) {
   if (!val) return '';
   if (/^preset:[a-z0-9_-]{1,24}$/i.test(val)) return val;
   if (/^\/assets\/[a-z0-9_./-]{1,120}\.(png|jpe?g|webp)$/i.test(val) && !val.includes('..')) return val;
-  if (/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]{10,20000}$/.test(val)) return val;
+  if (/^https:\/\/lh[0-9a-z-]*\.googleusercontent\.com\/[A-Za-z0-9_./=-]{4,300}$/i.test(val)) return val;
+  if (/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]{10,64000}$/.test(val)) return val;
   return '';
 }
 
@@ -539,15 +542,15 @@ app.post('/api/coach', async (req, res) => {
   } else if (kind === 'auto_good') {
     taskPrompt = `The student (${playerElo} Elo) just played ${lastMove}. Deliver a crisp GM coaching observation on what ${lastMove} accomplished plus one concrete focus point from the current phase/telemetry, WITHOUT naming exact next best move notation or repeating catchphrases.`;
   } else if (kind === 'plan') {
-    taskPrompt = `Using the Top Candidate Continuations and Live Tactical Telemetry (phase, pawn breaks, forks, open files, king safety), give ${sideToMove} a razor-sharp 2-step GM plan tailored to ${playerElo} Elo.`;
+    taskPrompt = `Using the Top Candidate Continuations and Live Tactical Telemetry (phase, pawn breaks, forks, pins, king attack count, open files, passed pawns, king safety), give ${sideToMove} a razor-sharp 2-step GM plan tailored to ${playerElo} Elo: (1) immediate tactical priority, (2) concrete positional improvement.`;
   } else if (kind === 'threat') {
-    taskPrompt = `Inspect immediate checks, forks, pins, hanging pieces, back-rank weaknesses, and forcing captures right now, and give ${playerSide} a clear priority checklist of what to defend or exploit first.`;
+    taskPrompt = `Inspect immediate checks, forks, pins, skewers, hanging pieces, back-rank weaknesses, king-zone pressure, and forcing captures right now, and give ${playerSide} a clear priority checklist of what to defend or exploit first.`;
   } else if (kind === 'opening_advice') {
     taskPrompt = `Identify the opening structure/system from the moves so far and recommend the #1 strategic plan + 2 concrete thematic pawn breaks or piece squares suited for ${playerElo} Elo.`;
   } else if (kind === 'game_review') {
-    taskPrompt = `Deliver ${persona.name}'s crisp post-game commentary from the turning points and move history, WITHOUT mentioning "Stockfish" or "engine". Do NOT introduce yourself or mention your own name (your name and portrait are already shown above the bubble), and do NOT cite accuracy percentages or repeat an "Opening: ..." header (those are already shown right below the bubble). Jump straight into the standout moment, the biggest turning point, and invite the user to open the board so you can walk through the best moves.`;
+    taskPrompt = `Deliver ${persona.name}'s sharp, genuinely instructive post-game Grandmaster synthesis from the turning points, game phase breakdown, and move history, WITHOUT mentioning "Stockfish" or "engine", and WITHOUT numeric eval figures. Do NOT introduce yourself or mention your own name (your name and portrait are already shown above the bubble), do NOT cite accuracy percentages, and do NOT print an "Opening: ..." header (those are already shown right below the bubble). Cover: (1) the decisive pattern or turning point that shaped the result, (2) one concrete lesson the student should drill next, and invite them to step onto the board to inspect each move with arrows.`;
   } else if (kind === 'review_move') {
-    taskPrompt = `The student is stepping through Board Review right after move ${lastMove || 'the move'} (best move: ${bestMove || 'same'}). Do NOT mention "Stockfish", "engine", or numeric eval scores like (+0.2) or pawn-loss decimals. Do NOT repeat signature catchphrases like "Takes, takes, takes", "Danger levels", "LET'S GOOO", or "Botez Gambit" across moves. State directly in 1-2 crisp sentences in ${persona.name}'s analytical voice whether ${lastMove} was strong or flawed and why, and explicitly name the best move (${bestMove || lastMove}) if it differed.`;
+    taskPrompt = `The student is stepping through Board Review right after move ${lastMove || 'the move'} (best move: ${bestMove || 'same'}). Do NOT mention "Stockfish", "engine", or numeric eval scores like (+0.2) or pawn-loss decimals. Do NOT repeat signature catchphrases like "Takes, takes, takes", "Danger levels", "LET'S GOOO", or "Botez Gambit" across moves. State directly in 2 crisp, deeply analytical sentences in ${persona.name}'s voice: (1) why ${lastMove} succeeded or failed tactically/positionally (referencing concrete pieces, squares, threats, or king safety), and (2) if ${bestMove || lastMove} differed, explain why ${bestMove} was stronger and what follow-up idea it unlocks.`;
   } else if (kind === 'puzzle_guide') {
     taskPrompt = `The student is solving a chess puzzle (${String(message || 'tactical puzzle').slice(0, 300)}). Without spoiling the exact move notation unless they asked, tell ${sideToMove} clearly what tactical motif, target square, or forcing pattern (check, capture, fork, pin, or mate) to look for right now!`;
   } else if (kind === 'lesson_guide') {
@@ -638,24 +641,90 @@ app.get('/api/health', (_req, res) => {
   });
 });
 
+function escapeSeoAttr(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function resolvePublicOrigin(req) {
+  const configured = String(process.env.APP_URL || '').trim().replace(/\/+$/, '');
+  if (/^https?:\/\/[a-zA-Z0-9.-]+(?::\d+)?$/.test(configured)) {
+    return configured;
+  }
+  const fwdProto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase();
+  const proto = fwdProto === 'https' || fwdProto === 'http' ? fwdProto : req.protocol;
+  const rawHost = String(req.headers['x-forwarded-host'] || req.get('host') || 'localhost:3000').split(',')[0].trim();
+  const safeHost = /^[a-zA-Z0-9.-]+(?::\d+)?$/.test(rawHost) ? rawHost : 'localhost:3000';
+  return `${proto}://${safeHost}`;
+}
+
+const INDEX_HTML_PATH = path.join(__dirname, 'index.html');
+let cachedIndexHtml = '';
+let cachedIndexMtime = 0;
+
+function readIndexHtmlTemplate() {
+  const stat = fs.statSync(INDEX_HTML_PATH);
+  if (!cachedIndexHtml || stat.mtimeMs !== cachedIndexMtime) {
+    cachedIndexHtml = fs.readFileSync(INDEX_HTML_PATH, 'utf8');
+    cachedIndexMtime = stat.mtimeMs;
+  }
+  return cachedIndexHtml;
+}
+
 app.get('/robots.txt', (req, res) => {
-  const origin = `${req.protocol}://${req.get('host')}`;
-  res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${origin}/sitemap.xml\n`);
+  const origin = resolvePublicOrigin(req);
+  res.type('text/plain; charset=utf-8').send(
+    `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /ws\n\nSitemap: ${origin}/sitemap.xml\n`
+  );
 });
 
 app.get('/sitemap.xml', (req, res) => {
-  const origin = `${req.protocol}://${req.get('host')}`;
-  res.type('application/xml').send(
+  const origin = escapeSeoAttr(resolvePublicOrigin(req));
+  const lastmod = new Date().toISOString().slice(0, 10);
+  res.type('application/xml; charset=utf-8').send(
     `<?xml version="1.0" encoding="UTF-8"?>\n` +
-    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-    `  <url><loc>${origin}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>\n` +
+    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n` +
+    `  <url>\n` +
+    `    <loc>${origin}/</loc>\n` +
+    `    <lastmod>${lastmod}</lastmod>\n` +
+    `    <changefreq>weekly</changefreq>\n` +
+    `    <priority>1.0</priority>\n` +
+    `    <xhtml:link rel="alternate" hreflang="en" href="${origin}/"/>\n` +
+    `    <xhtml:link rel="alternate" hreflang="ar" href="${origin}/"/>\n` +
+    `    <xhtml:link rel="alternate" hreflang="x-default" href="${origin}/"/>\n` +
+    `  </url>\n` +
     `</urlset>\n`
   );
 });
 
-app.get('*', (_req, res) => {
+app.get('*', (req, res) => {
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
-  res.sendFile(path.join(__dirname, 'index.html'));
+  res.setHeader('X-Robots-Tag', 'index, follow');
+  try {
+    const origin = resolvePublicOrigin(req);
+    const safeOrigin = escapeSeoAttr(origin);
+    const safeUrl = `${safeOrigin}/`;
+    const safeImg = `${safeOrigin}/og-chessium.jpg`;
+    let html = readIndexHtmlTemplate()
+      .replaceAll('__CHESSIUM_ORIGIN__', safeOrigin)
+      .replace('id="metaOgUrl" content="/"', `id="metaOgUrl" content="${safeUrl}"`)
+      .replace('id="linkCanonical" href="/"', `id="linkCanonical" href="${safeUrl}"`)
+      .replace('id="hreflangEn" href="/"', `id="hreflangEn" href="${safeUrl}"`)
+      .replace('id="hreflangAr" href="/"', `id="hreflangAr" href="${safeUrl}"`)
+      .replace('id="hreflangDefault" href="/"', `id="hreflangDefault" href="${safeUrl}"`)
+      .replace('id="metaOgImage" content="/og-chessium.jpg"', `id="metaOgImage" content="${safeImg}"`)
+      .replace('id="metaTwitterImage" content="/og-chessium.jpg"', `id="metaTwitterImage" content="${safeImg}"`);
+    const gscToken = String(process.env.GOOGLE_SITE_VERIFICATION || '').trim();
+    if (gscToken && /^[a-zA-Z0-9_-]{8,128}$/.test(gscToken)) {
+      html = html.replace('</head>', `<meta name="google-site-verification" content="${gscToken}">\n</head>`);
+    }
+    res.type('text/html; charset=utf-8').send(html);
+  } catch {
+    res.sendFile(INDEX_HTML_PATH);
+  }
 });
 
 // ---------- Authoritative Multiplayer WebSocket Server ----------
@@ -1036,15 +1105,29 @@ wss.on('connection', (ws) => {
             }
           }
         } catch {
-          // Ignore invalid token and stay on guest token
+          // Invalid token: clear any previous signed-in identity on this socket
+          client.uid = null;
+          client.verified = false;
+          client.name = 'Chessium Player';
+          client.country = '';
+          client.avatar = '';
+          if (guestTok) client.token = guestTok;
         }
       } else if (guestTok) {
+        const wasSignedIn = Boolean(client.uid);
         client.token = guestTok;
         client.uid = null;
         client.verified = false;
+        if (wasSignedIn) {
+          client.name = 'Chessium Player';
+          client.country = '';
+          client.avatar = '';
+        }
       }
       if (typeof msg.name === 'string' && msg.name.trim()) {
         client.name = msg.name.trim().slice(0, 20);
+      } else if (!msg.idToken) {
+        client.name = 'Chessium Player';
       }
       if (msg.country !== undefined) client.country = sanitizeCountry(msg.country);
       if (msg.avatar !== undefined) client.avatar = sanitizeAvatar(msg.avatar);

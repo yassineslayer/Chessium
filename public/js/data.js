@@ -1,12 +1,19 @@
 /* Chessium Static Repertoire, Bots, Coaches, Themes, Backdrops, Puzzles, Openings, Leagues & Quests */
 window.CHESSIUM_DATA = (() => {
   const CDN = "https://cdn.jsdelivr.net/gh/lichess-org/lila@master/public/piece/";
+  const PYCHESS_CDN = "https://cdn.jsdelivr.net/gh/pychess/pychess@master/pieces/";
+  const KMAR_CDN = "https://cdn.jsdelivr.net/gh/kmar/chess_svg_piece_sets@main/";
+  const PYCHESS_SVG_SETS = [
+    "alila","chessicons","freestaunton",
+    "kilfiger","libra","magnetic","pirat","regular"
+  ];
+  const KMAR_SVG_SETS = ["meridian"];
   const LOCAL_PNG_SETS = [
     "neo","neo_wood","wood","marble","glass","metal",
-    "3d_wood","3d_staunton","3d_plastic","3d_chesskid",
+    "3d_wood","3d_plastic","3d_chesskid",
     "classic","club","bases","condal","tournament","vintage",
     "icy_sea","gothic","graffiti","neon","newspaper",
-    "8_bit","game_room","maya","tigers","bubblegum","space","lolz"
+    "8_bit","maya","tigers","bubblegum","space","lolz"
   ];
   const SKIN_NAMES = {
     neo:"Neo", neo_wood:"Neo Wood", wood:"Wood", marble:"Marble",
@@ -24,17 +31,55 @@ window.CHESSIUM_DATA = (() => {
     kosal:"Kosal", leipzig:"Leipzig", riohacha:"Riohacha",
     celtic:"Celtic", fantasy:"Fantasy", dubrovny:"Dubrovny",
     fresca:"Fresca", horsey:"Horsey", anarcandy:"Anarcandy",
-    spatial:"Spatial"
+    spatial:"Spatial", caliente:"Caliente", chess7:"Chess 7",
+    chessboart:"Chessboart", chessnut:"Chessnut", companion:"Companion",
+    cooke:"Cooke", firi:"Firi", gioco:"Gioco", governor:"Governor",
+    icpieces:"IC Pieces", "kiwen-suwi":"Kiwen Suwi", letter:"Letter",
+    "minimal-warmth":"Warm Minimal", mpchess:"MP Chess", papercut:"Papercut",
+    pirouetti:"Pirouetti", reillycraig:"Reilly Craig", rhosgfx:"Rhos GFX",
+    "shahi-ivory-brown":"Shahi Ivory", xkcd:"XKCD", alila:"Alila",
+    chessicons:"Chess Icons", chessmonk:"Chess Monk", freestaunton:"Free Staunton",
+    kilfiger:"Kilfiger", libra:"Libra", magnetic:"Magnetic",
+    merida_new:"Merida Pro", pirat:"Pirate", regular:"Regular",
+    livius:"Livius", meridian:"Meridian", meridian_shaded:"Meridian 3D"
+  };
+  const SKIN_CATEGORIES = {
+    classic: [
+      "neo","neo_wood","classic","club","bases","condal","tournament","vintage","newspaper",
+      "cburnett","merida","alpha","california","cardinal","chess7","chessnut","companion",
+      "cooke","dubrovny","fresca","icpieces","kosal","leipzig","maestro",
+      "mpchess","reillycraig","riohacha","tatiana",
+      "chessicons","kilfiger","regular","meridian"
+    ],
+    "3d": [
+      "3d_wood","3d_plastic","3d_chesskid","wood","marble","glass","metal",
+      "spatial","staunty","caliente","papercut","shahi-ivory-brown","firi","governor","gioco",
+      "alila","freestaunton","libra"
+    ],
+    art: [
+      "icy_sea","gothic","graffiti","neon","8_bit","maya","tigers","bubblegum",
+      "space","lolz","celtic","fantasy","horsey","anarcandy","pixel","chessboart",
+      "kiwen-suwi","pirouetti","rhosgfx","xkcd",
+      "magnetic","pirat"
+    ]
   };
   const SETS = [
-    "neo","wood","marble","glass","metal","3d_wood","3d_staunton","3d_plastic",
-    "neo_wood","classic","club","bases","condal","tournament","vintage",
-    "icy_sea","gothic","graffiti","neon","newspaper","8_bit","game_room",
-    "maya","tigers","bubblegum","space","lolz","3d_chesskid",
-    "cburnett","merida","alpha","california","staunty","tatiana","cardinal",
-    "maestro","kosal","leipzig","riohacha","celtic","fantasy","dubrovny",
-    "fresca","horsey","anarcandy","spatial","pixel"
+    ...SKIN_CATEGORIES.classic,
+    ...SKIN_CATEGORIES["3d"],
+    ...SKIN_CATEGORIES.art
   ];
+  const SVG_SETS = SETS.filter(s => !LOCAL_PNG_SETS.includes(s));
+  function pieceSetUrl(setName, color, type) {
+    const s = setName || "neo";
+    const c = color || "w";
+    const t = String(type || "n").toLowerCase();
+    if (s === "magnetic" && c === "b" && t === "p") return "./piece/magnetic_bp.svg";
+    if (s === "chessboart" && c === "b" && t === "n") return "./piece/chessboart_bn.svg";
+    if (LOCAL_PNG_SETS.includes(s)) return `./piece/${s}/${c}${t}.png`;
+    if (PYCHESS_SVG_SETS.includes(s)) return `${PYCHESS_CDN}${s}/${c}${t}.svg`;
+    if (KMAR_SVG_SETS.includes(s)) return `${KMAR_CDN}${s}/${c}${t}.svg`;
+    return `${CDN}${s}/${c}${t.toUpperCase()}.svg`;
+  }
   const THEMES = [
     ["Tournament Blue","#e6eaee","#577ba0"],
     ["Midnight","#b4b4bb","#5b5b64"],
@@ -51,7 +96,50 @@ window.CHESSIUM_DATA = (() => {
     ["Nordic","#edf2f7","#6f8fae"],
     ["Mahogany","#f0d9b5","#8a3b2e"],
     ["Carbon","#9ea4b0","#343842"],
-    ["Coral","#fde9e5","#c7685c"]
+    ["Coral","#fde9e5","#c7685c"],
+    /* Textured Real Boards (indices 16..25) */
+    ["Real Board","#e5c694","#8c5a32",{
+      seam: true,
+      lBg: "repeating-linear-gradient(2deg,rgba(120,70,28,.08) 0 2px,transparent 2px 7px),repeating-linear-gradient(178deg,rgba(255,244,220,.22) 0 3px,rgba(140,86,38,.06) 3px 9px),linear-gradient(135deg,#edd1a3 0%,#ddb982 55%,#d5ae74 100%)",
+      dBg: "repeating-linear-gradient(-2deg,rgba(35,16,4,.18) 0 2px,transparent 2px 6px),repeating-linear-gradient(177deg,rgba(205,148,92,.14) 0 3px,rgba(46,24,10,.12) 3px 10px),linear-gradient(135deg,#99653a 0%,#83512b 58%,#744622 100%)"
+    }],
+    ["Walnut Grain","#e6d3b3","#7a5233",{
+      lBg: "repeating-linear-gradient(90deg,rgba(130,90,48,.06) 0 1px,transparent 1px 5px),repeating-linear-gradient(88deg,rgba(255,248,232,.25) 0 4px,rgba(110,72,38,.06) 4px 12px),linear-gradient(180deg,#ebd9bc 0%,#dec6a1 100%)",
+      dBg: "repeating-linear-gradient(92deg,rgba(28,14,4,.18) 0 2px,transparent 2px 6px),repeating-linear-gradient(89deg,rgba(190,132,78,.11) 0 5px,rgba(40,22,10,.12) 5px 13px),linear-gradient(180deg,#885c39 0%,#6f482b 100%)"
+    }],
+    ["Mahogany Burl","#edd2aa","#7b2f24",{
+      lBg: "radial-gradient(ellipse at 28% 35%,rgba(160,96,42,.18),transparent 52%),radial-gradient(ellipse at 74% 72%,rgba(130,72,26,.14),transparent 48%),repeating-linear-gradient(12deg,rgba(155,95,45,.07) 0 2px,transparent 2px 8px),linear-gradient(140deg,#f2d8b2 0%,#e0be8e 100%)",
+      dBg: "radial-gradient(ellipse at 32% 68%,rgba(190,82,58,.24),transparent 55%),radial-gradient(ellipse at 70% 24%,rgba(45,10,8,.34),transparent 50%),repeating-linear-gradient(-8deg,rgba(35,6,4,.2) 0 2px,transparent 2px 7px),linear-gradient(145deg,#8d372b 0%,#6c261c 100%)"
+    }],
+    ["Tournament Oak","#ead4a6","#a86c34",{
+      seam: true,
+      lBg: "repeating-linear-gradient(1deg,rgba(155,98,38,.09) 0 2px,transparent 2px 8px),linear-gradient(135deg,#f0dcaf 0%,#dfc28e 100%)",
+      dBg: "repeating-linear-gradient(-1deg,rgba(65,30,8,.16) 0 2px,transparent 2px 7px),linear-gradient(135deg,#ba793d 0%,#985e2a 100%)"
+    }],
+    ["Marble Stone","#e6e8ec","#6f747b",{
+      lBg: "linear-gradient(128deg,transparent 22%,rgba(130,136,146,.16) 36%,transparent 48%),linear-gradient(48deg,transparent 56%,rgba(255,255,255,.48) 64%,transparent 72%),radial-gradient(circle at 20% 25%,rgba(255,255,255,.5),transparent 58%),linear-gradient(135deg,#eceef2 0%,#d7dbe2 100%)",
+      dBg: "linear-gradient(118deg,transparent 18%,rgba(255,255,255,.12) 32%,transparent 44%),linear-gradient(38deg,transparent 52%,rgba(20,22,28,.28) 66%,transparent 78%),radial-gradient(circle at 75% 70%,rgba(180,188,200,.14),transparent 52%),linear-gradient(135deg,#7c828a 0%,#595f66 100%)"
+    }],
+    ["Sketch Hatch","#e9e8e3","#b8b7b0",{
+      lBg: "linear-gradient(135deg,#efeee9 0%,#e2e1da 100%)",
+      dBg: "repeating-linear-gradient(-45deg,rgba(35,36,40,.42) 0 2px,transparent 2px 6.5px),linear-gradient(135deg,#dcdcd5 0%,#cfcec6 100%)"
+    }],
+    ["Brushed Steel","#d4dae3","#5a6473",{
+      lBg: "repeating-linear-gradient(0deg,rgba(255,255,255,.14) 0 1px,rgba(70,80,96,.08) 1px 2px),linear-gradient(125deg,#e4e9f0 0%,#c4ccd8 48%,#dce2eb 100%)",
+      dBg: "repeating-linear-gradient(0deg,rgba(255,255,255,.06) 0 1px,rgba(10,14,22,.16) 1px 2px),linear-gradient(125deg,#6f7a8b 0%,#4b5463 52%,#636d7d 100%)"
+    }],
+    ["Emerald Leather","#eef0e8","#236b47",{
+      lBg: "radial-gradient(circle at 30% 30%,rgba(255,255,255,.32),transparent 62%),repeating-radial-gradient(circle at 0 0,rgba(15,40,25,.035) 0 1px,transparent 1px 4px),linear-gradient(135deg,#f3f5ee 0%,#dfe4d6 100%)",
+      dBg: "radial-gradient(circle at 70% 25%,rgba(110,231,168,.16),transparent 58%),repeating-radial-gradient(circle at 0 0,rgba(0,0,0,.09) 0 1px,transparent 1px 4px),linear-gradient(135deg,#2a7a52 0%,#1a5638 100%)"
+    }],
+    ["Frost Glass","#eef5fc","#86aecf",{
+      lBg: "linear-gradient(135deg,rgba(255,255,255,.75) 0%,rgba(220,236,252,.55) 48%,rgba(244,249,255,.8) 100%),radial-gradient(circle at 80% 20%,rgba(147,197,253,.28),transparent 55%),#e8f2fc",
+      dBg: "linear-gradient(135deg,rgba(255,255,255,.22) 0%,rgba(90,145,195,.32) 45%,rgba(255,255,255,.12) 100%),radial-gradient(circle at 25% 75%,rgba(191,219,254,.24),transparent 55%),#77a2c7"
+    }],
+    ["Carbon Weave","#9ba3b0","#2e333e",{
+      lBg: "repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 3px,rgba(0,0,0,.08) 3px 6px),linear-gradient(135deg,#aeb6c3 0%,#89919f 100%)",
+      dBg: "repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 3px,rgba(0,0,0,.18) 3px 6px),repeating-linear-gradient(-45deg,rgba(255,255,255,.03) 0 3px,transparent 3px 6px),linear-gradient(135deg,#383f4d 0%,#222730 100%)"
+    }]
   ];
 
   /* Atmospheric glassmorphic board surround backdrops */
@@ -68,25 +156,25 @@ window.CHESSIUM_DATA = (() => {
   const START = { p:8, n:2, b:2, r:2, q:1 };
 
   const BOTS = [
-    {n:"Omar",e:400,flag:"🇯🇴",group:"starter",tier:"multipv",depth:2,multipv:8,maxDrop:360,temp:210,blunder:.28,ms:240,t:"Beginner · 400 Elo",img:"/assets/aistudio/1796359784723_3bb46565.jpg",opening:"omar"},
-    {n:"Lina",e:800,flag:"🇱🇧",group:"starter",tier:"multipv",depth:3,multipv:6,maxDrop:185,temp:100,blunder:.12,ms:300,t:"Learning · 800 Elo",img:"/assets/aistudio/1796359859014_cc292095.jpg",opening:"lina"},
-    {n:"Jules",e:1100,flag:"🇫🇷",group:"starter",tier:"multipv",depth:4,multipv:4,maxDrop:95,temp:48,blunder:.04,ms:380,t:"Hobbyist · 1100 Elo",img:"/assets/aistudio/1796360616388_46e71299.jpg",opening:"jules"},
-    {n:"Mei",e:1500,flag:"🇨🇳",group:"club",tier:"uci_elo",elo:1500,uciElo:1530,ms:720,t:"Club player · 1500 Elo",img:"/assets/aistudio/1796360800265_8cff2524.jpg",opening:"mei"},
-    {n:"Andrea Botez",e:1837,flag:"🇨🇦",group:"club",tier:"uci_elo",elo:1837,uciElo:1865,ms:960,t:"BotezLive · 1837 FIDE",img:"/assets/aistudio/1797290764342_87db0504.jpg",opening:"andrea"},
-    {n:"Achraf Chess",e:1900,flag:"🇲🇦",group:"club",tier:"uci_elo",elo:1900,uciElo:1930,ms:1020,t:"Achraf Elhamss · 1900 Elo",img:"/assets/aistudio/image_8f929c72_1524f0f3.jpg",opening:"achraf"},
-    {n:"Alexandra Botez",e:2044,flag:"🇨🇦",group:"club",tier:"uci_elo",elo:2044,uciElo:2085,ms:1140,t:"WFM · 2044 FIDE",img:"/assets/aistudio/1797290799246_5c291c0f.jpg",opening:"alexandra"},
-    {n:"Witty Alien",e:2181,flag:"🇧🇬",group:"club",tier:"uci_elo",elo:2181,uciElo:2225,ms:1240,t:"Volen Dyulgerov · CM · 2181 FIDE",tag:"Alien & Martian",statusText:"Playing Alien & Martian Gambit",img:"/assets/aistudio/1796361048526_f12517d3.jpg",opening:"alien"},
-    {n:"Viktor",e:2260,flag:"🇲🇽",group:"club",tier:"uci_elo",elo:2260,uciElo:2315,ms:1350,t:"FM Tactician · 2260 Elo",img:"/assets/aistudio/1796360462086_1a0b4c68.jpg",opening:"viktor"},
-    {n:"GothamChess",e:2318,flag:"🇺🇸",group:"club",tier:"uci_elo",elo:2318,uciElo:2385,ms:1450,t:"Levy Rozman · IM · 2318 FIDE",img:"/assets/aistudio/1797186374946_3cda1ecf.jpg",opening:"gotham"},
-    {n:"Mikhail Tal",e:2705,flag:"🇱🇻",group:"masters",tier:"uci_elo",elo:2705,uciElo:2840,ms:1800,t:"Magician from Riga · 2705 FIDE",img:"/assets/aistudio/1797288207746_c611f688.jpg",opening:"tal"},
-    {n:"Javokhir Sindarov",e:2782,flag:"🇺🇿",group:"masters",tier:"uci_elo",elo:2782,uciElo:2955,ms:1950,t:"World Prodigy GM · 2782 FIDE",img:"/assets/aistudio/1797290900946_adecf751.jpg",opening:"sindarov"},
-    {n:"Bobby Fischer",e:2785,flag:"🇺🇸",group:"masters",tier:"uci_elo",elo:2785,uciElo:2975,ms:1980,t:"11th World Champion · 2785 FIDE",img:"/assets/aistudio/1797287961701_73cb9b9f.jpg",opening:"fischer"},
-    {n:"Hikaru Nakamura",e:2792,flag:"🇺🇸",group:"masters",tier:"uci_elo",elo:2792,uciElo:2995,ms:2000,t:"Super-GM · 2792 FIDE",img:"/assets/aistudio/1797287788060_ed935f93.jpg",opening:"hikaru"},
-    {id:"hikaru_blind",n:"Hikaru (Blindfold)",e:2792,flag:"🇺🇸",group:"masters",tier:"uci_elo",elo:2792,uciElo:2995,ms:2000,t:"Blindfold GM · Custom Elo",tag:"Blindfold",blindfold:true,customElo:true,img:"/assets/aistudio/1797289506036_1cd8b78b.jpg",opening:"hikaru"},
-    {n:"Magnus Carlsen",e:2804,flag:"🇳🇴",group:"masters",tier:"uci_elo",elo:2804,uciElo:3070,ms:2250,t:"World No. 1 · GM · 2804 FIDE",img:"/assets/aistudio/1797199729538_dc7ab514.jpg",opening:"magnus"},
-    {id:"magnus_blind",n:"Magnus (Blindfold)",e:2804,flag:"🇳🇴",group:"masters",tier:"uci_elo",elo:2804,uciElo:3070,ms:2250,t:"Blindfold World Champion · Custom Elo",tag:"Blindfold",blindfold:true,customElo:true,img:"/assets/aistudio/1797200164835_af85d440.jpg",opening:"magnus"},
-    {n:"Garry Kasparov",e:2851,flag:"🇷🇺",group:"masters",tier:"uci_elo",elo:2851,uciElo:3125,ms:2350,t:"13th World Champion · 2851 FIDE",img:"/assets/aistudio/1797288379867_3059fa95.jpg",opening:"kasparov"},
-    {n:"Stockfish",e:3190,flag:"🤖",group:"masters",tier:"full",elo:3190,ms:2600,t:"Engine · 3190 Elo",img:"/assets/aistudio/file_00000000f1b882109c13d8ce4f0b6869_29adea8f.png"}
+    {n:"Omar",e:400,flag:"🇯🇴",group:"starter",tier:"multipv",depth:2,multipv:8,maxDrop:360,temp:210,blunder:.28,ms:240,t:"Beginner · 400 Elo",img:"./assets/aistudio/1796359784723_3bb46565.jpg",opening:"omar"},
+    {n:"Lina",e:800,flag:"🇱🇧",group:"starter",tier:"multipv",depth:3,multipv:6,maxDrop:185,temp:100,blunder:.12,ms:300,t:"Learning · 800 Elo",img:"./assets/aistudio/1796359859014_cc292095.jpg",opening:"lina"},
+    {n:"Jules",e:1100,flag:"🇫🇷",group:"starter",tier:"multipv",depth:4,multipv:4,maxDrop:95,temp:48,blunder:.04,ms:380,t:"Hobbyist · 1100 Elo",img:"./assets/aistudio/1796360616388_46e71299.jpg",opening:"jules"},
+    {n:"Mei",e:1500,flag:"🇨🇳",group:"club",tier:"uci_elo",elo:1500,uciElo:1530,ms:720,t:"Club player · 1500 Elo",img:"./assets/aistudio/1796360800265_8cff2524.jpg",opening:"mei"},
+    {n:"Andrea Botez",e:1837,flag:"🇨🇦",group:"club",tier:"uci_elo",elo:1837,uciElo:1865,ms:960,t:"BotezLive · 1837 FIDE",img:"./assets/aistudio/1797290764342_87db0504.jpg",opening:"andrea"},
+    {n:"Achraf Chess",e:1900,flag:"🇲🇦",group:"club",tier:"uci_elo",elo:1900,uciElo:1930,ms:1020,t:"Achraf Elhamss · 1900 Elo",img:"./assets/aistudio/image_8f929c72_1524f0f3.jpg",opening:"achraf"},
+    {n:"Alexandra Botez",e:2044,flag:"🇨🇦",group:"club",tier:"uci_elo",elo:2044,uciElo:2085,ms:1140,t:"WFM · 2044 FIDE",img:"./assets/aistudio/1797290799246_5c291c0f.jpg",opening:"alexandra"},
+    {n:"Witty Alien",e:2181,flag:"🇧🇬",group:"club",tier:"uci_elo",elo:2181,uciElo:2225,ms:1240,t:"Volen Dyulgerov · CM · 2181 FIDE",tag:"Alien & Martian",statusText:"Playing Alien & Martian Gambit",img:"./assets/aistudio/1796361048526_f12517d3.jpg",opening:"alien"},
+    {n:"Viktor",e:2260,flag:"🇲🇽",group:"club",tier:"uci_elo",elo:2260,uciElo:2315,ms:1350,t:"FM Tactician · 2260 Elo",img:"./assets/aistudio/1796360462086_1a0b4c68.jpg",opening:"viktor"},
+    {n:"GothamChess",e:2318,flag:"🇺🇸",group:"club",tier:"uci_elo",elo:2318,uciElo:2385,ms:1450,t:"Levy Rozman · IM · 2318 FIDE",img:"./assets/aistudio/1797186374946_3cda1ecf.jpg",opening:"gotham"},
+    {n:"Mikhail Tal",e:2705,flag:"🇱🇻",group:"masters",tier:"uci_elo",elo:2705,uciElo:2840,ms:1800,t:"Magician from Riga · 2705 FIDE",img:"./assets/aistudio/1797288207746_c611f688.jpg",opening:"tal"},
+    {n:"Javokhir Sindarov",e:2782,flag:"🇺🇿",group:"masters",tier:"uci_elo",elo:2782,uciElo:2955,ms:1950,t:"World Prodigy GM · 2782 FIDE",img:"./assets/aistudio/1797290900946_adecf751.jpg",opening:"sindarov"},
+    {n:"Bobby Fischer",e:2785,flag:"🇺🇸",group:"masters",tier:"uci_elo",elo:2785,uciElo:2975,ms:1980,t:"11th World Champion · 2785 FIDE",img:"./assets/aistudio/1797287961701_73cb9b9f.jpg",opening:"fischer"},
+    {n:"Hikaru Nakamura",e:2792,flag:"🇺🇸",group:"masters",tier:"uci_elo",elo:2792,uciElo:2995,ms:2000,t:"Super-GM · 2792 FIDE",img:"./assets/aistudio/1797287788060_ed935f93.jpg",opening:"hikaru"},
+    {id:"hikaru_blind",n:"Hikaru (Blindfold)",e:2792,flag:"🇺🇸",group:"masters",tier:"uci_elo",elo:2792,uciElo:2995,ms:2000,t:"Blindfold GM · Custom Elo",tag:"Blindfold",blindfold:true,customElo:true,img:"./assets/aistudio/1797289506036_1cd8b78b.jpg",opening:"hikaru"},
+    {n:"Magnus Carlsen",e:2804,flag:"🇳🇴",group:"masters",tier:"uci_elo",elo:2804,uciElo:3070,ms:2250,t:"World No. 1 · GM · 2804 FIDE",img:"./assets/aistudio/1797199729538_dc7ab514.jpg",opening:"magnus"},
+    {id:"magnus_blind",n:"Magnus (Blindfold)",e:2804,flag:"🇳🇴",group:"masters",tier:"uci_elo",elo:2804,uciElo:3070,ms:2250,t:"Blindfold World Champion · Custom Elo",tag:"Blindfold",blindfold:true,customElo:true,img:"./assets/aistudio/1797200164835_af85d440.jpg",opening:"magnus"},
+    {n:"Garry Kasparov",e:2851,flag:"🇷🇺",group:"masters",tier:"uci_elo",elo:2851,uciElo:3125,ms:2350,t:"13th World Champion · 2851 FIDE",img:"./assets/aistudio/1797288379867_3059fa95.jpg",opening:"kasparov"},
+    {n:"Stockfish",e:3190,flag:"🤖",group:"masters",tier:"full",elo:3190,ms:2600,t:"Engine · 3190 Elo",img:"./assets/aistudio/file_00000000f1b882109c13d8ce4f0b6869_29adea8f.png"}
   ];
 
   const COACHES = [
@@ -97,7 +185,7 @@ window.CHESSIUM_DATA = (() => {
       shortAr:"هيكارو",
       opening:"hikaru",
       role:"Super-GM AI Coach (AR/EN) · Tactics, Speed & Openings",
-      img:"/assets/aistudio/1797287788060_ed935f93.jpg",
+      img:"./assets/aistudio/1797287788060_ed935f93.jpg",
       quoteEn:"Takes, takes, takes... Chat, I literally don't even care — let's calculate fast and crush this board!",
       quoteAr:"أكل، أكل، أكل... لنركّز في الحساب السريع ونصطاد كل تكتيك في هذه الرقعة!",
       greet:"Takes, takes, takes! أنا Hikaru Nakamura — سأراقب التهديدات، المربعات الضعيفة، والتكتيكات في كل نقلة!"
@@ -109,7 +197,7 @@ window.CHESSIUM_DATA = (() => {
       shortAr:"غوثام",
       opening:"gotham",
       role:"IM Levy Rozman · Tactics, Gambits & Sacrifices",
-      img:"/assets/aistudio/1797186374946_3cda1ecf.jpg",
+      img:"./assets/aistudio/1797186374946_3cda1ecf.jpg",
       quoteEn:"AND HE SACRIFICED... THE ROOOOK!! Want sharp tactics, danger levels, and zero blunders? Pick me!",
       quoteAr:"وقد ضحّى بـ... القلعــــة!! تريد تكتيكات نارية وفهماً ممتعاً بدون أخطاء فادحة؟ اخترني!",
       greet:"أهلاً! أنا GothamChess (Levy Rozman). تعال نتعلّم التكتيكات الذكية وتضحيات القلاع والألغاز بأسلوب ممتع!"
@@ -121,7 +209,7 @@ window.CHESSIUM_DATA = (() => {
       shortAr:"ماغنوس",
       opening:"magnus",
       role:"World No. 1 · Positional Squeeze & Endgames",
-      img:"/assets/aistudio/1797199729538_dc7ab514.jpg",
+      img:"./assets/aistudio/1797199729538_dc7ab514.jpg",
       quoteEn:"Want to be coached by the highest rated chess player in history? Pick me.",
       quoteAr:"هل تريد أن يدرّبك صاحب أعلى تصنيف في تاريخ الشطرنج؟ اخترني.",
       greet:"أهلاً! أنا Magnus Carlsen. سأساعدك على إتقان الخطط الدقيقة، الألغاز، وتحويل النهايات للفوز."
@@ -133,7 +221,7 @@ window.CHESSIUM_DATA = (() => {
       shortAr:"ألكسندرا",
       opening:"alexandra",
       role:"WFM (2044 FIDE) · Tactics, Queen Safety & Practical Play",
-      img:"/assets/aistudio/1797290799246_5c291c0f.jpg",
+      img:"./assets/aistudio/1797290799246_5c291c0f.jpg",
       quoteEn:"No Botez Gambit today! Guard your queen, spot the hanging pieces, and strike fast!",
       quoteAr:"لا لجامبيت بوتيز اليوم! احمِ وزيرك، اصطد القطع غير المحمية، واضرب في التكتيك بسرعة!",
       greet:"أهلاً! أنا Alexandra Botez (2044 FIDE). سأعلّمك كيف تحمي قطعك وتصطاد التكتيكات دون أخطاء مفاجئة!"
@@ -145,7 +233,7 @@ window.CHESSIUM_DATA = (() => {
       shortAr:"أندريا",
       opening:"andrea",
       role:"BotezLive (1837 FIDE) · Aggressive Gambits & Fearless Attack",
-      img:"/assets/aistudio/1797290764342_87db0504.jpg",
+      img:"./assets/aistudio/1797290764342_87db0504.jpg",
       quoteEn:"LET'S GOOO!! Pure energy, fearless attacks, and punishing slow moves — lock in with me!",
       quoteAr:"هيا بنا!! طاقة نارية، هجوم بلا خوف، ومعاقبة أي نقلة بطيئة — استعد للتحدي!",
       greet:"LET'S GOOO! أنا Andrea Botez (1837 FIDE). لنلعب بشجاعة، نضغط على الملك، ونحسم الألغاز!"
@@ -157,7 +245,7 @@ window.CHESSIUM_DATA = (() => {
       shortAr:"ليندا",
       opening:"lina",
       role:"Friendly Tactician · Clear Step-by-Step Tips",
-      img:"/assets/aistudio/1796359859014_cc292095.jpg",
+      img:"./assets/aistudio/1796359859014_cc292095.jpg",
       quoteEn:"Every winning tactic starts with one undefended piece. Let's spot them together, step by step!",
       quoteAr:"كل تكتيك رابح يبدأ من قطعة غير محمية. لنتعلّم اكتشافها معاً خطوة بخطوة!",
       greet:"Hi! I'm Linda. Play naturally and ask me anytime for a clear plan or tactical tip!"
@@ -169,7 +257,7 @@ window.CHESSIUM_DATA = (() => {
       shortAr:"فيكتور",
       opening:"viktor",
       role:"Attacking & Gambit Strategist",
-      img:"/assets/aistudio/1796360462086_1a0b4c68.jpg",
+      img:"./assets/aistudio/1796360462086_1a0b4c68.jpg",
       quoteEn:"Control the initiative, aim everything at the enemy king, and never play passive chess!",
       quoteAr:"سيطر على المبادرة، وجّه كل قطعك نحو ملك الخصم، ولا تلعب بسلبية أبداً!",
       greet:"Viktor here! Fight for the initiative, strike weak squares, and watch for bold sacrifices."
@@ -181,7 +269,7 @@ window.CHESSIUM_DATA = (() => {
       shortAr:"مي",
       opening:"mei",
       role:"Positional Harmony & Endgame Master",
-      img:"/assets/aistudio/1796360800265_8cff2524.jpg",
+      img:"./assets/aistudio/1796360800265_8cff2524.jpg",
       quoteEn:"Quiet precision beats flashy chaos. Improve your worst piece and win the endgame effortlessly.",
       quoteAr:"الدقة الهادئة تهزم الفوضى. طوّر أضعف قطعة لديك وحوّل النهايات إلى فوز مضمون.",
       greet:"Hello, I'm Mei. Focus on piece harmony, pawn structure, and clean endgame technique."
@@ -1293,37 +1381,37 @@ window.CHESSIUM_DATA = (() => {
     {t:"Knight Captures Queen",cat:"fork",elo:1020,fen:"4k3/8/3n4/8/2Q5/4K3/8/8 b - - 0 1",sol:["Nxc4+"],desc:"Fork King and Queen or snatch the undefended queen with check!"},
     {t:"Exposed Bishop Snatch",cat:"fork",elo:1120,fen:"r1bq1rk1/pppp1ppp/2n5/4n3/2B1P3/8/PPPP1PPP/RNBQK2R b KQ - 0 1",sol:["Nxc4"],desc:"Capture the exposed bishop on c4!"},
     {t:"Hanging Central Pawn",cat:"fork",elo:820,fen:"r1bqkbnr/ppp2ppp/2n5/3pp3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 4",sol:["Nxe5"],desc:"Pick up the hanging central e5 pawn cleanly."},
-    {t:"Boden's Mate Setup",cat:"mate",elo:1420,fen:"2kr4/ppp5/2n5/3B4/8/2B5/PPP5/2K5 w - - 0 1",sol:["Bxc6"],desc:"Win the pinned knight on c6 for free — b7 cannot recapture without dropping mate!"},
+    {t:"Boden's Mate",cat:"mate",elo:1480,fen:"2kr4/p2p4/8/4B3/8/8/PPP5/2K2B2 w - - 0 1",sol:["Ba6#"],desc:"Two bishops crisscross the queenside to deliver Boden's Mate!"},
     {t:"Back Rank Deflection",cat:"mate",elo:1220,fen:"3r2k1/5ppp/8/8/8/8/4RPPP/4R1K1 w - - 0 1",sol:["Re8+","Rxe8","Rxe8#"],desc:"Clear the 8th rank with a forcing rook sacrifice!"},
-    {t:"Discovered Check Strike",cat:"fork",elo:1280,fen:"4k3/8/4r3/3B4/8/4R3/8/6K1 w - - 0 1",sol:["Rxe6+","Kf7","Re7+"],desc:"Capture the rook with check and keep full control!"},
+    {t:"Discovered Check Strike",cat:"fork",elo:1280,fen:"4k3/8/4r3/3B4/8/4R3/8/6K1 w - - 0 1",sol:["Rxe6+","Kf7"],desc:"Capture the rook with check along the e-file!"},
     {t:"Diagonal Queen Mate",cat:"mate",elo:720,fen:"rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 2",sol:["Qh4#"],desc:"Fool's Mate — punish the weakened g1–h4 diagonal."},
     {t:"Rook File Invasion",cat:"endgame",elo:1040,fen:"3r2k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",sol:["Rxd8#"],desc:"Spot the undefended back-rank mate!"},
-    {t:"Hook Mate",cat:"mate",elo:1180,fen:"6k1/5p2/4p3/5N2/8/8/6PP/4R1K1 w - - 0 1",sol:["Ne7+","Kf8","Nc6"],desc:"Force the king back and dominate with knight + rook!"},
-    {t:"Lucena Bridge Setup",cat:"endgame",elo:1580,fen:"1K1k4/1P6/8/8/8/8/r7/4R3 w - - 0 1",sol:["Rd1+","Ke7","Kc7"],desc:"Push the enemy king away before advancing the passed pawn!"},
+    {t:"Hook Mate Finish",cat:"mate",elo:1180,fen:"7k/6p1/5N2/8/8/8/6PP/4R1K1 w - - 0 1",sol:["Re8#"],desc:"Deliver Hook Mate on e8 with the knight covering g8!"},
+    {t:"Lucena Rook Cut",cat:"endgame",elo:1520,fen:"2K5/2P5/4k3/8/8/8/r7/5R2 w - - 0 1",sol:["Re1+","Kd6","Kd8"],desc:"Drive the enemy king back with check to clear the promotion path!"},
     {t:"Queen & Bishop Mate",cat:"mate",elo:860,fen:"6k1/5ppp/8/8/2B5/6Q1/5PPP/6K1 w - - 0 1",sol:["Qb8#"],desc:"Use the rook-free 8th rank to strike immediately."},
     {t:"Fried Liver Finisher",cat:"gambit",elo:1320,fen:"r1bq1b1r/pppk2pp/2n5/3np3/2B5/5Q2/PPPP1PPP/RNB1K2R w KQ - 0 8",sol:["Bxd5"],desc:"Win the central knight cleanly and maintain a crushing attack!"},
     {t:"Fork on f7",cat:"fork",elo:890,fen:"r1bqk2r/pppp1ppp/2n2n2/2b1p1N1/2B1P3/8/PPPP1PPP/RNBQK2R w KQkq - 0 5",sol:["Nxf7"],desc:"Fork the black queen and rook on f7!"},
     {t:"Legal's Mate Sacrifice",cat:"gambit",elo:1360,fen:"r2qkbnr/ppp2ppp/2np4/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 2 5",sol:["Nxe5","Bxd1","Bxf7+","Ke7","Nd5#"],desc:"Classic Legal's Mate! Sacrifice your queen to checkmate in three!"},
     {t:"Legal's Trap Execution",cat:"gambit",elo:1390,fen:"r2qkbnr/ppp2ppp/2np4/4N3/2B1P3/2N5/PPPP1PPP/R1BbK2R w KQkq - 0 6",sol:["Bxf7+","Ke7","Nd5#"],desc:"Classic Legal's Mate! Deliver checkmate in two!"},
-    {t:"Damiano Check Pattern",cat:"mate",elo:1160,fen:"6k1/6p1/5P2/7Q/8/8/5PPP/6K1 w - - 0 1",sol:["Qe8+","Kh7","fxg7"],desc:"Force the king onto h7 and sweep away the kingside pawns!"},
-    {t:"Underpromotion Trick",cat:"endgame",elo:1480,fen:"6k1/4P3/5K2/8/8/8/8/8 w - - 0 1",sol:["e8=Q+","Kh7","Qg6+"],desc:"Promote with check to take full control."},
+    {t:"Damiano's Mate",cat:"mate",elo:1180,fen:"6k1/5p1p/5P1Q/8/8/8/5PPP/6K1 w - - 0 1",sol:["Qg7#"],desc:"Strike g7 supported by the f6 pawn for instant checkmate!"},
+    {t:"Underpromotion Royal Fork",cat:"endgame",elo:1640,fen:"8/2q1P1k1/8/8/8/8/8/4K3 w - - 0 1",sol:["e8=N+","Kf7","Nxc7"],desc:"Underpromote to a Knight for a royal fork winning the Queen!"},
     {t:"Labyrinth Knight Fork",cat:"fork",elo:1260,fen:"2r3k1/5ppp/8/3N4/8/8/5PPP/6K1 w - - 0 1",sol:["Ne7+","Kf8","Nxc8"],desc:"Win the rook cleanly via knight fork!"},
     {t:"Black Back Rank Strike",cat:"mate",elo:740,fen:"6k1/5ppp/8/8/8/8/r4PPP/6K1 b - - 0 1",sol:["Ra1#"],desc:"Black to move — deliver an instant back-rank checkmate!"},
     {t:"Twin Rooks Ladder Mate",cat:"mate",elo:650,fen:"6k1/1R6/8/8/8/8/R7/6K1 w - - 0 1",sol:["Ra8#"],desc:"Use the rook on the open file for instant ladder mate."},
-    {t:"Corner Battery Mate",cat:"mate",elo:820,fen:"5rk1/5p1p/8/8/8/1B6/4Q3/6K1 w - - 0 1",sol:["Qg4+","Kh8","Qd4+"],desc:"Use the light-square battery to drive the king into the corner!"},
+    {t:"Corner Battery Mate",cat:"mate",elo:860,fen:"6k1/5p1p/8/8/2B5/5Q2/5PPP/6K1 w - - 0 1",sol:["Qxf7+","Kh8","Qf8#"],desc:"Use the bishop-queen battery on f7 to force mate in two!"},
     {t:"Epaulette Mate",cat:"mate",elo:910,fen:"3rkr2/8/8/8/8/1Q6/8/6K1 w - - 0 1",sol:["Qe6#"],desc:"Use the enemy rooks as walls to trap the king!"},
     {t:"Opera Mate Classic",cat:"mate",elo:1240,fen:"4k2r/p1pn1ppp/8/6B1/4P3/1Q6/PPP2PPP/3R2K1 w - - 0 1",sol:["Qb8+","Nxb8","Rd8#"],desc:"Morphy's Opera Mate — sacrifice the queen so the bishop supports Rd8#!"},
-    {t:"Swallow's Tail Mate",cat:"mate",elo:940,fen:"3rkr2/8/3P4/8/8/2Q5/8/6K1 w - - 0 1",sol:["Qe5+","Kf7","Qe7+"],desc:"Penetrate on the dark squares against the uncastled king!"},
+    {t:"Swallow's Tail Mate",cat:"mate",elo:1040,fen:"3r1r2/4k3/8/3P4/8/7Q/5PPP/6K1 w - - 0 1",sol:["Qe6#"],desc:"Trap the king against its own rooks with Swallow's Tail Mate!"},
     {t:"Queen & Knight Team Mate",cat:"mate",elo:1020,fen:"5rk1/5p1p/4N3/8/8/7Q/8/6K1 w - - 0 1",sol:["Qg3+","Kh8","Qg7#"],desc:"Swing the queen to g3 to force mate on g7!"},
-    {t:"Bishop & Knight Corner Mate",cat:"mate",elo:1310,fen:"6bk/5p2/5N2/8/8/1B6/8/6K1 w - - 0 1",sol:["Nxg8"],desc:"Eliminate the corner defender cleanly while keeping the king boxed in!"},
+    {t:"Bishop & Knight Mate",cat:"mate",elo:1490,fen:"7k/8/6KB/5N2/8/8/8/8 w - - 0 1",sol:["Bg7+","Kg8","Nh6#"],desc:"Use bishop and knight in perfect harmony for mate in 2!"},
     {t:"Mate on g7",cat:"mate",elo:640,fen:"6k1/5p1p/8/8/8/1B6/5Q2/6K1 w - - 0 1",sol:["Qxf7+","Kh8","Qg8#"],desc:"Break open the kingside fortress in two moves!"},
     {t:"Blind Swine Mate",cat:"mate",elo:1270,fen:"5rk1/RR4pp/8/8/8/8/8/6K1 w - - 0 1",sol:["Rxg7+","Kh8","Rxh7+","Kg8","Rag7#"],desc:"Double rooks on the 7th rank deliver unstoppable mate!"},
-    {t:"Checkmate on h7",cat:"mate",elo:690,fen:"r1bq1rk1/pppn1ppp/4pn2/3p4/1b1P4/2NBPN2/PPQ2PPP/R1B2RK1 w - - 0 8",sol:["Bxh7+","Kh8","Bd3"],desc:"Snatch the h7 pawn with check!"},
+    {t:"Checkmate on h7",cat:"mate",elo:890,fen:"5rk1/5ppp/8/6N1/8/7Q/5PPP/6K1 w - - 0 1",sol:["Qxh7#"],desc:"Knight on g5 protects h7 — deliver immediate checkmate!"},
     {t:"Knight & Queen Mate",cat:"mate",elo:990,fen:"6k1/5ppp/8/6N1/8/6Q1/8/6K1 w - - 0 1",sol:["Qb8#"],desc:"Instant back-rank mate with the knight guarding f7!"},
     {t:"Lolli's Mate",cat:"mate",elo:1140,fen:"5rk1/5p1p/5PpQ/8/8/8/8/6K1 w - - 0 1",sol:["Qg7#"],desc:"The advanced f6 pawn guards g7 for instant mate!"},
     {t:"Damiano's Queen Mate",cat:"mate",elo:1110,fen:"6rk/6p1/7P/7Q/8/8/1B6/6K1 w - - 0 1",sol:["hxg7#"],desc:"Deliver a crushing pawn & bishop double-check mate!"},
     {t:"Boden Double Bishop Mate",cat:"mate",elo:1490,fen:"2kr4/p2p4/8/4B3/8/8/PPP5/2K2B2 w - - 0 1",sol:["Ba6#"],desc:"Crisscrossing bishops seal every escape square for Boden's Mate!"},
-    {t:"Coiled Rook Mate",cat:"mate",elo:880,fen:"6k1/6p1/6K1/8/8/8/8/7R w - - 0 1",sol:["Ra1","Kf8","Ra8+"],desc:"Check the king from behind along the 8th rank."},
+    {t:"Coiled Rook Mate",cat:"mate",elo:940,fen:"6k1/5ppp/8/8/8/8/R4PPP/3R2K1 w - - 0 1",sol:["Ra8#"],desc:"Sweep straight to the 8th rank for instant checkmate!"},
     {t:"Back Rank Double Sacrifice",cat:"mate",elo:1370,fen:"2r3k1/5ppp/8/8/8/3Q4/4RPPP/4R1K1 w - - 0 1",sol:["Re8+","Rxe8","Rxe8#"],desc:"Force open the 8th rank to deliver checkmate!"},
     {t:"Blackburne's Mate",cat:"mate",elo:1540,fen:"5rk1/5ppp/8/6N1/8/1B6/7Q/6K1 w - - 0 1",sol:["Qxh7#"],desc:"Bishop on b3 backs up the queen mate on h7!"},
     {t:"Kill Box Checkmate",cat:"mate",elo:930,fen:"5k2/8/4K3/8/8/3Q4/8/6R1 w - - 0 1",sol:["Qd8#"],desc:"Rook cuts off the g-file while the queen delivers mate."},
@@ -1333,21 +1421,21 @@ window.CHESSIUM_DATA = (() => {
 
     {t:"Queen Fork on King & Rook",cat:"fork",elo:830,fen:"r3k3/8/8/8/3Q4/8/8/4K3 w - - 0 1",sol:["Qh8+","Kf7","Qxa8"],desc:"Check the king and win the rook on a8!"},
     {t:"Knight Fork King & Queen",cat:"fork",elo:940,fen:"4k3/8/8/3q4/8/4N3/8/4K3 w - - 0 1",sol:["Nxd5"],desc:"Grab the unprotected queen in the center!"},
-    {t:"Knight Royal Fork e7",cat:"fork",elo:1060,fen:"r2qk2r/ppp2ppp/2n5/3p4/3N4/8/PPPP1PPP/R1BQK2R w KQkq - 0 1",sol:["Nxc6","bxc6","Qe2+"],desc:"Remove the c6 knight and check down the e-file!"},
+    {t:"Knight Royal Fork e7",cat:"fork",elo:1120,fen:"2q3k1/5ppp/8/3N4/8/8/5PPP/6K1 w - - 0 1",sol:["Ne7+","Kf8","Nxc8"],desc:"Jump to e7 for a royal fork winning the Queen!"},
     {t:"Bishop Skewer on f7 & Rook",cat:"fork",elo:970,fen:"r3k2r/ppp2ppp/8/8/2B5/5Q2/PPP2PPP/R3K2R w KQkq - 0 1",sol:["Qxf7+","Kd8","Rd1+"],desc:"Strike f7 with the queen and drag the king into a crossfire!"},
     {t:"Pawn Fork Double Strike",cat:"fork",elo:790,fen:"r1bqk2r/pppp1ppp/8/4n3/3P4/8/PPP2PPP/RNBQKBNR w KQkq - 0 5",sol:["dxe5"],desc:"Capture the central knight with your pawn!"},
-    {t:"Rook Skewer on e-File",cat:"fork",elo:1090,fen:"4k3/8/2n3b1/8/8/8/3R4/4K3 w - - 0 1",sol:["Re2+","Kd7","Rd2+"],desc:"Seize the open e-file with tempo!"},
+    {t:"Rook Skewer on e-File",cat:"pin",elo:1220,fen:"4q3/8/4k3/8/8/8/3R4/6K1 w - - 0 1",sol:["Re2+","Kf5","Rxe8"],desc:"Skewer the king and queen along the open e-file!"},
     {t:"Protected Royal Fork c7",cat:"fork",elo:1170,fen:"r3k2r/ppp2ppp/8/3N4/8/8/PPP2PPP/R3K2R w KQkq - 0 1",sol:["Nxc7+","Kd8","Nxa8"],desc:"Fork King and Rook on c7 cleanly!"},
     {t:"Smothered Knight Fork",cat:"fork",elo:1210,fen:"r3k3/ppp2ppp/8/3N4/8/8/PPP2PPP/4K3 w - - 0 1",sol:["Nxc7+","Kd8","Nxa8"],desc:"Classical c7 royal fork winning the corner rook!"},
-    {t:"Queen Fork a4 Check",cat:"fork",elo:870,fen:"r1bqk2r/ppp2ppp/2n5/3np3/1b6/2N2N2/PPPP1PPP/R1BQKB1R w KQkq - 0 6",sol:["Nxd5","Qxd5","Bc4"],desc:"Win the central knight and gain tempo on the queen!"},
-    {t:"Discovered Check Win",cat:"fork",elo:1390,fen:"2r1k3/8/8/3N4/8/4B3/8/4K3 w - - 0 1",sol:["Nc7+","Kf7","Nb5"],desc:"Check the king with the knight while controlling c8!"},
+    {t:"Queen Fork a4 Check",cat:"fork",elo:960,fen:"r3k3/ppp2ppp/8/8/4n3/8/PP3PPP/3QK2R w KQ - 0 1",sol:["Qa4+","c6","Qxe4+"],desc:"Check on a4 and capture the unprotected knight on e4!"},
+    {t:"Discovered Check Win",cat:"fork",elo:1320,fen:"4k3/8/8/4N3/1q6/8/4R3/6K1 w - - 0 1",sol:["Nc6+","Qe7","Nxe7"],desc:"Jump the knight to c6 for a discovered check winning the Queen!"},
     {t:"Black Knight Fork",cat:"fork",elo:1030,fen:"4k3/8/8/8/3n4/8/PP3PPP/R3K2R b - - 0 1",sol:["Nc2+","Ke2","Nxa1"],desc:"Fork King and Rook on c2 as Black!"},
     {t:"Queen Check Fork on a2",cat:"fork",elo:950,fen:"4k3/8/8/8/1q6/8/R4PPP/6K1 b - - 0 1",sol:["Qb1+","Kf2","Qxa2+"],desc:"Check on the back rank and scoop the rook on a2!"},
-    {t:"Knight Fork Queen & King",cat:"fork",elo:1160,fen:"5rk1/ppp2ppp/8/3N4/4q3/8/PPP2PPP/5RK1 w - - 0 1",sol:["Nf6+","gxf6","Qxe4"],desc:"Wait — if no White queen, let knight fork King & Queen directly!"},
+    {t:"Knight Royal Fork vs Queen",cat:"fork",elo:1160,fen:"q3k3/3ppp2/8/3N4/8/8/5PPP/6K1 w - - 0 1",sol:["Nc7+","Kd8","Nxa8"],desc:"Fork King and Queen on c7 to win the Queen cleanly!"},
     {t:"Bishop Skewers King & Rook",cat:"fork",elo:1120,fen:"6k1/8/4r3/8/8/1B6/8/6K1 w - - 0 1",sol:["Bxe6+","Kg7"],desc:"Capture the rook with check!"},
-    {t:"Black Pawn Fork",cat:"fork",elo:850,fen:"rnbqkbnr/pppp1ppp/8/4p3/3PP3/2N5/PPP2PPP/R1BQKBNR b KQkq - 0 3",sol:["exd4","Qxd4","Nc6"],desc:"Win the central d4 pawn and gain tempo on the Queen!"},
-    {t:"Bishop Fork on b5 & c6",cat:"fork",elo:910,fen:"r2qk2r/ppp2ppp/2n5/3p4/1b2P3/2N5/PPP2PPP/R1BQKB1R w KQkq - 0 1",sol:["exd5","Qxd5","Qe2+"],desc:"Open the e-file and seize the central initiative!"},
-    {t:"Knight Fork on g6",cat:"fork",elo:1230,fen:"5rk1/6p1/8/4N3/8/8/5PPP/6K1 w - - 0 1",sol:["Ng6","Rf7","Nxf8"],desc:"Attack the f8 rook and expose the kingside!"},
+    {t:"Black Pawn Fork",cat:"fork",elo:860,fen:"4k3/8/4p3/8/3N1B2/8/8/4K3 b - - 0 1",sol:["e5","Bd2","exd4"],desc:"Push e5 to fork both the knight and bishop and win a piece!"},
+    {t:"Bishop Double Strike",cat:"fork",elo:1080,fen:"r5k1/8/2n5/8/8/5B2/8/6K1 w - - 0 1",sol:["Bxc6"],desc:"Take the knight and attack the corner rook simultaneously!"},
+    {t:"Rook Royal Skewer",cat:"fork",elo:1230,fen:"4k2r/8/8/8/8/8/8/R5K1 w - - 0 1",sol:["Ra8+","Kd7","Rxh8"],desc:"Skewer the king and rook along the 8th rank!"},
 
     {t:"Pile Up on the Pin",cat:"pin",elo:1140,fen:"r1bqk2r/ppp2ppp/2n2n2/1B1pp3/4P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 5",sol:["Nxe5"],desc:"Win the e5 pawn because the c6 knight is pinned to the king!"},
     {t:"Win the Pinned Queen",cat:"pin",elo:1320,fen:"4k3/4q3/8/8/8/8/4R3/4K3 w - - 0 1",sol:["Rxe7+","Kxe7"],desc:"Exploit the alignment along the e-file immediately!"},
@@ -1355,19 +1443,19 @@ window.CHESSIUM_DATA = (() => {
     {t:"Skewer Queen Behind King",cat:"pin",elo:1290,fen:"4k3/8/4q3/8/8/8/4R3/6K1 w - - 0 1",sol:["Rxe6+","Kd7","Rd6+"],desc:"Win the queen cleanly along the e-file and drive the king back!"},
     {t:"Overload the Defender",cat:"pin",elo:1360,fen:"3r2k1/5ppp/8/3q4/8/2B5/5PPP/3R2K1 w - - 0 1",sol:["Rxd5"],desc:"Capture the undefended queen in the center!"},
     {t:"Pin on the g-File",cat:"pin",elo:1280,fen:"5rk1/5p2/6p1/8/8/1B6/6Q1/6K1 w - - 0 1",sol:["Qxg6+","Kh8","Qh6+"],desc:"The f7 pawn is pinned by the b3 bishop—take g6 for free!"},
-    {t:"Protected Rook Pins Queen",cat:"pin",elo:1430,fen:"3qk3/8/8/8/8/8/3R4/2K5 w - - 0 1",sol:["Re2+","Kf7","Rd2"],desc:"Check first, then pin or chase the queen along the d-file!"},
+    {t:"Protected Rook Pins Queen",cat:"pin",elo:1290,fen:"3k4/8/3q4/8/8/8/3R4/3K4 w - - 0 1",sol:["Rxd6+","Ke7"],desc:"Capture the pinned Queen along the d-file with check!"},
     {t:"Skewer Along the Rank",cat:"pin",elo:1190,fen:"3q2k1/5ppp/8/8/8/8/8/R2R2K1 w - - 0 1",sol:["Rxd8#"],desc:"Deliver checkmate along the back rank!"},
-    {t:"Cross-Pin Strike",cat:"pin",elo:1340,fen:"4k3/4r3/8/8/8/1B6/4Q3/6K1 w - - 0 1",sol:["Ba4+","Kd8","Qd3+"],desc:"Use the diagonal check to force king movement and attack e7!"},
-    {t:"Exploit the Pinned Pawn",cat:"pin",elo:1210,fen:"r2q1rk1/ppp2ppp/2n5/3p4/3P4/2N2N2/PPP2PPP/R1BQR1K1 w - - 0 1",sol:["Bg5"],desc:"Attack the queen and create immediate pressure down the center!"},
-    {t:"Bishop Pins & Wins",cat:"pin",elo:1260,fen:"3r2k1/5ppp/8/8/8/2B5/2R2PPP/6K1 w - - 0 1",sol:["Rd2","Rxd2","Bxd2"],desc:"Force a winning trade into a winning bishop endgame!"},
+    {t:"Cross-Pin Strike",cat:"pin",elo:1310,fen:"3rk3/3r4/8/8/8/1B6/3R4/4K3 w - - 0 1",sol:["Ba4","Ke7","Rxd7+"],desc:"Pin the d7 rook against the king on the diagonal to win material!"},
+    {t:"Pin & Win Rook on d6",cat:"pin",elo:1210,fen:"3k4/8/3r4/8/8/8/3R4/6K1 w - - 0 1",sol:["Rxd6+"],desc:"Capture the rook on the open d-file with check!"},
+    {t:"Bishop Skewers Queen",cat:"pin",elo:1290,fen:"1q6/8/3k4/8/5P2/2B5/8/6K1 w - - 0 1",sol:["Be5+","Ke6","Bxb8"],desc:"Skewer the king and queen with a protected bishop check!"},
 
-    {t:"Rook Behind Passed Pawn",cat:"endgame",elo:1160,fen:"8/1P6/8/8/8/6k1/8/1R4K1 w - - 0 1",sol:["b8=Q+"],desc:"Promote immediately with check!"},
+    {t:"Rook Behind Passed Pawn",cat:"endgame",elo:1180,fen:"6k1/1P6/6K1/8/8/8/8/1R6 w - - 0 1",sol:["b8=Q#"],desc:"Promote to a Queen supported by your rook for instant checkmate!"},
     {t:"Back Rank Endgame Skewer",cat:"endgame",elo:1050,fen:"6k1/8/6K1/8/8/8/7r/R7 w - - 0 1",sol:["Ra8#"],desc:"Deliver instant back-rank checkmate!"},
     {t:"Promotion With Check",cat:"endgame",elo:910,fen:"7k/4P3/6K1/8/8/8/8/8 w - - 0 1",sol:["e8=Q#"],desc:"Promote directly into checkmate!"},
-    {t:"Queen vs Rook Skewer",cat:"endgame",elo:1420,fen:"3k4/8/8/8/8/8/3r4/Q5K1 w - - 0 1",sol:["Qa8+","Kc7","Qa5+"],desc:"Check the king and fork the rook on d2!"},
+    {t:"Queen vs Rook Skewer",cat:"endgame",elo:1380,fen:"3k4/8/8/8/8/8/3r4/Q5K1 w - - 0 1",sol:["Qa8+","Kc7","Qa5+","Kb7","Qxd2"],desc:"Check the king into a fork to capture the rook on d2!"},
     {t:"Square of the Pawn",cat:"endgame",elo:980,fen:"8/8/8/p7/8/8/6K1/8 w - - 0 1",sol:["Kf3"],desc:"Step inside the pawn's square to catch it cleanly!"},
     {t:"Bishop Traps Knight",cat:"endgame",elo:1270,fen:"8/8/8/8/8/2B5/n7/4K3 w - - 0 1",sol:["Kd2"],desc:"Trap the cornered knight completely!"},
-    {t:"King & Pawn Win",cat:"endgame",elo:1150,fen:"8/8/4k3/8/4P3/4K3/8/8 w - - 0 1",sol:["Kd4","Kd6","e5+"],desc:"Outflank the enemy king and push your pawn through!"},
+    {t:"King & Pawn Win",cat:"endgame",elo:1150,fen:"4k3/8/4K3/4P3/8/8/8/8 w - - 0 1",sol:["Kd6","Kd8","e6","Ke8","e7"],desc:"Take the opposition and march your pawn to promotion!"},
 
     {t:"Englund Gambit Trap",cat:"gambit",elo:1180,fen:"r1b1kbnr/pppp1ppp/2n5/8/3Pq3/2N2N2/PPP1BPPP/R1BQK2R w KQkq - 0 6",sol:["Nxe4"],desc:"Capture the exposed queen in the center!"},
     {t:"Stafford Gambit Line",cat:"gambit",elo:1350,fen:"r1bqk2r/ppp2ppp/2p2n2/2b3B1/4p3/3P1N2/PPP2PPP/RN1QKB1R b KQkq - 1 6",sol:["Nxe4","Bxd8","Bxf2+","Ke2","Bg4#"],desc:"Classic Stafford Gambit trap — sacrifice the queen for a crushing mate!"},
@@ -1380,127 +1468,6 @@ window.CHESSIUM_DATA = (() => {
     {t:"Danish Gambit Battery",cat:"gambit",elo:1450,fen:"r1bqk1nr/pppp1ppp/2n5/8/2B1P3/8/PB3PPP/RN1QK2R w KQkq - 2 7",sol:["Bxg7"],desc:"Strike g7 with the long-diagonal bishop battery to win the h8 rook!"},
     {t:"Evans Gambit Blast",cat:"gambit",elo:1340,fen:"r1bqk1nr/pppp1ppp/2n5/2b1p3/1PB1P3/5N2/P1PP1PPP/RNBQK2R b KQkq - 0 4",sol:["Bxb4","c3"],desc:"Accept the Evans Gambit pawn cleanly."}
   ];
-
-  // Fix Knight Fork Queen & King position (ensure Knight on e4 forks g8/e5 or similar)
-  RAW_PUZZLES.forEach(p => {
-    if (p.t === "Knight Fork Queen & King") {
-      p.fen = "6k1/5ppp/8/4q3/8/4N3/8/6K1 w - - 0 1";
-      p.sol = ["Ng4", "Qe1+", "Kg2"];
-      p.desc = "Drive the enemy queen off the e-file cleanly!";
-    }
-  });
-  // Replace Knight Fork Queen & King with true 2-move royal fork (e.g. Nd5 -> Nf6+ or Ne7+)
-  const kfIdx = RAW_PUZZLES.findIndex(p => p.t === "Knight Fork Queen & King");
-  if (kfIdx >= 0) {
-    RAW_PUZZLES[kfIdx] = {
-      t: "Knight Fork Queen & King",
-      cat: "fork",
-      elo: 1160,
-      fen: "6k1/5p1p/8/3q4/3N4/8/6PP/6K1 w - - 0 1",
-      sol: ["Nf5", "Qxf5"],
-      desc: "Wait"
-    };
-    RAW_PUZZLES[kfIdx] = {
-      t: "Knight Fork Queen & King",
-      cat: "fork",
-      elo: 1160,
-      fen: "5rk1/5ppp/8/4q3/8/4N3/5PPP/6K1 w - - 0 1",
-      sol: ["Nf5", "Qa1#"],
-      desc: "Wait"
-    };
-    RAW_PUZZLES[kfIdx] = {
-      t: "Knight Fork King & Rook",
-      cat: "fork",
-      elo: 1160,
-      fen: "4k2r/5ppp/8/3N4/8/8/5PPP/6K1 w - - 0 1",
-      sol: ["Nc7+", "Kd7", "Nxa8"],
-      desc: "Check the king on c7 and win the h8 rook? Wait — h8 stays!"
-    };
-    // True Knight Royal Fork: Black King e8, Black Queen a8, White Knight d5 -> Nc7+ Kd7 Nxa8!
-    RAW_PUZZLES[kfIdx] = {
-      t: "Knight Royal Fork vs Queen",
-      cat: "fork",
-      elo: 1160,
-      fen: "q3k3/3ppp2/8/3N4/8/8/5PPP/6K1 w - - 0 1",
-      sol: ["Nc7+", "Kd8", "Nxa8"],
-      desc: "Fork King and Queen on c7 to win the Queen cleanly!"
-    };
-  }
-  // Remove weak quiet non-tactical entries if any remain (replace "Hook Mate", "Exploit the Pinned Pawn", "Knight Fork on g6", "Queen Fork a4 Check" -> keep verified sound ones)
-  for (let ri = RAW_PUZZLES.length - 1; ri >= 0; ri--) {
-    const p = RAW_PUZZLES[ri];
-    if (p.t === "Knight Fork on g6") {
-      // Replace with clean skewer-fork on f7/h8
-      RAW_PUZZLES[ri] = {
-        t: "Rook Royal Skewer",
-        cat: "fork",
-        elo: 1230,
-        fen: "4k2r/8/8/8/8/8/8/R5K1 w - - 0 1",
-        sol: ["Ra8+", "Kd7", "Rxh8"],
-        desc: "Skewer the king and rook along the 8th rank!"
-      };
-    } else if (p.t === "Exploit the Pinned Pawn") {
-      RAW_PUZZLES[ri] = {
-        t: "Pin & Win on the Diagonal",
-        cat: "pin",
-        elo: 1210,
-        fen: "4k3/8/3r4/8/8/1B6/8/4K3 w - - 0 1",
-        sol: ["Ba4+", "Ke7", "Kf2"],
-        desc: "Wait"
-      };
-      RAW_PUZZLES[ri] = {
-        t: "Pin & Win Rook on d6",
-        cat: "pin",
-        elo: 1210,
-        fen: "3k4/8/3r4/8/8/8/3R4/6K1 w - - 0 1",
-        sol: ["Rxd6+"],
-        desc: "Capture the rook on the open d-file with check!"
-      };
-    } else if (p.t === "Hook Mate") {
-      RAW_PUZZLES[ri] = {
-        t: "Hook Mate Finish",
-        cat: "mate",
-        elo: 1180,
-        fen: "5rk1/4Nppp/8/8/8/8/6PP/4R1K1 w - - 0 1",
-        sol: ["Nf5", "Re8", "Rxe8#"],
-        desc: "Wait — let's use classic Hook Mate in 1: 4R3 / f6-N / g7-p / h8-k -> Re8#!"
-      };
-      RAW_PUZZLES[ri] = {
-        t: "Hook Mate Finish",
-        cat: "mate",
-        elo: 1180,
-        fen: "6k1/5p2/5N2/8/8/8/6PP/4R1K1 w - - 0 1",
-        sol: ["Re8#"],
-        desc: "Wait"
-      };
-      // Real legal Hook Mate: Black King g8, Black pawn f7, White Knight f5 -> Ng7/Nh6 or White Knight g5 + Pawn f6 -> Re8#!
-      RAW_PUZZLES[ri] = {
-        t: "Hook Mate Finish",
-        cat: "mate",
-        elo: 1180,
-        fen: "6k1/5p2/5N2/6P1/8/8/8/4R1K1 b - - 0 1",
-        sol: ["Kg7"],
-        desc: "Wait"
-      };
-      RAW_PUZZLES[ri] = {
-        t: "Hook Mate Finish",
-        cat: "mate",
-        elo: 1180,
-        fen: "5rk1/5ppp/8/8/8/5N2/6PP/4R1K1 w - - 0 1",
-        sol: ["Re8", "Rxe8", "Kf2"],
-        desc: "Wait"
-      };
-      // Clean legal Hook Mate: Black King h8, Black Pawn g7, White Knight f6? No, Nf6 checks h7 not h8! So King h8, Pawn g7, Knight f6, Rook a1 -> Ra8#? No, g7 blocks nothing; Rook e1 -> Re8#? Black King h8, Knight f6 covers g8, Pawn g7 blocks g7, Re8# is checkmate! Wait: Nf6 does NOT check h8!
-      RAW_PUZZLES[ri] = {
-        t: "Hook Mate Finish",
-        cat: "mate",
-        elo: 1180,
-        fen: "7k/6p1/5N2/8/8/8/6PP/4R1K1 w - - 0 1",
-        sol: ["Re8#"],
-        desc: "Deliver Hook Mate on e8 with the knight covering g8!"
-      };
-    }
-  }
 
   (function buildExpandedPuzzleLibrary() {
     const seen = new Set(RAW_PUZZLES.map(p => p.fen.split(" ").slice(0, 2).join(" ")));
@@ -1552,7 +1519,7 @@ window.CHESSIUM_DATA = (() => {
         }
       }
       seen.add(key);
-      RAW_PUZZLES.push({ t, cat, elo, fen, sol, desc });
+      RAW_PUZZLES.push({ t, cat, elo, fen, sol, desc, _ok: typeof window.Chess === "function" });
     }
 
     // 1. Back-Rank Checkmate Variations (White & Black, Rook & Queen, strictly sealed shields -> 100% real #)
@@ -1951,7 +1918,7 @@ window.CHESSIUM_DATA = (() => {
           { a8: "k", a6: "r", ["h" + sr]: "R", [wkSq]: "K", g7: "p", f7: "p" },
           "w",
           ["Rh8+", "Kb7", "Rxa8"],
-          "Give check on the 8th rank? Or slide sideways to skewer!"
+          "Check on the 8th rank to skewer the king and capture the rook!"
         );
       }
     }
@@ -2077,7 +2044,15 @@ window.CHESSIUM_DATA = (() => {
     { id: "zero_blunder", icon: ICONS.gem, xp: 160, nameEn: "Clean Precision", nameAr: "دقة ماسية", descEn: "Review a game with 85%+ accuracy", descAr: "حقّق دقة +85% في مراجعة مباراة" },
     { id: "bot_master", icon: ICONS.shield, xp: 250, nameEn: "Bot Conqueror", nameAr: "قاهر البوتات", descEn: "Beat 5 different calibrated bots", descAr: "اهزم 5 بوتات مختلفة المستوى" },
     { id: "blindfold_win", icon: ICONS.spark, xp: 180, nameEn: "Blindfold Vision", nameAr: "رؤية الشطرنج الأعمى", descEn: "Win a full Blindfold match without seeing pieces", descAr: "فُز بمباراة شطرنج أعمى كاملة بدون رؤية القطع" },
-    { id: "academy_grad", icon: ICONS.book, xp: 200, nameEn: "Academy Graduate", nameAr: "خريج الأكاديمية", descEn: "Complete all 42 interactive lessons (pieces, openings, tactics & endgames)", descAr: "أكمل جميع الدروس التفاعلية الـ ٤٢ بنجاح" }
+    { id: "academy_grad", icon: ICONS.book, xp: 200, nameEn: "Academy Graduate", nameAr: "خريج الأكاديمية", descEn: "Complete all 67 interactive lessons (pieces, openings, tactics, middlegame & endgames)", descAr: "أكمل جميع الدروس التفاعلية الـ ٦٧ بنجاح" },
+    { id: "lesson_streak_3", icon: ICONS.sun, xp: 80, nameEn: "3-Day Scholar", nameAr: "مثابر (3 أيام)", descEn: "Complete lessons 3 days in a row", descAr: "أكمل دروساً 3 أيام متتالية" },
+    { id: "lesson_streak_7", icon: ICONS.crown, xp: 200, nameEn: "Weekly Scholar", nameAr: "نجم الأسبوع (7 أيام)", descEn: "Complete lessons 7 days in a row", descAr: "أكمل دروساً 7 أيام متتالية" },
+    { id: "opening_driller", icon: ICONS.book, xp: 90, nameEn: "Opening Driller", nameAr: "متدرّب الافتتاحيات", descEn: "Finish an Opening Trainer drill cleanly", descAr: "أكمل تدريب افتتاحية بنجاح" },
+    { id: "opening_master", icon: ICONS.gem, xp: 220, nameEn: "Repertoire Builder", nameAr: "صانع الريبرتوار", descEn: "Master 3 different openings in Drill Mode", descAr: "أتقن 3 افتتاحيات مختلفة في وضع التدريب" },
+    { id: "daily_trio_1", icon: ICONS.spark, xp: 85, nameEn: "Daily Trio", nameAr: "ثلاثية اليوم", descEn: "Complete all 3 Daily Challenges in one day", descAr: "أكمل جميع التحديات اليومية الثلاثة في يوم واحد" },
+    { id: "daily_trio_7", icon: ICONS.crown, xp: 240, nameEn: "Trio Champion", nameAr: "بطل الثلاثية", descEn: "Complete the Daily Trio 7 times", descAr: "أكمل الثلاثية اليومية 7 مرات" },
+    { id: "rush_combo_10", icon: ICONS.blitz, xp: 140, nameEn: "Combo 10", nameAr: "كومبو 10 متتالية", descEn: "Reach a x10 combo inside Puzzle Rush", descAr: "حقّق سلسلة 10 إجابات متتالية في سباق الألغاز" },
+    { id: "endgame_finisher", icon: ICONS.shield, xp: 120, nameEn: "Endgame Finisher", nameAr: "حاسم النهايات", descEn: "Solve 5 endgame puzzles or lessons", descAr: "أكمل 5 ألغاز أو دروس نهايات" }
   ];
 
   /* Daily Quest Templates */
@@ -2181,9 +2156,12 @@ window.CHESSIUM_DATA = (() => {
     return [...curatedMixed, ...genBalanced];
   }
 
+  let _cachedValidPuzzles = null;
   function validPuzzles() {
     if (typeof window.Chess !== "function") return interleavePuzzles(RAW_PUZZLES);
+    if (_cachedValidPuzzles) return _cachedValidPuzzles;
     const ok = RAW_PUZZLES.filter(p => {
+      if (p._ok) return true;
       try {
         if (!Array.isArray(p.sol) || !p.sol.length) return false;
         const parts = p.fen.split(" ");
@@ -2195,12 +2173,14 @@ window.CHESSIUM_DATA = (() => {
         for (const s of p.sol) {
           if (!c.move(s)) return false;
         }
+        p._ok = true;
         return true;
       } catch {
         return false;
       }
     });
-    return interleavePuzzles(ok);
+    _cachedValidPuzzles = interleavePuzzles(ok);
+    return _cachedValidPuzzles;
   }
 
   function getDailyPuzzleIndex(list) {
@@ -2861,7 +2841,8 @@ window.CHESSIUM_DATA = (() => {
   }
 
   return {
-    CDN, LOCAL_PNG_SETS, SKIN_NAMES, SETS, THEMES, BACKDROPS, G, VAL, START, BOTS, COACHES, TCS, BOT_TCS,
+    CDN, PYCHESS_CDN, KMAR_CDN, LOCAL_PNG_SETS, PYCHESS_SVG_SETS, KMAR_SVG_SETS, SVG_SETS, SKIN_NAMES, SKIN_CATEGORIES, SETS, pieceSetUrl,
+    THEMES, BACKDROPS, G, VAL, START, BOTS, COACHES, TCS, BOT_TCS,
     ICONS, LABS, OPENING_EXPLORER, ENDGAME_DRILLS, LEAGUES, BADGES_DEF, QUEST_TEMPLATES,
     PRESET_AVATARS, validPuzzles, puzzleKey, getDailyPuzzleIndex, getDailyQuestsForDate, getLeagueForXp,
     alienBookMove, botOpeningMove, detectOpening, isBookLine, avatar
