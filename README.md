@@ -1,11 +1,27 @@
-<div align="center">
+# Chessium
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Chessium (شيسيوم) is a bilingual (English / Arabic) chess web app and PWA featuring:
 
-  <h1>Built with AI Studio</h2>
+- Live online multiplayer chess (Bullet, Blitz, Rapid & Casual) via WebSockets
+- Calibrated Stockfish bots (400–3190 Elo) running locally in WebAssembly
+- 2,200+ interactive chess puzzles & Puzzle Rush
+- 67 interactive Academy lessons & Opening Explorer
+- Bilingual AI Chess Coach (Gemini API proxy with offline Stockfish fallback)
+- Firebase Authentication & Cloud Firestore sync (optional)
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+## Development
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+```bash
+npm install
+cp .env.example .env   # Optional: set GEMINI_API_KEY for the AI Coach proxy
+npm start
+```
 
-</div>
+The server listens on `process.env.PORT` (default `3000`).
+
+## Scripts
+
+- `npm run build` — syntax check all server and client JS files
+- `npm run lint` — lint `firestore.rules` and syntax-check JS files
+- `npm test` — run chess logic and data integrity tests (`node --test`)
+- `npm run build:pages` — build static GitHub Pages bundle into `dist-pages/`

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chessium-v93';
+const CACHE_NAME = 'chessium-v94';
 const PRECACHE = [
   './',
   './index.html',
@@ -53,8 +53,6 @@ const PRECACHE = [
   './assets/aistudio/1796360616388_46e71299.jpg',
   './assets/aistudio/1796360800265_8cff2524.jpg',
   './assets/aistudio/1796361048526_f12517d3.jpg',
-  './assets/aistudio/file_0000000021a481f4beacd3d27448087d_49a86194.png',
-  './assets/aistudio/file_00000000f1b882109c13d8ce4f0b6869_29adea8f.png',
   './assets/aistudio/1797186374946_3cda1ecf.jpg',
   './assets/aistudio/image_8f929c72_1524f0f3.jpg',
   './assets/aistudio/1797199729538_dc7ab514.jpg',
@@ -66,11 +64,7 @@ const PRECACHE = [
   './assets/aistudio/1797289506036_1cd8b78b.jpg',
   './assets/aistudio/1797290900946_adecf751.jpg',
   './assets/aistudio/1797290799246_5c291c0f.jpg',
-  './assets/aistudio/1797290764342_87db0504.jpg',
-  './assets/aistudio/chessium-coach-v8_d44d38e8.html',
-  './assets/aistudio/chessium-coach-glasses-v6-restored_e65ac5b2.html',
-  './assets/aistudio/chessium-coach-hoodie-v2_cacb136e.html?v=2',
-  './assets/aistudio/chessium-coach-girl-v4_bc50bb18.html'
+  './assets/aistudio/1797290764342_87db0504.jpg'
 ];
 
 self.addEventListener('install', (event) => {

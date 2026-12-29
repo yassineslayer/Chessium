@@ -14,12 +14,23 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
+app.set('trust proxy', 1);
 
 app.use(express.json({ limit: '64kb' }));
+app.use((err, _req, res, next) => {
+  if (err && err.type === 'entity.parse.failed') {
+    return res.status(400).json({ error: 'Invalid JSON payload.' });
+  }
+  if (err && err.type === 'entity.too.large') {
+    return res.status(413).json({ error: 'Payload too large.' });
+  }
+  next(err);
+});
 
 app.use((_req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'microphone=(), camera=(), geolocation=()');
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
@@ -172,16 +183,81 @@ for (const [k, v] of Object.entries(savedQuotas)) dailyQuotas.set(k, v);
 const savedReports = loadJsonSafe(REPORTS_FILE, []);
 if (Array.isArray(savedReports)) serverReports.push(...savedReports.slice(-200));
 
+function writeFileAtomic(filePath, content) {
+  const tmpPath = `${filePath}.tmp`;
+  fs.writeFileSync(tmpPath, content);
+  fs.renameSync(tmpPath, filePath);
+}
+
+function getClientIp(req) {
+  const ip = String(req.ip || req.socket?.remoteAddress || 'anon').trim();
+  return ip.slice(0, 64) || 'anon';
+}
+
+function createRateLimiter({ windowMs, max }) {
+  const hits = new Map();
+  return function rateLimit(req, res, next) {
+    const now = Date.now();
+    const key = getClientIp(req);
+    let rec = hits.get(key);
+    if (!rec || now - rec.start >= windowMs) {
+      rec = { start: now, count: 0 };
+      hits.set(key, rec);
+    }
+    rec.count += 1;
+    if (hits.size > 5000) {
+      for (const [k, v] of hits.entries()) {
+        if (now - v.start >= windowMs) hits.delete(k);
+      }
+    }
+    if (rec.count > max) {
+      return res.status(429).json({ error: 'Too many requests. Please slow down.' });
+    }
+    next();
+  };
+}
+
+const coachRateLimit = createRateLimiter({ windowMs: 60_000, max: 15 });
+const reportRateLimit = createRateLimiter({ windowMs: 60_000, max: 5 });
+const leaderboardRateLimit = createRateLimiter({ windowMs: 60_000, max: 60 });
+
+const MAX_DAILY_QUOTA_ENTRIES = 10_000;
+const MAX_PROFILES = 20_000;
+
+function pruneInMemoryState() {
+  const today = getTodayUtc();
+  for (const [k, v] of dailyQuotas.entries()) {
+    if (!v || v.date !== today) dailyQuotas.delete(k);
+  }
+  while (dailyQuotas.size > MAX_DAILY_QUOTA_ENTRIES) {
+    const firstKey = dailyQuotas.keys().next().value;
+    if (firstKey === undefined) break;
+    dailyQuotas.delete(firstKey);
+  }
+  for (const k of pairMatchesToday.keys()) {
+    if (!k.startsWith(`${today}:`)) pairMatchesToday.delete(k);
+  }
+  if (profiles.size > MAX_PROFILES) {
+    const staleCutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+    for (const [k, p] of profiles.entries()) {
+      if (!k.startsWith('uid:') && (p?.games || 0) === 0 && (p?.updatedAt || 0) < staleCutoff) {
+        profiles.delete(k);
+      }
+    }
+  }
+}
+
 let saveTimer = null;
 function schedulePersist() {
   if (saveTimer) return;
   saveTimer = setTimeout(() => {
     saveTimer = null;
     try {
+      pruneInMemoryState();
       fs.mkdirSync(DATA_DIR, { recursive: true });
-      fs.writeFileSync(RATINGS_FILE, JSON.stringify(Object.fromEntries(profiles.entries()), null, 2));
-      fs.writeFileSync(QUOTAS_FILE, JSON.stringify(Object.fromEntries(dailyQuotas.entries()), null, 2));
-      fs.writeFileSync(REPORTS_FILE, JSON.stringify(serverReports.slice(-200), null, 2));
+      writeFileAtomic(RATINGS_FILE, JSON.stringify(Object.fromEntries(profiles.entries()), null, 2));
+      writeFileAtomic(QUOTAS_FILE, JSON.stringify(Object.fromEntries(dailyQuotas.entries()), null, 2));
+      writeFileAtomic(REPORTS_FILE, JSON.stringify(serverReports.slice(-200), null, 2));
     } catch (e) {
       console.warn('Could not persist server data:', e.message);
     }
@@ -198,6 +274,7 @@ function getDailyQuotaStatus(key, isSignedIn) {
   let rec = dailyQuotas.get(key);
   if (!rec || rec.date !== today) {
     rec = { date: today, count: 0 };
+    if (dailyQuotas.size >= MAX_DAILY_QUOTA_ENTRIES) pruneInMemoryState();
     dailyQuotas.set(key, rec);
   }
   return {
@@ -364,9 +441,13 @@ app.get('/api/health', (_req, res) => {
   res.json({
     ok: true,
     online: clients.size,
+    wsClients: clients.size,
     rooms: rooms.size,
+    activeRooms: rooms.size,
+    uptimeSec: Math.round(process.uptime()),
     aiConfigured: Boolean(process.env.GEMINI_API_KEY),
-    firebaseConfigured: Boolean(firebaseProjectId)
+    firebaseConfigured: Boolean(firebaseProjectId),
+    timestamp: new Date().toISOString()
   });
 });
 
@@ -427,12 +508,11 @@ function getRequesterIdentity(req, verifiedUser) {
   if (verifiedUser?.uid) {
     return { key: `uid:${verifiedUser.uid}`, signedIn: true, uid: verifiedUser.uid };
   }
-  const clientTag = String(req.headers['x-client-id'] || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48);
-  const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'anon').split(',')[0].trim();
-  return { key: `guest:${clientTag || ip}`, signedIn: false, uid: null };
+  const ip = getClientIp(req);
+  return { key: `guest:${ip}`, signedIn: false, uid: null };
 }
 
-app.get('/api/coach/quota', async (req, res) => {
+app.get('/api/coach/quota', coachRateLimit, async (req, res) => {
   const user = await verifyIdTokenHeader(req.headers.authorization);
   const id = getRequesterIdentity(req, user);
   res.json(getDailyQuotaStatus(id.key, id.signedIn));
@@ -446,7 +526,7 @@ function describeEloTier(elo) {
   return `${n} Elo (Expert/Master: focus on concrete variation calculation, subtle positional imbalances, deep middlegame planning, and theoretical precision)`;
 }
 
-app.post('/api/coach', async (req, res) => {
+app.post('/api/coach', coachRateLimit, async (req, res) => {
   const ai = getAiClient();
   if (!ai) {
     return res.status(503).json({
@@ -596,13 +676,13 @@ app.post('/api/coach', async (req, res) => {
     const status = err?.status || 500;
     console.error('Gemini Coach error:', err?.message || err);
     res.status(status >= 400 && status < 600 ? status : 500).json({
-      error: err?.message || 'AI Coach failed to respond. Please check GEMINI_API_KEY in Settings > Secrets.'
+      error: 'AI Coach is temporarily unavailable. Please try again shortly.'
     });
   }
 });
 
 // ---------- Chat Report Endpoint ----------
-app.post('/api/report', async (req, res) => {
+app.post('/api/report', reportRateLimit, async (req, res) => {
   const user = await verifyIdTokenHeader(req.headers.authorization);
   const { roomCode = '', reportedName = '', messageText = '', reason = 'harassment' } = req.body || {};
   const cleanRoom = String(roomCode).trim().slice(0, 16);
@@ -623,22 +703,13 @@ app.post('/api/report', async (req, res) => {
     ts: Date.now()
   };
   serverReports.push(entry);
+  if (serverReports.length > 200) serverReports.splice(0, serverReports.length - 200);
   schedulePersist();
   res.json({ ok: true, id: entry.id });
 });
 
-app.get('/api/leaderboard', (_req, res) => {
+app.get('/api/leaderboard', leaderboardRateLimit, (_req, res) => {
   res.json(getLeaderboard());
-});
-
-app.get('/api/health', (_req, res) => {
-  res.json({
-    ok: true,
-    uptimeSec: Math.round(process.uptime()),
-    wsClients: clients.size,
-    activeRooms: rooms.size,
-    timestamp: new Date().toISOString()
-  });
 });
 
 function escapeSeoAttr(str) {
@@ -1034,7 +1105,26 @@ function findRoomByToken(token) {
   return null;
 }
 
+const MAX_TOTAL_ROOMS = 1000;
+const MAX_WAITING_ROOMS_PER_TOKEN = 2;
+const GUEST_TOKEN_RX = /^[a-zA-Z0-9_-]{8,64}$/;
+
+const wsHeartbeat = setInterval(() => {
+  for (const ws of clients.keys()) {
+    if (ws.isAlive === false) {
+      ws.terminate();
+      continue;
+    }
+    ws.isAlive = false;
+    try { ws.ping(); } catch {}
+  }
+}, 30_000);
+wsHeartbeat.unref?.();
+
 wss.on('connection', (ws) => {
+  ws.isAlive = true;
+  ws.on('pong', () => { ws.isAlive = true; });
+
   const client = {
     id: crypto.randomUUID(),
     token: crypto.randomUUID(),
@@ -1045,6 +1135,7 @@ wss.on('connection', (ws) => {
     avatar: '',
     roomCode: null,
     lastChatAt: 0,
+    helloTimestamps: [],
     moveTimestamps: []
   };
   clients.set(ws, client);
@@ -1058,7 +1149,12 @@ wss.on('connection', (ws) => {
     if (!msg || typeof msg.type !== 'string') return;
 
     if (msg.type === 'hello') {
-      const guestTok = typeof msg.token === 'string' && msg.token.length >= 8 && !msg.token.startsWith('uid:') ? msg.token : null;
+      const nowHello = Date.now();
+      client.helloTimestamps = client.helloTimestamps.filter((t) => nowHello - t < 10_000);
+      if (client.helloTimestamps.length >= 8) return;
+      client.helloTimestamps.push(nowHello);
+
+      const guestTok = typeof msg.token === 'string' && GUEST_TOKEN_RX.test(msg.token) && !msg.token.startsWith('uid:') ? msg.token : null;
       if (typeof msg.idToken === 'string' && msg.idToken.length > 20 && firebaseAuth) {
         try {
           const decoded = await firebaseAuth.verifyIdToken(msg.idToken);
@@ -1077,41 +1173,29 @@ wss.on('connection', (ws) => {
               schedulePersist();
             }
           }
+          // Hydrate display metadata only from Firestore; keep Elo ratings server-authoritative
           const curP = profiles.get(client.token);
-          const curCatTotal = (curP?.catGames?.bullet || 0) + (curP?.catGames?.blitz || 0) + (curP?.catGames?.rapid || 0);
-          if (!curP || curCatTotal === 0) {
+          if (!curP || (!curP.country && !curP.avatar)) {
             const fsCloud = await hydrateProfileFromFirestore(decoded.uid, msg.idToken);
             if (fsCloud) {
-              const cloudTotal = fsCloud.bulletGames + fsCloud.blitzGames + fsCloud.rapidGames;
-              if (cloudTotal > curCatTotal) {
-                const hydrated = getProfile(client.token, fsCloud.displayName || client.name, {
-                  uid: client.uid,
-                  verified: client.verified,
-                  country: fsCloud.country || undefined,
-                  avatar: fsCloud.avatar || undefined
-                });
-                hydrated.bullet = fsCloud.bullet;
-                hydrated.blitz = fsCloud.blitz;
-                hydrated.rapid = fsCloud.rapid;
-                hydrated.catGames = {
-                  bullet: fsCloud.bulletGames,
-                  blitz: fsCloud.blitzGames,
-                  rapid: fsCloud.rapidGames
-                };
-                hydrated.games = Math.max(hydrated.games || 0, cloudTotal);
-                hydrated.updatedAt = Date.now();
-                schedulePersist();
-              }
+              getProfile(client.token, fsCloud.displayName || client.name, {
+                uid: client.uid,
+                verified: client.verified,
+                country: fsCloud.country || undefined,
+                avatar: fsCloud.avatar || undefined
+              });
+              schedulePersist();
             }
           }
         } catch {
-          // Invalid token: clear any previous signed-in identity on this socket
+          // Invalid token: clear any previous signed-in identity on this socket and notify client
           client.uid = null;
           client.verified = false;
           client.name = 'Chessium Player';
           client.country = '';
           client.avatar = '';
           if (guestTok) client.token = guestTok;
+          send(ws, { type: 'auth:error', message: 'Invalid or expired sign-in token.' });
         }
       } else if (guestTok) {
         const wasSignedIn = Boolean(client.uid);
@@ -1179,13 +1263,16 @@ wss.on('connection', (ws) => {
       const sidePref = normalizeSidePref(msg.side);
       const myElo = getCatElo(client.token, tc.cat);
 
-      let matchIdx = quickQueue.findIndex(
-        (q) => q.token !== client.token && q.tcIdx === tcIdx && sidesCompatible(q.side, sidePref) && q.ws.readyState === WebSocket.OPEN
-      );
+      const nowMs = Date.now();
+      let matchIdx = quickQueue.findIndex((q) => {
+        if (q.token === client.token || q.tcIdx !== tcIdx || !sidesCompatible(q.side, sidePref) || q.ws.readyState !== WebSocket.OPEN) return false;
+        const waitSec = Math.max(0, (nowMs - q.joinedAt) / 1000);
+        const maxDiff = Math.min(2000, 300 + waitSec * 50);
+        return Math.abs((q.elo || 800) - myElo) <= maxDiff;
+      });
       if (matchIdx === -1) {
-        const now = Date.now();
         matchIdx = quickQueue.findIndex(
-          (q) => q.token !== client.token && q.cat === tc.cat && sidesCompatible(q.side, sidePref) && (now - q.joinedAt > 8000) && q.ws.readyState === WebSocket.OPEN
+          (q) => q.token !== client.token && q.cat === tc.cat && sidesCompatible(q.side, sidePref) && (nowMs - q.joinedAt > 8000) && q.ws.readyState === WebSocket.OPEN
         );
       }
 
@@ -1261,6 +1348,18 @@ wss.on('connection', (ws) => {
     if (msg.type === 'room:create') {
       if (firebaseAuth && !client.uid) {
         send(ws, { type: 'auth:required', message: 'Sign in required to play online.' });
+        return;
+      }
+      if (rooms.size >= MAX_TOTAL_ROOMS) {
+        send(ws, { type: 'room:error', message: 'Server room limit reached. Try again shortly.' });
+        return;
+      }
+      let waitingOwned = 0;
+      for (const r of rooms.values()) {
+        if (r.status === 'waiting' && getPlayerColor(r, client.token)) waitingOwned += 1;
+      }
+      if (waitingOwned >= MAX_WAITING_ROOMS_PER_TOKEN) {
+        send(ws, { type: 'room:error', message: 'Close your existing waiting room before creating another.' });
         return;
       }
       leaveQueue(ws);
@@ -1390,6 +1489,7 @@ wss.on('connection', (ws) => {
         flagged: mod.flagged,
         ts: now
       });
+      if (room.chat.length > 40) room.chat.splice(0, room.chat.length - 40);
       broadcastRoom(room);
       return;
     }
@@ -1527,6 +1627,7 @@ wss.on('connection', (ws) => {
   });
 });
 
+let lastCleanupPruneAt = 0;
 setInterval(() => {
   const now = Date.now();
   for (const [code, room] of rooms.entries()) {
@@ -1539,9 +1640,16 @@ setInterval(() => {
         finalizeRoom(room, { winner, reason: 'timeout', text: `Time out — ${winner === 'w' ? 'White' : 'Black'} wins` });
       }
     }
-    if (now - room.createdAt > 2 * 60 * 60 * 1000 && (!room.players.w?.connected && !room.players.b?.connected)) {
+    const bothDisconnected = !room.players.w?.connected && !room.players.b?.connected;
+    const staleAge = room.status === 'ended' ? 30 * 60 * 1000 : 2 * 60 * 60 * 1000;
+    if (bothDisconnected && now - room.createdAt > staleAge) {
+      clearRoomTimers(code);
       rooms.delete(code);
     }
+  }
+  if (now - lastCleanupPruneAt > 10 * 60 * 1000) {
+    lastCleanupPruneAt = now;
+    pruneInMemoryState();
   }
 }, 500);
 

@@ -3,6 +3,8 @@ name: Deploy Chessium to GitHub Pages
 on:
   push:
     branches: ["main", "master"]
+  pull_request:
+    branches: ["main", "master"]
   workflow_dispatch:
 
 permissions:
@@ -24,25 +26,38 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Lint and syntax-check
+        run: npm run lint
+
+      - name: Run unit tests
+        run: npm test
 
       - name: Setup GitHub Pages
+        if: github.event_name != 'pull_request'
         id: pages
         uses: actions/configure-pages@v5
         with:
           enablement: true
 
       - name: Build static Chessium bundle for GitHub Pages
+        if: github.event_name != 'pull_request'
         env:
           PAGES_ORIGIN: ${{ steps.pages.outputs.base_url }}
         run: node scripts/build-pages.mjs
 
       - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist-pages
 
   deploy:
+    if: github.event_name != 'pull_request'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

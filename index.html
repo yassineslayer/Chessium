@@ -41,11 +41,7 @@
 <link rel="icon" type="image/png" href="./pwa-192x192.png">
 <link rel="shortcut icon" href="./favicon.ico">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
-<link rel="stylesheet" href="./css/styles.css?v=93">
-<link rel="prefetch" href="./assets/aistudio/chessium-coach-v8_d44d38e8.html" as="document">
-<link rel="prefetch" href="./assets/aistudio/chessium-coach-glasses-v6-restored_e65ac5b2.html" as="document">
-<link rel="prefetch" href="./assets/aistudio/chessium-coach-hoodie-v2_cacb136e.html?v=2" as="document">
-<link rel="prefetch" href="./assets/aistudio/chessium-coach-girl-v4_bc50bb18.html" as="document">
+<link rel="stylesheet" href="./css/styles.css?v=94">
 <script>
 (() => {
   try {
@@ -126,7 +122,7 @@
   <header class="top">
     <div class="top-start">
       <button type="button" class="ib game-top-btn" id="gameBackBtn" onclick="handleGameTopBack()" aria-label="Back"><svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
-      <button class="acct-btn" id="acctBtn" onclick="openProfileModal()" aria-label="Profile &amp; Account">
+      <button type="button" class="acct-btn" id="acctBtn" onclick="openProfileModal()" aria-label="Profile &amp; Account">
         <span class="acct-av" id="acctAv"><span class="dot"></span></span>
         <span id="acctLabel">Profile</span>
       </button>
@@ -142,8 +138,8 @@
     <div class="top-act">
       <button type="button" class="ib game-top-btn" id="gameFlipBtn" onclick="flip()" aria-label="Flip board" title="Flip board (F)"><svg class="ico" viewBox="0 0 24 24"><path d="M7 4v14M7 18l-3-3M7 18l3-3M17 20V6M17 6l-3 3M17 6l3 3"/></svg></button>
       <button type="button" class="ib review-top-btn" id="revReportTopBtn" onclick="openReviewReportModal()" aria-label="Review Summary" title="Review Summary"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg></button>
-      <button class="ib" id="installBtn" onclick="openAppModal()" aria-label="Install app" title="Install App" style="display:none"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></button>
-      <button class="ib settings-btn" id="settingsBtn" onclick="openSet()" aria-label="Settings" title="Settings"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+      <button type="button" class="ib" id="installBtn" onclick="openAppModal()" aria-label="Install app" title="Install App" style="display:none"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></button>
+      <button type="button" class="ib settings-btn" id="settingsBtn" onclick="openSet()" aria-label="Settings" title="Settings"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
     </div>
   </header>
 
@@ -154,8 +150,8 @@
   <div class="verify-bar" id="verifyBar">
     <span id="verifyBarText">Please verify your email to enable cloud sync &amp; official leaderboard rating.</span>
     <div style="display:flex;gap:6px;flex:none">
-      <button class="hd-btn" id="verifyResendBtn" onclick="handleResendVerification()">Resend</button>
-      <button class="hd-btn" id="verifyCheckBtn" onclick="handleCheckVerified()">Verify</button>
+      <button type="button" class="hd-btn" id="verifyResendBtn" onclick="handleResendVerification()">Resend</button>
+      <button type="button" class="hd-btn" id="verifyCheckBtn" onclick="handleCheckVerified()">Verify</button>
     </div>
   </div>
 
@@ -361,8 +357,8 @@
         <div class="drawbar" id="drawBar">
           <span>Opponent offers a draw</span>
           <div>
-            <button class="acc" onclick="respondDraw(true)">Accept</button>
-            <button class="dec" onclick="respondDraw(false)">Decline</button>
+            <button type="button" class="acc" onclick="respondDraw(true)">Accept</button>
+            <button type="button" class="dec" onclick="respondDraw(false)">Decline</button>
           </div>
         </div>
 
@@ -509,7 +505,7 @@
 
   <section class="view" id="lab">
     <div class="topbar lab-topbar">
-      <button class="ib" onclick="home()" aria-label="Back"><svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <button type="button" class="ib" onclick="home()" aria-label="Back"><svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
       <div class="ttl" id="lblExplorerHeading">Interactive Opening Explorer</div>
       <button type="button" class="hd-btn lab-browse-btn" id="btnLabOpenCatalog" onclick="openLabCatalogModal()">Openings ▾</button>
     </div>
@@ -520,7 +516,7 @@
             <b id="labOpTitle">Opening</b>
             <small id="labOpMeta">ECO · Side</small>
           </button>
-          <button class="hd-btn" onclick="flipLabBoard()">Flip</button>
+          <button type="button" class="hd-btn" onclick="flipLabBoard()">Flip</button>
         </div>
         <div class="lab-board-wrap">
           <div class="board lab-board" id="labBoard"></div>
@@ -532,11 +528,11 @@
           </svg>
         </div>
         <div class="explorer-controls">
-          <button class="hd-btn" onclick="stepLab(0)">«</button>
-          <button class="hd-btn" onclick="stepLab(labStep - 1)">Prev</button>
+          <button type="button" class="hd-btn" onclick="stepLab(0)">«</button>
+          <button type="button" class="hd-btn" onclick="stepLab(labStep - 1)">Prev</button>
           <span id="labStepLabel" class="explorer-ply-num">Move 0/0</span>
-          <button class="hd-btn" onclick="stepLab(labStep + 1)">Next</button>
-          <button class="hd-btn" onclick="stepLab(999)">»</button>
+          <button type="button" class="hd-btn" onclick="stepLab(labStep + 1)">Next</button>
+          <button type="button" class="hd-btn" onclick="stepLab(999)">»</button>
         </div>
         <div class="lab-explain" id="labStepExplain"></div>
         <div class="lab-drill-banner" id="labDrillBanner" style="display:none">
@@ -550,7 +546,7 @@
           <button type="button" class="hd-btn lab-moves-btn" id="btnLabMovesModal" onclick="openLabStepsModal()">Moves</button>
           <button type="button" class="hd-btn lab-moves-btn" id="btnLabDrill" onclick="toggleLabDrill()">Drill</button>
           <button type="button" class="hd-btn lab-moves-btn" id="btnLabAnalyze" onclick="analyzeLabPosition()">Analyze</button>
-          <button class="go gold lab-practice-btn" id="lblPracticeLineBtn" onclick="practiceLab()">Practice Line with Coach</button>
+          <button type="button" class="go gold lab-practice-btn" id="lblPracticeLineBtn" onclick="practiceLab()">Practice Line with Coach</button>
         </div>
       </div>
     </div>
@@ -842,9 +838,9 @@
     <label id="lblNgBlindElo">Blindfold Strength (Elo)</label>
     <div class="seg seg-wrap" id="ngBlindEloSeg"></div>
   </div>
-  <label>Your color</label><div class="seg" id="segSide"><button data-v="w">White</button><button data-v="b">Black</button><button data-v="r">Random</button></div>
+  <label>Your color</label><div class="seg" id="segSide"><button type="button" data-v="w">White</button><button type="button" data-v="b">Black</button><button type="button" data-v="r">Random</button></div>
   <label>Clock</label><div class="seg" id="segTc"></div>
-  <button class="go" onclick="startGame()">Start game</button>
+  <button type="button" class="go" onclick="startGame()">Start game</button>
 </div></div>
 
 <div class="ov" id="rushOv"><div class="card glass">
@@ -852,9 +848,9 @@
   <div class="rush-best-grid" id="rushBestGrid"></div>
   <label>Select Rush Mode</label>
   <div class="seg" id="rushModeSeg">
-    <button data-v="3m" class="on" id="lblRush3Btn">3 Min</button>
-    <button data-v="5m" id="lblRush5Btn">5 Min</button>
-    <button data-v="surv" id="lblRushSurvBtn">Survival (3 Lives)</button>
+    <button type="button" data-v="3m" class="on" id="lblRush3Btn">3 Min</button>
+    <button type="button" data-v="5m" id="lblRush5Btn">5 Min</button>
+    <button type="button" data-v="surv" id="lblRushSurvBtn">Survival (3 Lives)</button>
   </div>
   <label id="lblRushTheme">Theme</label>
   <div class="seg" id="rushThemeSeg">
@@ -864,8 +860,8 @@
     <button type="button" data-v="pin" id="lblRushThemePin">Pins</button>
   </div>
   <div class="rush-missed-wrap" id="rushMissedWrap" style="display:none"></div>
-  <button class="go gold" id="lblStartRushBtn" onclick="startPuzzleRush()">Start Puzzle Rush</button>
-  <button class="go sec" onclick="$('rushOv').classList.remove('open')">Close</button>
+  <button type="button" class="go gold" id="lblStartRushBtn" onclick="startPuzzleRush()">Start Puzzle Rush</button>
+  <button type="button" class="go sec" onclick="$('rushOv').classList.remove('open')">Close</button>
 </div></div>
 
 <div class="ov" id="leagueOv"><div class="card glass" style="max-width:540px">
@@ -877,7 +873,7 @@
   <div id="leagueStandings" class="league-standings"></div>
   <div class="sect" style="margin-top:16px">Achievements &amp; Badges</div>
   <div id="leagueBadgesGrid" class="badges-grid"></div>
-  <button class="go sec" onclick="$('leagueOv').classList.remove('open')">Close</button>
+  <button type="button" class="go sec" onclick="$('leagueOv').classList.remove('open')">Close</button>
 </div></div>
 
 <div class="ov coach-setup-ov" id="coachNg" aria-label="Play Coach">
@@ -922,13 +918,13 @@
         </div>
       </div>
       <div class="seg" id="coachEloSeg" style="display:none">
-        <button data-v="400">400</button>
-        <button data-v="600">600</button>
-        <button data-v="800">800</button>
-        <button data-v="1200">1200</button>
-        <button data-v="1500">1500</button>
-        <button data-v="1800">1800</button>
-        <button data-v="2200">2200</button>
+        <button type="button" data-v="400">400</button>
+        <button type="button" data-v="600">600</button>
+        <button type="button" data-v="800">800</button>
+        <button type="button" data-v="1200">1200</button>
+        <button type="button" data-v="1500">1500</button>
+        <button type="button" data-v="1800">1800</button>
+        <button type="button" data-v="2200">2200</button>
       </div>
       <button type="button" class="coach-setup-play-btn" id="btnCoachSetupPlay" onclick="startCoachGame()">Play</button>
     </div>
@@ -1102,13 +1098,13 @@
 <div class="ov" id="gameOptOv"><div class="card glass" style="max-width:420px">
   <h3 id="lblGameOptTitle">Match Options</h3>
   <div class="opt-grid" id="gameOptGrid"></div>
-  <button class="go sec" id="lblGameOptClose" onclick="$('gameOptOv').classList.remove('open')">Close</button>
+  <button type="button" class="go sec" id="lblGameOptClose" onclick="$('gameOptOv').classList.remove('open')">Close</button>
 </div></div>
 
 <div class="ov" id="labCatalogOv"><div class="card glass" style="max-width:480px">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
     <h3 style="margin:0" id="lblLabCatalogTitle">Openings (31)</h3>
-    <button type="button" class="hd-btn" onclick="$('labCatalogOv').classList.remove('open')">✕</button>
+    <button type="button" class="hd-btn" onclick="$('labCatalogOv').classList.remove('open')" aria-label="Close">✕</button>
   </div>
   <input class="inp lab-search-inp" id="labCatalogSearch" placeholder="Search openings or ECO..." oninput="renderLabExplorer()">
   <div class="explorer-filter-tabs" id="labGroupTabs"></div>
@@ -1118,7 +1114,7 @@
 <div class="ov" id="labStepsOv"><div class="card glass" style="max-width:480px">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
     <h3 style="margin:0" id="lblLabStepsModalTitle">Opening Moves</h3>
-    <button type="button" class="hd-btn" onclick="$('labStepsOv').classList.remove('open')">✕</button>
+    <button type="button" class="hd-btn" onclick="$('labStepsOv').classList.remove('open')" aria-label="Close">✕</button>
   </div>
   <div class="note" id="labNote" style="margin-top:0"></div>
   <div id="labSteps" class="lab-steps-scroll" style="margin-top:8px"></div>
@@ -1127,7 +1123,7 @@
 <div class="ov" id="analysisLinesOv"><div class="card glass" style="max-width:460px">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">
     <h3 style="margin:0" id="lblTopLinesTitle">Stockfish 19 Top Lines</h3>
-    <button type="button" class="hd-btn" onclick="$('analysisLinesOv').classList.remove('open')">✕</button>
+    <button type="button" class="hd-btn" onclick="$('analysisLinesOv').classList.remove('open')" aria-label="Close">✕</button>
   </div>
   <div class="wdl-live-wrap" id="modalWdlBar" style="margin-bottom:10px;display:none">
     <div class="wdl-live-track">
@@ -1144,7 +1140,7 @@
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap">
     <h3 style="margin:0" id="lblRevModalTitle">Game Review</h3>
     <div style="display:flex;gap:6px">
-      <button class="hd-btn" id="reanalyzeBtn" onclick="runAnalysis(true)">Re-analyze</button>
+      <button type="button" class="hd-btn" id="reanalyzeBtn" onclick="runAnalysis(true)">Re-analyze</button>
     </div>
   </div>
   <div id="revOut" class="note">Preparing Game Review…</div>
@@ -1176,8 +1172,8 @@
   </div>
   <div id="revList" style="margin-top:6px;max-height:36vh;overflow:auto"></div>
   <div style="display:flex;gap:8px;margin-top:10px">
-    <button class="go" id="revInspectBtn" onclick="enterBoardReview(1)" style="flex:1;margin-top:0;display:none">Review Moves on Board</button>
-    <button class="go sec" id="revCloseBtn" onclick="$('revOv').classList.remove('open')" style="flex:1;margin-top:0">Close</button>
+    <button type="button" class="go" id="revInspectBtn" onclick="enterBoardReview(1)" style="flex:1;margin-top:0;display:none">Review Moves on Board</button>
+    <button type="button" class="go sec" id="revCloseBtn" onclick="$('revOv').classList.remove('open')" style="flex:1;margin-top:0">Close</button>
   </div>
 </div></div>
 
@@ -1187,25 +1183,25 @@
 
   <div id="authSignedOut">
     <p class="note" style="margin-top:0">Sign in to sync your Elo, game archive, badges &amp; daily streak across devices and unlock 40 daily AI Coach requests.</p>
-    <button class="oauth-btn google" onclick="handleGoogleLogin()">
+    <button type="button" class="oauth-btn google" onclick="handleGoogleLogin()">
       <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.9-2.1-6.8-5H1.2v3.1C3.2 21.4 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.2C.4 8.2 0 10.1 0 12s.4 3.8 1.2 5.4l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.5-3.5C18 1.2 15.2 0 12 0 7.3 0 3.2 2.6 1.2 6.6l4 3.1c.9-2.9 3.6-4.9 6.8-4.9z"/></svg>
       Continue with Google
     </button>
-    <button class="oauth-btn apple" onclick="handleAppleLogin()">
+    <button type="button" class="oauth-btn apple" onclick="handleAppleLogin()">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.7c0-2.1 1.7-3.1 1.8-3.2-1-1.4-2.5-1.6-3-1.7-1.3-.1-2.5.8-3.2.8-.7 0-1.7-.7-2.8-.7-1.4 0-2.7.8-3.5 2.1-1.5 2.6-.4 6.4 1 8.5.7 1 1.5 2.2 2.6 2.1 1 0 1.4-.7 2.7-.7 1.2 0 1.6.7 2.7.7 1.1 0 1.9-1 2.5-2.1.8-1.2 1.1-2.3 1.2-2.4 0 0-2-.8-2-3.4zM14.3 6.3c.6-.7 1-1.7.9-2.7-.9 0-1.9.6-2.5 1.3-.5.6-1 1.6-.9 2.6 1 .1 2-.5 2.5-1.2z"/></svg>
       Continue with Apple
     </button>
     <div class="divider">or email</div>
     <div class="seg" id="authModeSeg" style="margin-bottom:10px">
-      <button data-v="signin" class="on" onclick="setAuthMode('signin')">Sign In</button>
-      <button data-v="signup" onclick="setAuthMode('signup')">Create Account</button>
+      <button type="button" data-v="signin" class="on" onclick="setAuthMode('signin')">Sign In</button>
+      <button type="button" data-v="signup" onclick="setAuthMode('signup')">Create Account</button>
     </div>
     <input class="inp" id="authNameInp" maxlength="32" placeholder="Display name" style="display:none;margin-bottom:8px">
     <input class="inp" id="authEmailInp" type="email" autocomplete="email" placeholder="Email address" style="margin-bottom:8px">
     <input class="inp" id="authPassInp" type="password" autocomplete="current-password" placeholder="Password (6+ chars)">
-    <button class="go gold" id="authSubmitBtn" onclick="handleEmailAuth()">Sign in with Email</button>
+    <button type="button" class="go gold" id="authSubmitBtn" onclick="handleEmailAuth()">Sign in with Email</button>
     <div style="text-align:right;margin-top:8px">
-      <button class="hd-btn" id="authResetBtn" onclick="handleResetPassword()">Forgot password?</button>
+      <button type="button" class="hd-btn" id="authResetBtn" onclick="handleResetPassword()">Forgot password?</button>
     </div>
   </div>
 
@@ -1217,15 +1213,15 @@
     <div id="authVerifyBox" class="room-box" style="display:none;border-color:rgba(99,155,255,.45)">
       <div class="note" style="margin-top:0;color:var(--txt)">يرجى تأكيد بريدك الإلكتروني لإكمال المزامنة السحابية.</div>
       <div class="row2">
-        <button class="go blue" style="margin-top:6px" onclick="handleResendVerification()">Resend Email</button>
-        <button class="go sec" style="margin-top:6px" onclick="handleCheckVerified()">Verified ✓</button>
+        <button type="button" class="go blue" style="margin-top:6px" onclick="handleResendVerification()">Resend Email</button>
+        <button type="button" class="go sec" style="margin-top:6px" onclick="handleCheckVerified()">Verified ✓</button>
       </div>
     </div>
-    <button class="go sec" onclick="flushCloudSync(false)">Sync Offline Games Now</button>
-    <button class="go sec" style="color:#ff7b7f;border-color:rgba(229,72,77,.35)" onclick="handleSignOut()">Sign Out</button>
+    <button type="button" class="go sec" onclick="flushCloudSync(false)">Sync Offline Games Now</button>
+    <button type="button" class="go sec" style="color:#ff7b7f;border-color:rgba(229,72,77,.35)" onclick="handleSignOut()">Sign Out</button>
   </div>
 
-  <button class="go sec" onclick="$('authOv').classList.remove('open')">Close</button>
+  <button type="button" class="go sec" onclick="$('authOv').classList.remove('open')">Close</button>
   <div class="auth-legal-foot">
     <button type="button" class="legal-link-btn" id="lblAuthLegalBtn" onclick="openLegalModal('privacy')">Privacy, Terms &amp; Fair Play</button>
   </div>
@@ -1234,7 +1230,7 @@
 <div class="ov" id="histOv"><div class="card glass" style="max-width:500px">
   <div class="prof-header">
     <h3 id="lblHistModalTitle" style="margin:0">Saved Games</h3>
-    <button type="button" class="hd-btn" onclick="$('histOv').classList.remove('open')">✕</button>
+    <button type="button" class="hd-btn" onclick="$('histOv').classList.remove('open')" aria-label="Close">✕</button>
   </div>
   <p class="note" id="lblHistModalSub" style="margin-top:4px">Games played offline or online are stored locally and synced automatically when connected.</p>
   <div class="seg hist-filter-seg" id="histFilterSeg">
@@ -1244,13 +1240,13 @@
     <button type="button" data-f="draw" id="lblHistDraws" onclick="setHistFilter('draw')">Draws</button>
   </div>
   <div id="histList" style="max-height:50vh;overflow:auto;margin-top:6px"></div>
-  <button class="go sec" id="lblHistCloseBtn" onclick="$('histOv').classList.remove('open')">Close</button>
+  <button type="button" class="go sec" id="lblHistCloseBtn" onclick="$('histOv').classList.remove('open')">Close</button>
 </div></div>
 
 <div class="ov" id="appOv"><div class="card glass">
   <h3>Install Chessium App</h3>
   <p class="note" style="font-size:13px;color:var(--txt)">Chessium is a full offline-capable Progressive Web App (PWA) with local Stockfish 19.</p>
-  <button class="go gold" id="pwaInstallAction" onclick="triggerPWAInstall()" style="display:none">Install App Now</button>
+  <button type="button" class="go gold" id="pwaInstallAction" onclick="triggerPWAInstall()" style="display:none">Install App Now</button>
   <div class="room-box" style="margin-top:12px">
     <div style="font-weight:700;font-size:14px;margin-bottom:6px">Android (Chrome)</div>
     <div class="note" style="margin:0">Open Chessium in Chrome → tap <b>⋮ Menu</b> → <b>Add to Home screen</b> / <b>Install app</b>. Runs fullscreen &amp; offline.</div>
@@ -1262,9 +1258,9 @@
   <div class="room-box">
     <div style="font-weight:700;font-size:14px;margin-bottom:6px">Need a standalone .apk file?</div>
     <div class="note" style="margin:0">Copy this URL into <b>pwabuilder.com</b> to package a signed Android APK in seconds.</div>
-    <button class="go sec" style="margin-top:10px" onclick="copyAppUrl()">Copy App URL</button>
+    <button type="button" class="go sec" style="margin-top:10px" onclick="copyAppUrl()">Copy App URL</button>
   </div>
-  <button class="go sec" onclick="$('appOv').classList.remove('open')">Close</button>
+  <button type="button" class="go sec" onclick="$('appOv').classList.remove('open')">Close</button>
 </div></div>
 
 <div class="ov" id="profileOv"><div class="card glass prof-card" style="max-width:540px">
@@ -1312,13 +1308,13 @@
         <small id="profCloudStatus" style="color:var(--mut);font-size:12px">Guest (Local storage)</small>
       </div>
       <div style="display:flex;gap:6px;flex:none">
-        <button class="hd-btn" id="profSyncNowBtn" style="display:none" onclick="flushCloudSync(false)">Sync Now</button>
-        <button class="hd-btn" id="lblManageAcctBtn" onclick="$('profileOv').classList.remove('open');openProfileEditPage('account')">Account</button>
+        <button type="button" class="hd-btn" id="profSyncNowBtn" style="display:none" onclick="flushCloudSync(false)">Sync Now</button>
+        <button type="button" class="hd-btn" id="lblManageAcctBtn" onclick="$('profileOv').classList.remove('open');openProfileEditPage('account')">Account</button>
       </div>
     </div>
   </div>
 
-  <button class="go sec" id="lblProfCloseBtn" onclick="$('profileOv').classList.remove('open')">Close</button>
+  <button type="button" class="go sec" id="lblProfCloseBtn" onclick="$('profileOv').classList.remove('open')">Close</button>
 </div></div>
 
 <div class="ov prof-page-ov" id="profEditOv" aria-label="Profile and Account Settings">
@@ -1422,7 +1418,7 @@
 <div class="ov" id="fenPgnOv"><div class="card glass" style="max-width:480px">
   <div class="prof-header">
     <h3 id="lblFenModalTitle" style="margin:0">Import / Export FEN &amp; PGN</h3>
-    <button type="button" class="hd-btn" onclick="$('fenPgnOv').classList.remove('open')">✕</button>
+    <button type="button" class="hd-btn" onclick="$('fenPgnOv').classList.remove('open')" aria-label="Close">✕</button>
   </div>
   <p class="note" style="margin-top:4px" id="lblFenModalSub">Paste a FEN position string or full PGN game moves to analyze, or export the current game.</p>
   <textarea class="inp" id="fenPgnInp" rows="4" placeholder="rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1" style="font-family:'JetBrains Mono',monospace;font-size:12px;resize:vertical"></textarea>
@@ -1439,7 +1435,7 @@
 <div class="ov" id="endgameOv"><div class="card glass" style="max-width:480px">
   <div class="prof-header">
     <h3 id="lblEndgameModalTitle" style="margin:0">Endgame Mastery</h3>
-    <button type="button" class="hd-btn" onclick="$('endgameOv').classList.remove('open')">✕</button>
+    <button type="button" class="hd-btn" onclick="$('endgameOv').classList.remove('open')" aria-label="Close">✕</button>
   </div>
   <p class="note" id="lblEndgameModalSub" style="margin-top:0">Practice essential grandmaster endgames against Stockfish 19.</p>
   <div id="endgameList" class="endgame-list"></div>
@@ -1448,7 +1444,7 @@
 <div class="ov" id="coordOv"><div class="card glass" style="max-width:440px">
   <div class="prof-header">
     <h3 id="lblCoordModalTitle" style="margin:0">Coordinate Vision</h3>
-    <button type="button" class="hd-btn" onclick="closeCoordTrainer()">✕</button>
+    <button type="button" class="hd-btn" onclick="closeCoordTrainer()" aria-label="Close">✕</button>
   </div>
   <p class="note" id="lblCoordModalSub" style="margin-top:0">Tap the highlighted coordinate square as fast as you can in 30 seconds.</p>
   <div class="coord-hud">
@@ -1469,7 +1465,7 @@
 <div class="ov" id="lessonsOv"><div class="card glass" style="max-width:520px">
   <div class="prof-header">
     <h3 id="lblAcademyModalTitle" style="margin:0">Interactive Chess Academy</h3>
-    <button type="button" class="hd-btn" onclick="$('lessonsOv').classList.remove('open')">✕</button>
+    <button type="button" class="hd-btn" onclick="$('lessonsOv').classList.remove('open')" aria-label="Close">✕</button>
   </div>
   <p class="note" id="lblAcademyModalSub" style="margin-top:0">Learn every piece's movement with your selected coach, then master the London System, openings, tactics &amp; endgames.</p>
   <div class="academy-path-bar" id="academyPathBar"></div>
@@ -1489,19 +1485,19 @@
   <div class="prof-header">
     <h3 id="lblChatModalTitle" style="margin:0">Match Chat</h3>
     <div style="display:flex;gap:6px;align-items:center">
-      <button class="hd-btn" id="muteChatBtn" onclick="toggleMuteChat()">Mute</button>
-      <button type="button" class="hd-btn" onclick="$('chatOv').classList.remove('open')">✕</button>
+      <button type="button" class="hd-btn" id="muteChatBtn" onclick="toggleMuteChat()">Mute</button>
+      <button type="button" class="hd-btn" onclick="$('chatOv').classList.remove('open')" aria-label="Close">✕</button>
     </div>
   </div>
   <div class="chat-log" id="chatLog" style="height:210px;margin:8px 0"></div>
   <div class="quick-chat">
-    <button onclick="sendQuickChat('Good luck!')">Good luck!</button>
-    <button onclick="sendQuickChat('Nice move!')">Nice move!</button>
-    <button onclick="sendQuickChat('GG!')">GG!</button>
+    <button type="button" onclick="sendQuickChat('Good luck!')">Good luck!</button>
+    <button type="button" onclick="sendQuickChat('Nice move!')">Nice move!</button>
+    <button type="button" onclick="sendQuickChat('GG!')">GG!</button>
   </div>
   <div class="row2">
     <input class="inp" id="chatInp" maxlength="160" placeholder="Message opponent…" onkeydown="if(event.key==='Enter')sendChat()">
-    <button class="hd-btn" style="padding:9px 12px" onclick="sendChat()">Send</button>
+    <button type="button" class="hd-btn" style="padding:9px 12px" onclick="sendChat()">Send</button>
   </div>
 </div></div>
 
@@ -1522,13 +1518,13 @@
 <div class="toast" id="toast"></div>
 
 <script src="./chess.min.js"></script>
-<script src="./js/i18n.js?v=93"></script>
-<script src="./js/data.js?v=93"></script>
-<script src="./js/audio.js?v=93"></script>
-<script src="./js/local2p.js?v=93"></script>
-<script src="./js/pro_features.js?v=93"></script>
-<script src="./js/bot_dialogue.js?v=93"></script>
-<script type="module" src="./js/firebase-client.js?v=93"></script>
-<script src="./js/app.js?v=93"></script>
+<script src="./js/i18n.js?v=94"></script>
+<script src="./js/data.js?v=94"></script>
+<script src="./js/audio.js?v=94"></script>
+<script src="./js/local2p.js?v=94"></script>
+<script src="./js/pro_features.js?v=94"></script>
+<script src="./js/bot_dialogue.js?v=94"></script>
+<script type="module" src="./js/firebase-client.js?v=94"></script>
+<script src="./js/app.js?v=94"></script>
 </body>
 </html>
