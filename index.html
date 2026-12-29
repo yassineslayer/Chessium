@@ -43,7 +43,9 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="stylesheet" href="./css/styles.css?v=93">
 <link rel="prefetch" href="./assets/aistudio/chessium-coach-v8_d44d38e8.html" as="document">
-<link rel="prefetch" href="./assets/aistudio/chessium-coach-glasses-v2_94933501.html" as="document">
+<link rel="prefetch" href="./assets/aistudio/chessium-coach-glasses-v6-restored_e65ac5b2.html" as="document">
+<link rel="prefetch" href="./assets/aistudio/chessium-coach-hoodie-v2_cacb136e.html?v=2" as="document">
+<link rel="prefetch" href="./assets/aistudio/chessium-coach-girl-v4_bc50bb18.html" as="document">
 <script>
 (() => {
   try {
@@ -261,10 +263,6 @@
           </span>
           <h1 class="bots-topbar-title" id="lblBotsPageTitle">Bots</h1>
         </div>
-        <div class="bots-mode-toggle" id="botsModeSeg" role="tablist" aria-label="Bot Mode">
-          <button type="button" data-v="play" class="on" id="lblBotsModePlay">Play</button>
-          <button type="button" data-v="train" id="lblBotsModeTrain">Training</button>
-        </div>
       </div>
 
       <div class="bots-hero-card" id="botsHeroCard">
@@ -307,8 +305,8 @@
 
     <div class="bots-sections" id="botsGridSections"></div>
 
-    <div class="bots-sticky-bar" id="botsStickyBar">
-      <button type="button" class="bots-cta-sec" id="botsSecBtn" onclick="onBotsSecondaryAction()">Training</button>
+    <div class="bots-sticky-bar single" id="botsStickyBar">
+      <button type="button" class="bots-cta-sec" id="botsSecBtn" onclick="onBotsSecondaryAction()" style="display:none">New Setup</button>
       <button type="button" class="bots-cta-pri" id="botsPriBtn" onclick="onBotsPrimaryAction()">Start Game</button>
     </div>
   </section>
@@ -814,11 +812,6 @@
     </button>
 
     <div class="play-hub-more" id="hubMorePanel">
-      <button type="button" class="play-hub-row" onclick="closePlayHub();askNew('train')">
-        <span class="phr-ico phr-blue" aria-hidden="true"><svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></span>
-        <span class="phr-body"><b id="lblHubTrain">Training Mode</b></span>
-        <span class="phr-arrow" aria-hidden="true">›</span>
-      </button>
       <button type="button" class="play-hub-row" id="btnHubAcademy" onclick="closePlayHub();openLessonsModal()">
         <span class="phr-ico phr-purple" aria-hidden="true"><svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8M8 11h6"/></svg></span>
         <span class="phr-body"><b id="lblHubAcademy">Chess Academy</b><small id="lblHubAcademySub">67 lessons</small></span>

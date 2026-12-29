@@ -68,7 +68,9 @@ const PRECACHE = [
   './assets/aistudio/1797290799246_5c291c0f.jpg',
   './assets/aistudio/1797290764342_87db0504.jpg',
   './assets/aistudio/chessium-coach-v8_d44d38e8.html',
-  './assets/aistudio/chessium-coach-glasses-v2_94933501.html'
+  './assets/aistudio/chessium-coach-glasses-v6-restored_e65ac5b2.html',
+  './assets/aistudio/chessium-coach-hoodie-v2_cacb136e.html?v=2',
+  './assets/aistudio/chessium-coach-girl-v4_bc50bb18.html'
 ];
 
 self.addEventListener('install', (event) => {
@@ -126,6 +128,24 @@ self.addEventListener('fetch', (event) => {
     isSameOrigin ||
     url.hostname === 'cdn.jsdelivr.net' ||
     url.hostname === 'www.gstatic.com';
+
+  if (isPuppetAsset) {
+    const vParam = url.searchParams.get('v');
+    const cacheKey = vParam ? `${url.origin}${url.pathname}?v=${encodeURIComponent(vParam)}` : `${url.origin}${url.pathname}`;
+    event.respondWith(
+      caches.match(cacheKey).then((cached) => {
+        if (cached) return cached;
+        return fetch(event.request, { cache: 'no-store' }).then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(cacheKey, copy));
+          }
+          return res;
+        });
+      })
+    );
+    return;
+  }
 
   if (cacheableAsset) {
     event.respondWith(

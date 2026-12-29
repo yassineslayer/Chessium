@@ -2181,7 +2181,7 @@ body.ingame.hide-self-bar .player.player-self,body.ingame.vs-bot .player.player-
   .bots-sticky-head{padding:8px 10px 12px;margin:0 -10px 12px}
 }
 .bots-topbar{
-  display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:8px;
+  display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;
   padding:2px 0 8px;margin-bottom:6px;background:transparent
 }
 .bots-back-btn{
@@ -2314,6 +2314,7 @@ body.ingame.hide-self-bar .player.player-self,body.ingame.vs-bot .player.player-
   background:linear-gradient(180deg,rgba(9,11,16,0) 0%,rgba(9,11,16,.92) 38%,var(--bg) 100%);
   pointer-events:none
 }
+.bots-sticky-bar.single{grid-template-columns:1fr}
 @media(min-width:1160px){.bots-sticky-bar{max-width:1240px}}
 .bots-sticky-bar button{
   pointer-events:auto;min-height:48px;border-radius:15px;font-size:15.5px;font-weight:800;
@@ -2775,6 +2776,97 @@ body.ingame.vs-gotham #ptop{
   }
   body.ingame .game-main-col>.coach-bubble.on .av.av-gotham{
     width:clamp(60px,7.8dvh,70px);height:clamp(60px,7.8dvh,70px)
+  }
+}
+
+/* Omar Hoodie Live Animated Puppet Stage (Bot) */
+.omar-puppet-stage{
+  position:relative;display:block;width:100%;height:100%;
+  background:#1f1f1f;border-radius:inherit;overflow:hidden;contain:layout style paint
+}
+.omar-puppet-frame{
+  position:relative;z-index:1;display:block;width:100%;height:100%;border:0;background:transparent;
+  opacity:0;transition:opacity .14s ease
+}
+.omar-puppet-frame.is-ready{opacity:1;background:#1f1f1f}
+.av.av-omar{
+  position:relative;width:82px;height:82px;padding:0;border-radius:15px;overflow:hidden;
+  background:#1f1f1f;border:1.5px solid rgba(219,179,102,.45);
+  box-shadow:0 6px 18px rgba(0,0,0,.42);cursor:pointer;
+  transition:border-color .18s ease,transform .14s ease
+}
+.av.av-omar:hover{border-color:rgba(230,189,115,.82)}
+.av.av-omar:active{transform:scale(.97)}
+.av.av-omar[data-omar-state="angry"]{border-color:rgba(239,68,68,.95)}
+.av.av-omar[data-omar-state="wow"]{border-color:rgba(251,191,36,.78)}
+.av.av-omar[data-omar-state="think"]{border-color:rgba(96,165,250,.72)}
+.bots-hero-av.is-omar{
+  width:104px;height:104px;background:#1f1f1f;
+  border:1.5px solid rgba(219,179,102,.5);
+  box-shadow:0 10px 24px rgba(0,0,0,.44);cursor:default
+}
+@media(max-width:440px){
+  .bots-hero-av.is-omar{width:92px;height:92px}
+}
+body.ingame.vs-omar #ptop{
+  min-height:92px;padding:7px 11px
+}
+@media(max-width:899px){
+  body.ingame.vs-omar #ptop{
+    height:clamp(74px,10.2dvh,88px);min-height:74px;padding:5px 10px
+  }
+  body.ingame.vs-omar .av.av-omar{
+    width:clamp(64px,8.8dvh,78px);height:clamp(64px,8.8dvh,78px);border-radius:14px
+  }
+  body.ingame.vs-omar .board-backdrop,
+  body.ingame.vs-bot.vs-omar .board-backdrop,
+  body.ingame.vs-bot.vs-omar.has-bot-bubble .board-backdrop{
+    width:min(100%,calc(100dvh - 258px))
+  }
+}
+
+/* Lina Live Animated Puppet Stage (Bot) */
+.lina-puppet-stage{
+  position:relative;display:block;width:100%;height:100%;
+  background:#1f1f1f;border-radius:inherit;overflow:hidden;contain:layout style paint
+}
+.lina-puppet-frame{
+  position:relative;z-index:1;display:block;width:100%;height:100%;border:0;background:transparent;
+  opacity:0;transition:opacity .14s ease
+}
+.lina-puppet-frame.is-ready{opacity:1;background:#1f1f1f}
+.av.av-lina{
+  position:relative;width:82px;height:82px;padding:0;border-radius:15px;overflow:hidden;
+  background:#1f1f1f;border:1.5px solid rgba(244,114,182,.45);
+  box-shadow:0 6px 18px rgba(0,0,0,.42);cursor:pointer;
+  transition:border-color .18s ease,transform .14s ease
+}
+.av.av-lina:hover{border-color:rgba(249,168,212,.82)}
+.av.av-lina:active{transform:scale(.97)}
+.av.av-lina[data-lina-state="smile"]{border-color:rgba(52,211,153,.8)}
+.av.av-lina[data-lina-state="wow"]{border-color:rgba(251,191,36,.9)}
+.bots-hero-av.is-lina{
+  width:104px;height:104px;background:#1f1f1f;
+  border:1.5px solid rgba(244,114,182,.5);
+  box-shadow:0 10px 24px rgba(0,0,0,.44);cursor:default
+}
+@media(max-width:440px){
+  .bots-hero-av.is-lina{width:92px;height:92px}
+}
+body.ingame.vs-lina #ptop{
+  min-height:92px;padding:7px 11px
+}
+@media(max-width:899px){
+  body.ingame.vs-lina #ptop{
+    height:clamp(74px,10.2dvh,88px);min-height:74px;padding:5px 10px
+  }
+  body.ingame.vs-lina .av.av-lina{
+    width:clamp(64px,8.8dvh,78px);height:clamp(64px,8.8dvh,78px);border-radius:14px
+  }
+  body.ingame.vs-lina .board-backdrop,
+  body.ingame.vs-bot.vs-lina .board-backdrop,
+  body.ingame.vs-bot.vs-lina.has-bot-bubble .board-backdrop{
+    width:min(100%,calc(100dvh - 258px))
   }
 }
 

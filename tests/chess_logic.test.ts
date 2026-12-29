@@ -995,7 +995,13 @@ test('Full-page Bots screen, white comic speech bubbles, and upgraded Hikaru Gem
 
   assert.match(html, /id="botsPage"[\s\S]*id="botsHeroAv"[\s\S]*id="botsHeroQuote"[\s\S]*id="botsGridSections"[\s\S]*id="botsStickyBar"/);
   assert.match(html, /closePlayHub\(\);askNew\('play'\)/);
-  assert.match(html, /closePlayHub\(\);askNew\('train'\)/);
+  assert.doesNotMatch(html, /closePlayHub\(\);askNew\('train'\)/);
+  assert.doesNotMatch(html, /id="botsModeSeg"/);
+  const appCode = fs.readFileSync(path.join(root, 'public/js/app.js'), 'utf8');
+  assert.match(appCode, /const isLocked = false;/);
+  assert.match(appCode, /botObj\?\.opening === "omar" \|\| botObj\?\.opening === "lina"\)\s*return 0;/);
+  assert.doesNotMatch(appCode, /idx < \(S\.won \|\| 0\)/);
+  assert.doesNotMatch(appCode, /botsLockedNote/);
   assert.match(css, /\.bots-comic-bubble/);
   assert.match(css, /\.coach-speech[\s\S]*background:#ffffff/);
   assert.match(css, /\.bot-speech[\s\S]*background:#ffffff/);
@@ -2393,7 +2399,7 @@ test('Witty Alien animated puppet triggers chest (Alien Gambit audio) exclusivel
   const cssCode = fs.readFileSync(path.join(root, 'public/css/styles.css'), 'utf8');
   const swCode = fs.readFileSync(path.join(root, 'public/sw.js'), 'utf8');
   const assetHtml = fs.readFileSync(path.join(root, 'public/assets/aistudio/chessium-coach-v8_d44d38e8.html'), 'utf8');
-  const gothamHtml = fs.readFileSync(path.join(root, 'public/assets/aistudio/chessium-coach-glasses-v2_94933501.html'), 'utf8');
+  const gothamHtml = fs.readFileSync(path.join(root, 'public/assets/aistudio/chessium-coach-glasses-v6-restored_e65ac5b2.html'), 'utf8');
 
   // 1. All 11 puppet expression states exist in resolveAlienPuppetReaction
   assert.deepEqual([...BOT_CHAT.ALIEN_PUPPET_STATES], ['', 'rise', 'wg', 'chest', 'think', 'happy', 'rip', 'brill', 'shock hands', 'hands', 'shut']);
@@ -2492,20 +2498,22 @@ test('Witty Alien animated puppet triggers chest (Alien Gambit audio) exclusivel
   assert.match(swCode, /\.\/assets\/aistudio\/chessium-coach-v8_d44d38e8\.html/);
 
   // 11. GothamChess (Levy Rozman) animated puppet wired as BOTH Bot and Coach
-  assert.match(appCode, /GOTHAM_PUPPET_ASSET\s*=\s*"\.\/assets\/aistudio\/chessium-coach-glasses-v2_94933501\.html"/);
+  assert.match(appCode, /GOTHAM_PUPPET_ASSET\s*=\s*"\.\/assets\/aistudio\/chessium-coach-glasses-v6-restored_e65ac5b2\.html"/);
   assert.match(appCode, /function mountGothamPuppetStage\(/);
   assert.match(appCode, /function triggerGothamReaction\(/);
   assert.match(appCode, /function hydrateGothamCoachSlot\(/);
   assert.match(appCode, /function triggerGothamCoachReaction\(/);
   assert.match(appCode, /function syncGothamPuppetAudio\(/);
+  assert.match(appCode, /function isRookSacrificeMove\(/);
   assert.match(cssCode, /\.av\.av-gotham\{/);
   assert.match(cssCode, /body\.ingame\.vs-gotham #ptop/);
   assert.match(gothamHtml, /id="au"/);
+  assert.doesNotMatch(gothamHtml, /<button/i);
   assert.match(gothamHtml, /p\.get\('embed'\)==='1'/);
   assert.match(gothamHtml, /d\.type==='gotham-react'/);
   assert.match(gothamHtml, /d\.type==='gotham-audio'/);
   assert.match(gothamHtml, /html\.embed,/);
-  assert.match(swCode, /\.\/assets\/aistudio\/chessium-coach-glasses-v2_94933501\.html/);
+  assert.match(swCode, /\.\/assets\/aistudio\/chessium-coach-glasses-v6-restored_e65ac5b2\.html/);
   assert.match(swCode, /chessium-v93/);
 
   // 12. Fast instant-load caching, prefetch, poster fallback, and optimized WebP asset sizes
@@ -2515,7 +2523,7 @@ test('Witty Alien animated puppet triggers chest (Alien Gambit audio) exclusivel
   assert.match(swCode, /isPuppetAsset\s*=/);
   assert.match(swCode, /!isPuppetAsset/);
   assert.match(indexHtml, /rel="prefetch"[^>]*chessium-coach-v8_d44d38e8\.html/);
-  assert.match(indexHtml, /rel="prefetch"[^>]*chessium-coach-glasses-v2_94933501\.html/);
+  assert.match(indexHtml, /rel="prefetch"[^>]*chessium-coach-glasses-v6-restored_e65ac5b2\.html/);
   assert.match(appCode, /function warmPuppetAssets\(/);
   assert.match(cssCode, /\.puppet-poster\{/);
   assert.ok(assetHtml.length < 220000, `Alien v8 HTML should stay compact (<220KB), got ${assetHtml.length}`);
@@ -2540,6 +2548,27 @@ test('Witty Alien animated puppet triggers chest (Alien Gambit audio) exclusivel
   for (let i = 0; i < 6; i++) {
     assert.notEqual(resolveGotham({ event: 'tap', tapIndex: i }).state, 'talk');
   }
+
+  // 14. isRookSacrificeMove detects both player and Gotham rook sacrifices without failing on equal trades or non-rook moves
+  const rsStart = appCode.indexOf('function isRookSacrificeMove(');
+  const rsEnd = appCode.indexOf('function resolveGothamPuppetReaction(');
+  const isRookSac = new Function('Chess', 'D', `${appCode.slice(rsStart, rsEnd)}; return isRookSacrificeMove;`)(Chess, { VAL: { p: 1, n: 3, b: 3, r: 5, q: 9 } });
+  const testMove = (fen, san) => {
+    const ch = new Chess(fen);
+    const mv = ch.move(san);
+    assert.ok(mv, `expected legal move ${san} in ${fen}`);
+    return isRookSac(fen, mv);
+  };
+  assert.equal(testMove('6k1/5ppp/8/8/8/8/5PPP/5RK1 w - - 0 1', 'Re1'), false);
+  assert.equal(testMove('3r2k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1', 'Rxd8+'), false);
+  assert.equal(testMove('6k1/5p1p/8/8/8/8/6PP/5RK1 w - - 0 1', 'Rxf7'), true);
+  assert.equal(testMove('6k1/8/8/8/8/8/6PP/5RK1 w - - 0 1', 'Rf8+'), true);
+  assert.equal(testMove('r5k1/5ppp/4n3/8/8/8/5PPP/4R1K1 w - - 0 1', 'Rxe6'), true);
+  assert.equal(testMove('3r2k1/5ppp/8/8/8/8/5PPP/3R2K1 b - - 0 1', 'Rxd1+'), false);
+  assert.equal(testMove('4r1k1/5ppp/8/8/8/8/3R1PPP/3R2K1 w - - 0 1', 'Rd8'), false);
+  assert.equal(testMove('6k1/5ppp/8/8/8/8/4rPPP/4R1K1 b - - 0 1', 'Rxe1+'), false);
+  assert.equal(testMove('5rk1/6pp/8/8/8/8/5PPP/6K1 b - - 0 1', 'Rxf2'), true);
+  assert.equal(testMove('6k1/5ppp/4n3/8/8/8/5PPP/6K1 b - - 0 1', 'Nd4'), false);
 });
 
 test('Review starts at move 1, revDockNextBtn supports fast-forward hold, real win-probability classifications trigger, and bots calibrate to true Elo', () => {
@@ -2877,3 +2906,54 @@ test('Move classification badges render SVG icons without raw letters, dedicated
   assert.match(css, /\.dynamic-island:hover\{border-color:var\(--brand-accent\)\}/);
   assert.match(css, /#moves \.cur\{background:rgba\(37,99,235,\.22\);color:#93c5fd;font-weight:700\}/);
 });
+
+test('Lina animated puppet is clean, button-free, hero-idle locked, cached, and maps all emotes accurately', () => {
+  const root = process.cwd();
+  const appCode = fs.readFileSync(path.join(root, 'public/js/app.js'), 'utf8');
+  const cssCode = fs.readFileSync(path.join(root, 'public/css/styles.css'), 'utf8');
+  const swCode = fs.readFileSync(path.join(root, 'public/sw.js'), 'utf8');
+  const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const linaHtml = fs.readFileSync(path.join(root, 'public/assets/aistudio/chessium-coach-girl-v4_bc50bb18.html'), 'utf8');
+
+  assert.match(appCode, /LINA_PUPPET_ASSET\s*=\s*"\.\/assets\/aistudio\/chessium-coach-girl-v4_bc50bb18\.html"/);
+  assert.match(appCode, /function mountLinaPuppetStage\(/);
+  assert.match(appCode, /function triggerLinaReaction\(/);
+  assert.match(appCode, /warmPuppetAssets[\s\S]{0,160}LINA_PUPPET_ASSET/);
+  assert.match(cssCode, /\.av\.av-lina\{/);
+  assert.match(cssCode, /\.bots-hero-av\.is-lina\{/);
+  assert.match(cssCode, /body\.ingame\.vs-lina #ptop/);
+  assert.match(swCode, /\.\/assets\/aistudio\/chessium-coach-girl-v4_bc50bb18\.html/);
+  assert.match(swCode, /chessium-v93/);
+  assert.match(indexHtml, /rel="prefetch"[^>]*chessium-coach-girl-v4_bc50bb18\.html/);
+
+  assert.doesNotMatch(linaHtml, /<button/i);
+  assert.match(linaHtml, /lina-ready/);
+  assert.match(linaHtml, /lina-tapped/);
+  assert.match(linaHtml, /d\.type!=='lina-react'/);
+  assert.match(linaHtml, /IS_HERO=ROLE==='hero'/);
+  assert.ok(linaHtml.length < 150000, `Lina HTML should stay compact (<150KB), got ${linaHtml.length}`);
+
+  const lStart = appCode.indexOf('function resolveLinaPuppetReaction(');
+  const lEnd = appCode.indexOf('const linaPuppetCtrl =');
+  const resolveLina = new Function(`${appCode.slice(lStart, lEnd)}; return resolveLinaPuppetReaction;`)();
+  assert.equal(resolveLina({ event: 'hero' }).state, 'idle');
+  assert.equal(resolveLina({ event: 'idle' }).state, 'idle');
+  assert.equal(resolveLina({ event: 'thinking' }).state, 'idle');
+  assert.equal(resolveLina({ event: 'start' }).state, 'smile');
+  assert.equal(resolveLina({ event: 'end', result: 'win' }).state, 'smile');
+  assert.equal(resolveLina({ event: 'end', result: 'draw' }).state, 'smile');
+  assert.equal(resolveLina({ event: 'end', result: 'loss' }).state, 'wow');
+  assert.equal(resolveLina({ event: 'humanMove', isCheck: true }).state, 'wow');
+  assert.equal(resolveLina({ event: 'humanMove', move: { captured: 'q' } }).state, 'wow');
+  assert.equal(resolveLina({ event: 'humanMove', move: { captured: 'p' } }).state, 'idle');
+  assert.equal(resolveLina({ event: 'humanEval', humanClsCode: 'bril' }).state, 'wow');
+  assert.equal(resolveLina({ event: 'humanEval', cpBot: -260 }).state, 'wow');
+  assert.equal(resolveLina({ event: 'humanEval', humanClsCode: 'blun' }).state, 'smile');
+  assert.equal(resolveLina({ event: 'humanEval', cpBot: 300 }).state, 'smile');
+  assert.equal(resolveLina({ event: 'botMove', isCheck: true }).state, 'smile');
+  assert.equal(resolveLina({ event: 'botMove', cpBot: 260 }).state, 'smile');
+  assert.equal(resolveLina({ event: 'botMove', cpBot: -300 }).state, 'wow');
+  assert.equal(resolveLina({ event: 'botMove', cpBot: 0 }).state, 'idle');
+  assert.deepEqual([0, 1, 2].map(i => resolveLina({ event: 'tap', tapIndex: i }).state), ['idle', 'smile', 'wow']);
+});
+

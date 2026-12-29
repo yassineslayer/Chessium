@@ -2937,10 +2937,10 @@ function home() {
   updateDynamicIsland();
 }
 function getBotCrownCount(botObj, idx) {
+  if (botObj?.opening === "omar" || botObj?.opening === "lina") return 0;
   const winsFromHist = (S.hist || []).filter(g => g && g.mode !== "online" && g.mode !== "local2p" && g.res === "W" && (g.bot === botObj.n || (botObj.opening === "alien" && /alien/i.test(g.bot || "")) || (botObj.opening === "hikaru" && !botObj.blindfold && /chikaru|hikaru nakamura/i.test(g.bot || "")))).length;
   if (winsFromHist >= 3) return 3;
   if (winsFromHist >= 1) return Math.min(3, winsFromHist + 1);
-  if (idx < (S.won || 0)) return 2;
   return 0;
 }
 function canContinueBotGame() {
@@ -2952,28 +2952,59 @@ function botCrownSvg() {
 function renderBotsHero() {
   const b = D.BOTS[selBot] || D.BOTS[0];
   const l = lang();
-  const isLocked = pending === "play" && selBot > (S.won || 0);
+  const isLocked = false;
   const heroAv = $("botsHeroAv");
   if (heroAv) {
     if (isAlienBot(b)) {
-      heroAv.classList.remove("is-gotham");
+      heroAv.classList.remove("is-gotham", "is-omar", "is-lina");
       heroAv.removeAttribute("data-gotham-state");
+      heroAv.removeAttribute("data-omar-state");
+      heroAv.removeAttribute("data-lina-state");
       gothamPuppetCtrl.frames.hero = null;
+      omarPuppetCtrl.frames.hero = null;
+      linaPuppetCtrl.frames.hero = null;
       heroAv.classList.add("is-alien");
       mountAlienPuppetStage(heroAv, "hero", "wg");
     } else if (isGothamBot(b)) {
-      heroAv.classList.remove("is-alien");
+      heroAv.classList.remove("is-alien", "is-omar", "is-lina");
       heroAv.removeAttribute("data-alien-state");
+      heroAv.removeAttribute("data-omar-state");
+      heroAv.removeAttribute("data-lina-state");
       alienPuppetCtrl.frames.hero = null;
+      omarPuppetCtrl.frames.hero = null;
+      linaPuppetCtrl.frames.hero = null;
       heroAv.classList.add("is-gotham");
       mountGothamPuppetStage(heroAv, "hero", "move");
-    } else {
-      heroAv.classList.remove("is-alien");
+    } else if (isOmarBot(b)) {
+      heroAv.classList.remove("is-alien", "is-gotham", "is-lina");
       heroAv.removeAttribute("data-alien-state");
-      alienPuppetCtrl.frames.hero = null;
-      heroAv.classList.remove("is-gotham");
       heroAv.removeAttribute("data-gotham-state");
+      heroAv.removeAttribute("data-lina-state");
+      alienPuppetCtrl.frames.hero = null;
       gothamPuppetCtrl.frames.hero = null;
+      linaPuppetCtrl.frames.hero = null;
+      heroAv.classList.add("is-omar");
+      mountOmarPuppetStage(heroAv, "hero", "idle");
+    } else if (isLinaBot(b)) {
+      heroAv.classList.remove("is-alien", "is-gotham", "is-omar");
+      heroAv.removeAttribute("data-alien-state");
+      heroAv.removeAttribute("data-gotham-state");
+      heroAv.removeAttribute("data-omar-state");
+      alienPuppetCtrl.frames.hero = null;
+      gothamPuppetCtrl.frames.hero = null;
+      omarPuppetCtrl.frames.hero = null;
+      heroAv.classList.add("is-lina");
+      mountLinaPuppetStage(heroAv, "hero", "idle");
+    } else {
+      heroAv.classList.remove("is-alien", "is-gotham", "is-omar", "is-lina");
+      heroAv.removeAttribute("data-alien-state");
+      heroAv.removeAttribute("data-gotham-state");
+      heroAv.removeAttribute("data-omar-state");
+      heroAv.removeAttribute("data-lina-state");
+      alienPuppetCtrl.frames.hero = null;
+      gothamPuppetCtrl.frames.hero = null;
+      omarPuppetCtrl.frames.hero = null;
+      linaPuppetCtrl.frames.hero = null;
       heroAv.innerHTML = D.avatar(b, selBot);
     }
   }
@@ -2990,10 +3021,7 @@ function renderBotsHero() {
 
   const noteEl = $("botsHeroNote");
   if (noteEl) {
-    if (isLocked) {
-      noteEl.style.display = "block";
-      noteEl.textContent = tr("botsLockedNote");
-    } else if (b?.opening === "alien") {
+    if (b?.opening === "alien") {
       noteEl.style.display = "block";
       noteEl.textContent = tr("alienBotHint");
     } else if (b?.blindfold) {
@@ -3009,32 +3037,21 @@ function renderBotsHero() {
 function syncBotsActionButtons() {
   const secBtn = $("botsSecBtn");
   const priBtn = $("botsPriBtn");
-  if (!secBtn || !priBtn) return;
-  const isLocked = pending === "play" && selBot > (S.won || 0);
+  const bar = $("botsStickyBar");
+  if (!priBtn) return;
   const hasPaused = canContinueBotGame();
-  if (isLocked) {
-    secBtn.textContent = tr("botsModeTrain");
-    priBtn.textContent = tr("botsSwitchTrain");
-  } else if (hasPaused) {
-    secBtn.textContent = tr("botsNewSetupBtn");
-    priBtn.textContent = tr("botsContinueBtn");
-  } else {
-    secBtn.textContent = pending === "train" ? tr("botsModePlay") : tr("botsModeTrain");
-    priBtn.textContent = tr("botsStartBtn");
+  if (bar) bar.classList.toggle("single", !hasPaused);
+  if (secBtn) {
+    secBtn.style.display = hasPaused ? "" : "none";
+    if (hasPaused) secBtn.textContent = tr("botsNewSetupBtn");
   }
+  priBtn.textContent = hasPaused ? tr("botsContinueBtn") : tr("botsStartBtn");
 }
 function renderBotsPage() {
   if (!$("botsPage")) return;
-  const won = S.won || 0;
-  if (selBot < 0 || selBot >= D.BOTS.length) selBot = Math.min(won, D.BOTS.length - 1);
+  pending = "play";
+  if (selBot < 0 || selBot >= D.BOTS.length) selBot = 0;
   if (D.BOTS[selBot]?.opening === "alien") selSide = "b";
-
-  if ($("botsModeSeg")) {
-    seg("botsModeSeg", pending, v => {
-      pending = v === "train" ? "train" : "play";
-      renderBotsPage();
-    });
-  }
   if ($("botsSideSeg")) seg("botsSideSeg", selSide, v => selSide = v);
   if ($("botsTcSeg")) {
     $("botsTcSeg").innerHTML = D.BOT_TCS.map((t, i) => `<button type="button" data-v="${i}">${esc(t.id === "none" ? tr("local2pUntimedCat") : t.n)}</button>`).join("");
@@ -3068,13 +3085,12 @@ function renderBotsPage() {
         </div>
         <div class="bots-portrait-grid">
           ${items.map(({ b, idx }) => {
-            const lock = pending === "play" && idx > won;
             const crowns = getBotCrownCount(b, idx);
             const eloLbl = b.customElo ? (S.blindfoldElo || b.e) : b.e;
             const crownHtml = crowns > 0
               ? `<span class="bots-tile-crowns" aria-label="${crowns} crowns">${botCrownSvg().repeat(crowns)}</span>`
-              : (lock ? `<span class="bots-tile-lock" aria-hidden="true">${D.ICONS.lock}</span>` : "");
-            return `<button type="button" class="bots-tile${idx === selBot ? " on" : ""}${lock ? " locked" : ""}" data-i="${idx}" aria-pressed="${idx === selBot}">
+              : "";
+            return `<button type="button" class="bots-tile${idx === selBot ? " on" : ""}" data-i="${idx}" aria-pressed="${idx === selBot}">
               <span class="bots-tile-frame">
                 ${D.avatar(b, idx)}
                 <span class="bots-tile-elo">${eloLbl}</span>
@@ -3105,9 +3121,9 @@ function renderBotsPage() {
   }
   renderBotsHero();
 }
-function openBotsPage(modeChoice = pending || "play", fromGame = false) {
+function openBotsPage(_modeChoice = "play", fromGame = false) {
   botsReturnToGame = Boolean(fromGame && canContinueBotGame());
-  pending = modeChoice === "train" ? "train" : "play";
+  pending = "play";
   $("ng")?.classList.remove("open");
   show("botsPage");
 }
@@ -3131,26 +3147,9 @@ function continueCurrentBotGame() {
   render();
 }
 function onBotsSecondaryAction() {
-  const isLocked = pending === "play" && selBot > (S.won || 0);
-  if (isLocked) {
-    pending = "train";
-    renderBotsPage();
-    return;
-  }
-  if (canContinueBotGame()) {
-    startGame();
-    return;
-  }
-  pending = pending === "train" ? "play" : "train";
-  renderBotsPage();
+  startGame();
 }
 function onBotsPrimaryAction() {
-  const isLocked = pending === "play" && selBot > (S.won || 0);
-  if (isLocked) {
-    pending = "train";
-    startGame();
-    return;
-  }
   if (canContinueBotGame()) {
     continueCurrentBotGame();
     return;
@@ -3158,14 +3157,12 @@ function onBotsPrimaryAction() {
   startGame();
 }
 function showBots() {
-  const won = S.won || 0;
-  if (selBot > won && pending === "play") selBot = Math.min(won, D.BOTS.length - 1);
   openBotsPage("play", false);
 }
 function pickBot(i) {
   selBot = i;
   if (D.BOTS[i]?.opening === "alien") selSide = "b";
-  openBotsPage(i > (S.won || 0) ? "train" : "play", false);
+  openBotsPage("play", false);
 }
 
 function setLabGroup(g) {
@@ -3812,10 +3809,17 @@ function onEngine(l) {
             const chosenCp = chosenEntry?.cp ?? bestCp;
             const matchedBestBot = !bestEntry?.move || chosen === bestEntry.move;
             const botIsSac = (isAlienMatchActive() || isGothamMatchActive()) && !game.game_over() && matchedBestBot && !D.isBookLine(histAfterBot) && isPieceSacrifice(ms.fen, mv, bestCp, chosenCp, 0, true);
+            const gothamBotRookSac = isGothamMatchActive() && !D.isBookLine(histAfterBot) && isRookSacrificeMove(ms.fen, mv);
             if (isAlienMatchActive() && !game.game_over()) {
               triggerAlienReaction("botMove", { move: mv, historySans: histAfterBot, ply: histAfterBot.length, cpBot: bestCp, isBrilliant: botIsSac, isCheck: game.in_check(), isCheckmate: game.in_checkmate() });
             } else if (isGothamMatchActive() && !game.game_over()) {
-              triggerGothamReaction("botMove", { move: mv, historySans: histAfterBot, ply: histAfterBot.length, cpBot: bestCp, isBrilliant: botIsSac, isRookSac: Boolean(botIsSac && mv.piece === "r"), isCheck: game.in_check(), isCheckmate: game.in_checkmate() });
+              const isGothamRook = Boolean(gothamBotRookSac || (botIsSac && mv.piece === "r"));
+              triggerGothamReaction("botMove", { move: mv, historySans: histAfterBot, ply: histAfterBot.length, cpBot: bestCp, isBrilliant: Boolean(botIsSac || isGothamRook), isRookSac: isGothamRook, isCheck: game.in_check(), isCheckmate: game.in_checkmate() });
+              if (isGothamRook) showGothamRookSacSpeech(mv.san, `${gid}:${histAfterBot.length}`);
+            } else if (isOmarMatchActive() && !game.game_over()) {
+              triggerOmarReaction("botMove", { move: mv, historySans: histAfterBot, ply: histAfterBot.length, cpBot: bestCp, isCheck: game.in_check(), isCheckmate: game.in_checkmate() });
+            } else if (isLinaMatchActive() && !game.game_over()) {
+              triggerLinaReaction("botMove", { move: mv, historySans: histAfterBot, ply: histAfterBot.length, cpBot: bestCp, isCheck: game.in_check(), isCheckmate: game.in_checkmate() });
             }
             prevBotInfo = {
               ply: game.history().length,
@@ -3856,8 +3860,14 @@ function onEngine(l) {
         if (isAlienMatchActive() && !game.game_over()) {
           triggerAlienReaction("botMove", { move: mv, historySans: game.history(), ply: game.history().length, cpBot: scoreSnap, isCheck: game.in_check(), isCheckmate: game.in_checkmate() });
         } else if (isGothamMatchActive() && !game.game_over()) {
-          const gothamRookSac = Boolean(mv.piece === "r" && isPieceSacrifice(searchFen, mv, scoreSnap || 0, scoreSnap || 0, 0, true));
-          triggerGothamReaction("botMove", { move: mv, historySans: game.history(), ply: game.history().length, cpBot: scoreSnap, isBrilliant: gothamRookSac, isRookSac: gothamRookSac, isCheck: game.in_check(), isCheckmate: game.in_checkmate() });
+          const histAfterBot = game.history();
+          const gothamRookSac = isRookSacrificeMove(searchFen, mv);
+          triggerGothamReaction("botMove", { move: mv, historySans: histAfterBot, ply: histAfterBot.length, cpBot: scoreSnap, isBrilliant: gothamRookSac, isRookSac: gothamRookSac, isCheck: game.in_check(), isCheckmate: game.in_checkmate() });
+          if (gothamRookSac) showGothamRookSacSpeech(mv.san, `${gid}:${histAfterBot.length}`);
+        } else if (isOmarMatchActive() && !game.game_over()) {
+          triggerOmarReaction("botMove", { move: mv, historySans: game.history(), ply: game.history().length, cpBot: scoreSnap, isCheck: game.in_check(), isCheckmate: game.in_checkmate() });
+        } else if (isLinaMatchActive() && !game.game_over()) {
+          triggerLinaReaction("botMove", { move: mv, historySans: game.history(), ply: game.history().length, cpBot: scoreSnap, isCheck: game.in_check(), isCheckmate: game.in_checkmate() });
         }
       }
     }
@@ -3890,11 +3900,14 @@ function engineMove() {
     thinking = true;
     if (isAlienMatchActive()) triggerAlienReaction("thinking", { ply: game.history().length });
     else if (isGothamMatchActive()) triggerGothamReaction("thinking", { ply: game.history().length });
+    else if (isOmarMatchActive()) triggerOmarReaction("thinking", { ply: game.history().length });
+    else if (isLinaMatchActive()) triggerLinaReaction("thinking", { ply: game.history().length });
     render();
     const bookDelay = /hikaru/i.test(bot.n || "") ? 240 + Math.random() * 180 : 340 + Math.random() * 260;
     setTimeout(() => {
       thinking = false;
       if (my === gid && !ended && !game.game_over() && game.turn() !== human && mode !== "online" && mode !== "local2p") {
+        const prevBookFen = game.fen();
         const m = game.move(bk);
         if (m) {
           queueAnimFromMove(m);
@@ -3903,7 +3916,14 @@ function engineMove() {
           if (isAlienMatchActive() && !game.game_over()) {
             triggerAlienReaction("botMove", { move: m, historySans: game.history(), ply: game.history().length, cpBot: null, isCheck: game.in_check(), isCheckmate: game.in_checkmate() });
           } else if (isGothamMatchActive() && !game.game_over()) {
-            triggerGothamReaction("botMove", { move: m, historySans: game.history(), ply: game.history().length, cpBot: null, isCheck: game.in_check(), isCheckmate: game.in_checkmate() });
+            const histAfterBook = game.history();
+            const gothamBookRookSac = isRookSacrificeMove(prevBookFen, m);
+            triggerGothamReaction("botMove", { move: m, historySans: histAfterBook, ply: histAfterBook.length, cpBot: null, isBrilliant: gothamBookRookSac, isRookSac: gothamBookRookSac, isCheck: game.in_check(), isCheckmate: game.in_checkmate() });
+            if (gothamBookRookSac) showGothamRookSacSpeech(m.san, `${gid}:${histAfterBook.length}`);
+          } else if (isOmarMatchActive() && !game.game_over()) {
+            triggerOmarReaction("botMove", { move: m, historySans: game.history(), ply: game.history().length, cpBot: null, isCheck: game.in_check(), isCheckmate: game.in_checkmate() });
+          } else if (isLinaMatchActive() && !game.game_over()) {
+            triggerLinaReaction("botMove", { move: m, historySans: game.history(), ply: game.history().length, cpBot: null, isCheck: game.in_check(), isCheckmate: game.in_checkmate() });
           }
         }
       }
@@ -3915,6 +3935,8 @@ function engineMove() {
   thinking = true;
   if (isAlienMatchActive()) triggerAlienReaction("thinking", { ply: game.history().length });
   else if (isGothamMatchActive()) triggerGothamReaction("thinking", { ply: game.history().length });
+  else if (isOmarMatchActive()) triggerOmarReaction("thinking", { ply: game.history().length });
+  else if (isLinaMatchActive()) triggerLinaReaction("thinking", { ply: game.history().length });
   lastSearchBotCp = null;
   searchFen = game.fen(); searchTurn = game.turn(); searchGid = my;
   const effectiveBot = mode === "coach"
@@ -4684,14 +4706,18 @@ function prepareLiveEval(prevBotInfo = null) {
         });
       } else if (needGothamBotEval && (entry.cls?.code === "bril" || entry.cls?.code === "great") && !game.game_over()) {
         const isRookBril = Boolean(prevBotInfo.mv?.piece === "r" && entry.cls.code === "bril");
-        triggerGothamReaction("botEval", {
-          move: prevBotInfo.mv,
-          historySans: histSans,
-          ply: prevBotInfo.ply,
-          botClsCode: entry.cls.code,
-          isBrilliant: entry.cls.code === "bril",
-          isRookSac: isRookBril
-        });
+        const sacKey = `${myGid}:${prevBotInfo.ply}`;
+        if (!(isRookBril && gothamPuppetCtrl.lastRookSacKey === sacKey)) {
+          triggerGothamReaction("botEval", {
+            move: prevBotInfo.mv,
+            historySans: histSans,
+            ply: prevBotInfo.ply,
+            botClsCode: entry.cls.code,
+            isBrilliant: entry.cls.code === "bril",
+            isRookSac: isRookBril
+          });
+          if (isRookBril) showGothamRookSacSpeech(prevBotInfo.mv.san, sacKey);
+        }
       }
     }
     if (S.threatWarn) checkLiveThreats(snapFen, myGid);
@@ -5101,7 +5127,7 @@ window.addEventListener("message", e => {
 });
 
 // --- GothamChess (Levy Rozman) Live Animated Puppet (Bot & Coach) ---
-const GOTHAM_PUPPET_ASSET = "./assets/aistudio/chessium-coach-glasses-v2_94933501.html";
+const GOTHAM_PUPPET_ASSET = "./assets/aistudio/chessium-coach-glasses-v6-restored_e65ac5b2.html";
 function isGothamBot(b = bot) {
   return Boolean(b && (b.opening === "gotham" || /gotham|levy|rozman/i.test(b.n || "")));
 }
@@ -5110,6 +5136,32 @@ function isGothamMatchActive() {
 }
 function isGothamCoach(c = getCoach()) {
   return Boolean(c && (c.id === "gotham" || c.opening === "gotham" || /gotham|levy|rozman/i.test(c.n || "")));
+}
+function isRookSacrificeMove(prevFen, mv) {
+  if (!mv || !prevFen || typeof Chess !== "function") return false;
+  const isRook = mv.piece === "r" || (typeof mv.san === "string" && /^R/.test(mv.san));
+  if (!isRook) return false;
+  const valMap = D?.VAL || { p: 1, n: 3, b: 3, r: 5, q: 9 };
+  const capVal = mv.captured ? (valMap[mv.captured] || 0) : 0;
+  const netRisk = (valMap.r || 5) - capVal;
+  if (netRisk < 2) return false;
+  try {
+    const after = new Chess(prevFen);
+    const played = after.move({ from: mv.from, to: mv.to, promotion: mv.promotion });
+    if (!played) return false;
+    const oppCaps = after.moves({ verbose: true }).filter(x => x.to === mv.to && x.captured);
+    if (!oppCaps.length) return false;
+    oppCaps.sort((a, b) => (valMap[a.piece] || 9) - (valMap[b.piece] || 9));
+    const cheapest = oppCaps[0];
+    if (played.san && played.san.includes("+") && cheapest.piece === "k") return true;
+    const branch = new Chess(after.fen());
+    if (!branch.move(cheapest)) return false;
+    const recaps = branch.moves({ verbose: true }).filter(x => x.to === mv.to && x.captured);
+    const maxRecap = recaps.reduce((mx, r) => Math.max(mx, valMap[r.captured] || 0), 0);
+    return maxRecap < netRisk;
+  } catch {
+    return false;
+  }
 }
 function resolveGothamPuppetReaction(ctx = {}) {
   const ev = ctx.event || "idle";
@@ -5222,8 +5274,10 @@ function unlockGothamIframeAudio() {
       const p = el.play();
       if (p && typeof p.then === "function") {
         p.then(() => {
-          el.pause();
-          el.currentTime = 0;
+          if (gothamPuppetCtrl.state[role] !== "talk") {
+            el.pause();
+            el.currentTime = 0;
+          }
           el.muted = prefs.muted;
           gothamPuppetCtrl.audioUnlocked = true;
         }).catch(() => { el.muted = prevMuted; });
@@ -5247,6 +5301,7 @@ function resetGothamPuppetTimers() {
   clearTimeout(gothamPuppetCtrl.pendingThinkTimer); gothamPuppetCtrl.pendingThinkTimer = 0;
   gothamPuppetCtrl.lockUntil = 0;
   gothamPuppetCtrl.lockPriority = 0;
+  gothamPuppetCtrl.lastRookSacKey = "";
 }
 function postGothamState(role, state, replay = false) {
   const st = typeof state === "string" ? state : "";
@@ -5417,6 +5472,322 @@ window.addEventListener("message", e => {
     } else if (isGothamCoach()) {
       const rx = resolveGothamPuppetReaction({ event: "tap", tapIndex: gothamPuppetCtrl.tapIndex });
       if (rx) postGothamState(role, rx.state, true);
+    }
+  }
+});
+
+// --- Omar Hoodie Live Animated Puppet Stage (Bot) ---
+const OMAR_PUPPET_ASSET = "./assets/aistudio/chessium-coach-hoodie-v2_cacb136e.html";
+function isOmarBot(b = bot) {
+  return Boolean(b && (b.opening === "omar" || /omar/i.test(b.n || "")));
+}
+function isOmarMatchActive() {
+  return isVsBotMode() && isOmarBot(bot);
+}
+function resolveOmarPuppetReaction(ctx = {}) {
+  const ev = ctx.event || "idle";
+  if (ev === "idle") return { state: "idle", holdMs: 0, priority: 0 };
+  if (ev === "hero") return { state: "idle", holdMs: 0, priority: 1 };
+  if (ev === "start") return { state: "idle", holdMs: 1500, priority: 2 };
+  if (ev === "thinking") return { state: "think", holdMs: 0, priority: 1 };
+  if (ev === "tap") {
+    const seq = ["idle", "wow", "angry", "think"];
+    const st = seq[(Number(ctx.tapIndex) || 0) % seq.length];
+    return { state: st, holdMs: 2000, priority: 5 };
+  }
+  if (ev === "end") {
+    if (ctx.result === "loss") return { state: "angry", holdMs: 4500, priority: 10 }; // Angry when he loses
+    if (ctx.result === "win") return { state: "wow", holdMs: 2800, priority: 7 };
+    return { state: "idle", holdMs: 2000, priority: 6 };
+  }
+  if (ev === "humanEval") {
+    const code = ctx.humanClsCode || "";
+    const cpBot = typeof ctx.cpBot === "number" ? ctx.cpBot : null;
+    if (code === "bril" || (cpBot !== null && cpBot <= -200)) return { state: "angry", holdMs: 2400, priority: 5 };
+    if (code === "blun" || (cpBot !== null && cpBot >= 220)) return { state: "wow", holdMs: 1800, priority: 4 };
+    return { state: "think", holdMs: 1200, priority: 2 };
+  }
+  if (ev === "botMove") {
+    if (typeof ctx.cpBot === "number" && ctx.cpBot <= -250) return { state: "angry", holdMs: 2200, priority: 4 };
+    if (ctx.isCheck) return { state: "wow", holdMs: 1700, priority: 3 };
+    return { state: "idle", holdMs: 1500, priority: 2 };
+  }
+  if (ev === "humanMove") {
+    if (ctx.isCheck) return { state: "angry", holdMs: 2200, priority: 4 };
+    return { state: "think", holdMs: 1400, priority: 2 };
+  }
+  return { state: "idle", holdMs: 1500, priority: 1 };
+}
+const omarPuppetCtrl = {
+  hosts: { hero: null, game: null },
+  frames: { hero: null, game: null },
+  state: { hero: "idle", game: "" },
+  lockUntil: 0,
+  lockPriority: 0,
+  idleTimer: 0,
+  tapIndex: 0
+};
+function resetOmarPuppetTimers() {
+  clearTimeout(omarPuppetCtrl.idleTimer); omarPuppetCtrl.idleTimer = 0;
+  omarPuppetCtrl.lockUntil = 0;
+  omarPuppetCtrl.lockPriority = 0;
+}
+function postOmarState(role, state, replay = false) {
+  const st = typeof state === "string" ? state : "";
+  omarPuppetCtrl.state[role] = st;
+  const host = omarPuppetCtrl.hosts[role];
+  if (host) host.setAttribute("data-omar-state", st);
+  const f = omarPuppetCtrl.frames[role];
+  if (f?.contentWindow) {
+    try {
+      f.contentWindow.postMessage({ type: "omar-react", state: st, replay: Boolean(replay) }, window.location.origin);
+    } catch {}
+  }
+}
+function mountOmarPuppetStage(hostEl, role = "game", initialState = "") {
+  if (!hostEl) return null;
+  omarPuppetCtrl.hosts[role] = hostEl;
+  const existing = omarPuppetCtrl.frames[role];
+  if (existing && existing.isConnected && existing.closest(".omar-puppet-stage")?.parentNode === hostEl) {
+    hostEl.setAttribute("data-omar-state", omarPuppetCtrl.state[role] || initialState || "");
+    return existing;
+  }
+  const st = role === "hero" ? "idle" : (omarPuppetCtrl.state[role] || initialState || "idle");
+  const stage = document.createElement("span");
+  stage.className = "omar-puppet-stage";
+  const posterSrc = D.BOTS?.find(x => x.opening === "omar")?.img || "";
+  if (posterSrc) {
+    const poster = document.createElement("img");
+    poster.className = "puppet-poster";
+    poster.src = posterSrc;
+    poster.alt = "Omar";
+    poster.decoding = "async";
+    stage.appendChild(poster);
+  }
+  const iframe = document.createElement("iframe");
+  iframe.className = "omar-puppet-frame";
+  iframe.title = "Omar";
+  iframe.loading = "eager";
+  iframe.src = `${OMAR_PUPPET_ASSET}?v=2&embed=1&role=${encodeURIComponent(role)}&state=${encodeURIComponent(st)}`;
+  iframe.addEventListener("load", () => {
+    const cur = role === "hero" ? "idle" : omarPuppetCtrl.state[role];
+    postOmarState(role, cur, Boolean(cur));
+    setTimeout(() => { iframe.classList.add("is-ready"); }, 450);
+  });
+  stage.appendChild(iframe);
+  hostEl.innerHTML = "";
+  hostEl.appendChild(stage);
+  hostEl.setAttribute("data-omar-state", st);
+  omarPuppetCtrl.frames[role] = iframe;
+  return iframe;
+}
+function triggerOmarReaction(eventType = "idle", ctx = {}) {
+  if (!isOmarMatchActive() && eventType !== "hero") return null;
+  const rx = resolveOmarPuppetReaction({ event: eventType, ...ctx });
+  if (!rx) return null;
+  const now = Date.now();
+  if (eventType === "hero") {
+    postOmarState("hero", rx.state, true);
+    return rx;
+  }
+  const urgent = eventType === "end" || eventType === "start" || eventType === "tap";
+  if (!urgent && now < omarPuppetCtrl.lockUntil && omarPuppetCtrl.lockPriority > rx.priority) {
+    return null;
+  }
+  clearTimeout(omarPuppetCtrl.idleTimer); omarPuppetCtrl.idleTimer = 0;
+  omarPuppetCtrl.lockPriority = rx.priority;
+  omarPuppetCtrl.lockUntil = rx.holdMs > 0 ? now + rx.holdMs : 0;
+  postOmarState("game", rx.state, true);
+  if (rx.holdMs > 0) {
+    const expectedUntil = omarPuppetCtrl.lockUntil;
+    omarPuppetCtrl.idleTimer = setTimeout(() => {
+      omarPuppetCtrl.idleTimer = 0;
+      if (omarPuppetCtrl.lockUntil !== expectedUntil) return;
+      omarPuppetCtrl.lockUntil = 0;
+      omarPuppetCtrl.lockPriority = 0;
+      if (!isOmarMatchActive() || ended || game.game_over()) return;
+      postOmarState("game", "idle", false);
+    }, rx.holdMs);
+  }
+  return rx;
+}
+window.addEventListener("message", e => {
+  if (e.origin !== window.location.origin) return;
+  const d = e.data;
+  if (!d || typeof d !== "object") return;
+  if (d.type === "omar-ready") {
+    const role = d.role === "hero" ? "hero" : "game";
+    omarPuppetCtrl.frames[role]?.classList.add("is-ready");
+    const st = omarPuppetCtrl.state[role];
+    if (st) postOmarState(role, st, true);
+    return;
+  }
+  if (d.type === "omar-tapped") {
+    const role = d.role === "hero" ? "hero" : "game";
+    if (role === "hero") return;
+    omarPuppetCtrl.tapIndex = (omarPuppetCtrl.tapIndex + 1) % 4;
+    if (role === "game" && isOmarMatchActive()) {
+      triggerOmarReaction("tap", { tapIndex: omarPuppetCtrl.tapIndex });
+    }
+  }
+});
+
+// --- Lina Live Animated Puppet Stage (Bot) ---
+const LINA_PUPPET_ASSET = "./assets/aistudio/chessium-coach-girl-v4_bc50bb18.html";
+function isLinaBot(b = bot) {
+  return Boolean(b && (b.opening === "lina" || /^lina\b/i.test(b.n || "")));
+}
+function isLinaMatchActive() {
+  return isVsBotMode() && isLinaBot(bot);
+}
+function resolveLinaPuppetReaction(ctx = {}) {
+  const ev = ctx.event || "idle";
+  const mv = ctx.move || null;
+  const isMajorCap = Boolean(mv && (mv.captured === "q" || mv.captured === "r"));
+  if (ev === "idle") return { state: "idle", holdMs: 0, priority: 0 };
+  if (ev === "hero") return { state: "idle", holdMs: 0, priority: 1 };
+  if (ev === "start") return { state: "smile", holdMs: 2200, priority: 2 };
+  if (ev === "thinking") return { state: "idle", holdMs: 0, priority: 1 };
+  if (ev === "tap") {
+    const seq = ["idle", "smile", "wow"];
+    const st = seq[(Number(ctx.tapIndex) || 0) % seq.length];
+    return { state: st, holdMs: 2000, priority: 5 };
+  }
+  if (ev === "end") {
+    if (ctx.result === "loss") return { state: "wow", holdMs: 3800, priority: 10 };
+    if (ctx.result === "win") return { state: "smile", holdMs: 3600, priority: 8 };
+    return { state: "smile", holdMs: 2400, priority: 6 };
+  }
+  if (ev === "humanEval") {
+    const code = ctx.humanClsCode || "";
+    const cpBot = typeof ctx.cpBot === "number" ? ctx.cpBot : null;
+    if (code === "bril" || code === "great" || (cpBot !== null && cpBot <= -200)) return { state: "wow", holdMs: 2400, priority: 5 };
+    if (code === "blun" || code === "miss" || (cpBot !== null && cpBot >= 220)) return { state: "smile", holdMs: 2200, priority: 4 };
+    return { state: "idle", holdMs: 1200, priority: 2 };
+  }
+  if (ev === "botMove") {
+    const cpBot = typeof ctx.cpBot === "number" ? ctx.cpBot : null;
+    if (cpBot !== null && cpBot <= -250) return { state: "wow", holdMs: 2200, priority: 4 };
+    if (ctx.isCheckmate || ctx.isCheck || isMajorCap) return { state: "smile", holdMs: 2400, priority: 4 };
+    if (cpBot !== null && cpBot >= 220) return { state: "smile", holdMs: 2000, priority: 3 };
+    return { state: "idle", holdMs: 1400, priority: 2 };
+  }
+  if (ev === "humanMove") {
+    if (ctx.isCheckmate || ctx.isCheck || isMajorCap) return { state: "wow", holdMs: 2200, priority: 5 };
+    return { state: "idle", holdMs: 1200, priority: 2 };
+  }
+  return { state: "idle", holdMs: 1500, priority: 1 };
+}
+const linaPuppetCtrl = {
+  hosts: { hero: null, game: null },
+  frames: { hero: null, game: null },
+  state: { hero: "idle", game: "" },
+  lockUntil: 0,
+  lockPriority: 0,
+  idleTimer: 0,
+  tapIndex: 0
+};
+function resetLinaPuppetTimers() {
+  clearTimeout(linaPuppetCtrl.idleTimer); linaPuppetCtrl.idleTimer = 0;
+  linaPuppetCtrl.lockUntil = 0;
+  linaPuppetCtrl.lockPriority = 0;
+}
+function postLinaState(role, state, replay = false) {
+  const st = typeof state === "string" ? state : "idle";
+  linaPuppetCtrl.state[role] = st;
+  const host = linaPuppetCtrl.hosts[role];
+  if (host) host.setAttribute("data-lina-state", st);
+  const f = linaPuppetCtrl.frames[role];
+  if (f?.contentWindow) {
+    try {
+      f.contentWindow.postMessage({ type: "lina-react", state: st, replay: Boolean(replay) }, window.location.origin);
+    } catch {}
+  }
+}
+function mountLinaPuppetStage(hostEl, role = "game", initialState = "") {
+  if (!hostEl) return null;
+  linaPuppetCtrl.hosts[role] = hostEl;
+  const existing = linaPuppetCtrl.frames[role];
+  if (existing && existing.isConnected && existing.closest(".lina-puppet-stage")?.parentNode === hostEl) {
+    hostEl.setAttribute("data-lina-state", linaPuppetCtrl.state[role] || initialState || "idle");
+    return existing;
+  }
+  const st = role === "hero" ? "idle" : (linaPuppetCtrl.state[role] || initialState || "idle");
+  const stage = document.createElement("span");
+  stage.className = "lina-puppet-stage";
+  const posterSrc = D.BOTS?.find(x => x.opening === "lina")?.img || "";
+  if (posterSrc) {
+    const poster = document.createElement("img");
+    poster.className = "puppet-poster";
+    poster.src = posterSrc;
+    poster.alt = "Lina";
+    poster.decoding = "async";
+    stage.appendChild(poster);
+  }
+  const iframe = document.createElement("iframe");
+  iframe.className = "lina-puppet-frame";
+  iframe.title = "Lina";
+  iframe.loading = "eager";
+  iframe.src = `${LINA_PUPPET_ASSET}?embed=1&role=${encodeURIComponent(role)}&state=${encodeURIComponent(st)}`;
+  iframe.addEventListener("load", () => {
+    const cur = role === "hero" ? "idle" : linaPuppetCtrl.state[role];
+    postLinaState(role, cur, Boolean(cur));
+    setTimeout(() => { iframe.classList.add("is-ready"); }, 450);
+  });
+  stage.appendChild(iframe);
+  hostEl.innerHTML = "";
+  hostEl.appendChild(stage);
+  hostEl.setAttribute("data-lina-state", st);
+  linaPuppetCtrl.frames[role] = iframe;
+  return iframe;
+}
+function triggerLinaReaction(eventType = "idle", ctx = {}) {
+  if (!isLinaMatchActive() && eventType !== "hero") return null;
+  const rx = resolveLinaPuppetReaction({ event: eventType, ...ctx });
+  if (!rx) return null;
+  const now = Date.now();
+  if (eventType === "hero") {
+    postLinaState("hero", rx.state, true);
+    return rx;
+  }
+  const urgent = eventType === "end" || eventType === "start" || eventType === "tap";
+  if (!urgent && now < linaPuppetCtrl.lockUntil && linaPuppetCtrl.lockPriority > rx.priority) {
+    return null;
+  }
+  clearTimeout(linaPuppetCtrl.idleTimer); linaPuppetCtrl.idleTimer = 0;
+  linaPuppetCtrl.lockPriority = rx.priority;
+  linaPuppetCtrl.lockUntil = rx.holdMs > 0 ? now + rx.holdMs : 0;
+  postLinaState("game", rx.state, true);
+  if (rx.holdMs > 0) {
+    const expectedUntil = linaPuppetCtrl.lockUntil;
+    linaPuppetCtrl.idleTimer = setTimeout(() => {
+      linaPuppetCtrl.idleTimer = 0;
+      if (linaPuppetCtrl.lockUntil !== expectedUntil) return;
+      linaPuppetCtrl.lockUntil = 0;
+      linaPuppetCtrl.lockPriority = 0;
+      if (!isLinaMatchActive() || ended || game.game_over()) return;
+      postLinaState("game", "idle", false);
+    }, rx.holdMs);
+  }
+  return rx;
+}
+window.addEventListener("message", e => {
+  if (e.origin !== window.location.origin) return;
+  const d = e.data;
+  if (!d || typeof d !== "object") return;
+  if (d.type === "lina-ready") {
+    const role = d.role === "hero" ? "hero" : "game";
+    linaPuppetCtrl.frames[role]?.classList.add("is-ready");
+    const st = linaPuppetCtrl.state[role];
+    if (st) postLinaState(role, st, true);
+    return;
+  }
+  if (d.type === "lina-tapped") {
+    const role = d.role === "hero" ? "hero" : "game";
+    if (role === "hero") return;
+    linaPuppetCtrl.tapIndex = (linaPuppetCtrl.tapIndex + 1) % 3;
+    if (role === "game" && isLinaMatchActive()) {
+      triggerLinaReaction("tap", { tapIndex: linaPuppetCtrl.tapIndex });
     }
   }
 });
@@ -6108,7 +6479,7 @@ async function evaluateHumanMoveLive(mv, prevFen, prevSnap, onEvalDone) {
   if (afterRes.score) setEval(afterRes.score.type || "cp", afterRes.score.val || 0, snapTurn);
   else if (game.in_checkmate()) setEval("mate", mv.color === "w" ? 1 : -1, "w");
 
-  if ((isAlienMatchActive() || isGothamMatchActive()) && !game.game_over()) {
+  if ((isAlienMatchActive() || isGothamMatchActive() || isOmarMatchActive() || isLinaMatchActive()) && !game.game_over()) {
     const botSide = human === "w" ? "b" : "w";
     const cpWhite = afterRes.score ? evalToWhiteCp(afterRes.score, snapTurn) : null;
     const cpBot = typeof cpWhite === "number" ? (botSide === "w" ? cpWhite : -cpWhite) : null;
@@ -6136,6 +6507,22 @@ async function evaluateHumanMoveLive(mv, prevFen, prevSnap, onEvalDone) {
         });
         if (humanRookSacEval) showGothamRookSacSpeech(mv.san, sacKey);
       }
+    } else if (isOmarMatchActive()) {
+      triggerOmarReaction("humanEval", {
+        move: mv,
+        ply,
+        cpBot,
+        humanCpLoss: entry.cpLoss,
+        humanClsCode: entry.cls?.code || ""
+      });
+    } else if (isLinaMatchActive()) {
+      triggerLinaReaction("humanEval", {
+        move: mv,
+        ply,
+        cpBot,
+        humanCpLoss: entry.cpLoss,
+        humanClsCode: entry.cls?.code || ""
+      });
     }
   }
 
@@ -7566,7 +7953,7 @@ function play(from, to, promotion, fromPremove = false) {
     }
   } else if (isGothamMatchActive() && !game.game_over()) {
     const histSans = game.history();
-    const humanRookSac = Boolean(m.piece === "r" && isPieceSacrifice(prevFen, m, 0, 0, 0, true));
+    const humanRookSac = isRookSacrificeMove(prevFen, m);
     triggerGothamReaction("humanMove", {
       move: m,
       historySans: histSans,
@@ -7578,6 +7965,24 @@ function play(from, to, promotion, fromPremove = false) {
     if (humanRookSac) {
       showGothamRookSacSpeech(m.san, `${gid}:${histSans.length}`);
     }
+  } else if (isOmarMatchActive() && !game.game_over()) {
+    const histSans = game.history();
+    triggerOmarReaction("humanMove", {
+      move: m,
+      historySans: histSans,
+      ply: histSans.length,
+      isCheck: game.in_check(),
+      isCheckmate: game.in_checkmate()
+    });
+  } else if (isLinaMatchActive() && !game.game_over()) {
+    const histSans = game.history();
+    triggerLinaReaction("humanMove", {
+      move: m,
+      historySans: histSans,
+      ply: histSans.length,
+      isCheck: game.in_check(),
+      isCheckmate: game.in_checkmate()
+    });
   }
   render();
   if (checkLinePracticeBoundary()) return;
@@ -7722,11 +8127,12 @@ function players() {
     const clkActive = clocksRunning && game.turn() === c && live();
     const isAlienOpp = !mine && isAlienMatchActive();
     const isGothamOpp = !mine && isGothamMatchActive();
+    const isOmarOpp = !mine && isOmarMatchActive();
+    const isLinaOpp = !mine && isLinaMatchActive();
     const el = $(id);
-    if ((isAlienOpp || isGothamOpp) && el) {
-      const modeAttr = isAlienOpp ? "alienMode" : "gothamMode";
-      const otherAttr = isAlienOpp ? "gothamMode" : "alienMode";
-      const frameSel = isAlienOpp ? ".alien-puppet-stage iframe.alien-puppet-frame" : ".gotham-puppet-stage iframe.gotham-puppet-frame";
+    if ((isAlienOpp || isGothamOpp || isOmarOpp || isLinaOpp) && el) {
+      const modeAttr = isAlienOpp ? "alienMode" : (isGothamOpp ? "gothamMode" : (isOmarOpp ? "omarMode" : "linaMode"));
+      const frameSel = isAlienOpp ? ".alien-puppet-stage iframe.alien-puppet-frame" : (isGothamOpp ? ".gotham-puppet-stage iframe.gotham-puppet-frame" : (isOmarOpp ? ".omar-puppet-stage iframe.omar-puppet-frame" : ".lina-puppet-stage iframe.lina-puppet-frame"));
       if (el.dataset[modeAttr] === "1" && el.querySelector(frameSel)) {
         const pnB = el.querySelector(".pn b");
         const pnSmall = el.querySelector(".pn small");
@@ -7753,26 +8159,39 @@ function players() {
         }
       } else {
         const clkHtml = (tc.m && mode !== "puzzle" && mode !== "analyze" ? `<span class="clk${clkActive ? " on" : (!clocksRunning ? " standby" : "")}${clock[c] <= 15000 && clock[c] > 0 ? " low" : ""}" data-c="${c}">${fmt(clock[c])}</span>` : "");
-        delete el.dataset[otherAttr];
+        delete el.dataset.alienMode;
+        delete el.dataset.gothamMode;
+        delete el.dataset.omarMode;
+        delete el.dataset.linaMode;
         el.dataset[modeAttr] = "1";
         el._lastHtml = null;
         if (isAlienOpp) {
           el.innerHTML = `<span class="av av-alien" role="button" tabindex="0" aria-label="Witty Alien"></span><div class="pn"><b>${nm}</b><small>${capHtml}</small></div><span class="think ${showThink ? "on" : ""}"></span>` + clkHtml;
           const avHost = el.querySelector(".av-alien");
           mountAlienPuppetStage(avHost, "game", alienPuppetCtrl.state.game || "rise");
-        } else {
+        } else if (isGothamOpp) {
           el.innerHTML = `<span class="av av-gotham" role="button" tabindex="0" aria-label="GothamChess"></span><div class="pn"><b>${nm}</b><small>${capHtml}</small></div><span class="think ${showThink ? "on" : ""}"></span>` + clkHtml;
           const avHost = el.querySelector(".av-gotham");
           mountGothamPuppetStage(avHost, "game", gothamPuppetCtrl.state.game || "move");
+        } else if (isOmarOpp) {
+          el.innerHTML = `<span class="av av-omar" role="button" tabindex="0" aria-label="Omar"></span><div class="pn"><b>${nm}</b><small>${capHtml}</small></div><span class="think ${showThink ? "on" : ""}"></span>` + clkHtml;
+          const avHost = el.querySelector(".av-omar");
+          mountOmarPuppetStage(avHost, "game", omarPuppetCtrl.state.game || "idle");
+        } else {
+          el.innerHTML = `<span class="av av-lina" role="button" tabindex="0" aria-label="Lina"></span><div class="pn"><b>${nm}</b><small>${capHtml}</small></div><span class="think ${showThink ? "on" : ""}"></span>` + clkHtml;
+          const avHost = el.querySelector(".av-lina");
+          mountLinaPuppetStage(avHost, "game", linaPuppetCtrl.state.game || "smile");
         }
       }
       el.classList.toggle("active-turn", game.turn() === c && !over && live() && !onlineWaitingNow);
       el.classList.toggle("player-self", Boolean(mine && mode !== "local2p"));
       return;
     }
-    if (el && (el.dataset.alienMode === "1" || el.dataset.gothamMode === "1")) {
+    if (el && (el.dataset.alienMode === "1" || el.dataset.gothamMode === "1" || el.dataset.omarMode === "1" || el.dataset.linaMode === "1")) {
       delete el.dataset.alienMode;
       delete el.dataset.gothamMode;
+      delete el.dataset.omarMode;
+      delete el.dataset.linaMode;
       el._lastHtml = null;
     }
     const rowHtml = av + `<div class="pn"><b>${nm}</b><small>${capHtml}</small></div><span class="think ${showThink ? "on" : ""}"></span>` +
@@ -7792,6 +8211,8 @@ function players() {
   document.body.classList.toggle("vs-bot", inGameNow && vsBotNow);
   document.body.classList.toggle("vs-alien", inGameNow && isAlienMatchActive() && !reviewMode);
   document.body.classList.toggle("vs-gotham", inGameNow && isGothamMatchActive() && !reviewMode);
+  document.body.classList.toggle("vs-omar", inGameNow && isOmarMatchActive() && !reviewMode);
+  document.body.classList.toggle("vs-lina", inGameNow && isLinaMatchActive() && !reviewMode);
   document.body.classList.toggle("coach-mode", inGameNow && mode === "coach");
   document.body.classList.toggle("hide-self-bar", inGameNow && hideSelfBarNow);
   document.body.classList.toggle("has-bot-bubble", inGameNow && vsBotNow && Boolean($("botBubble")?.classList.contains("on")));
@@ -8253,6 +8674,16 @@ function info() {
           result: R.score === 1 ? "loss" : R.score === 0 ? "win" : "draw",
           isCheckmate: game.in_checkmate()
         });
+      } else if (isOmarMatchActive()) {
+        triggerOmarReaction("end", {
+          result: R.score === 1 ? "loss" : R.score === 0 ? "win" : "draw",
+          isCheckmate: game.in_checkmate()
+        });
+      } else if (isLinaMatchActive()) {
+        triggerLinaReaction("end", {
+          result: R.score === 1 ? "loss" : R.score === 0 ? "win" : "draw",
+          isCheckmate: game.in_checkmate()
+        });
       }
       if (alienWinRipDelay) {
         clearEndBannerDelay();
@@ -8686,6 +9117,12 @@ function newGame() {
   } else if (isGothamMatchActive()) {
     resetGothamPuppetTimers();
     triggerGothamReaction("start");
+  } else if (isOmarMatchActive()) {
+    resetOmarPuppetTimers();
+    triggerOmarReaction("start");
+  } else if (isLinaMatchActive()) {
+    resetLinaPuppetTimers();
+    triggerLinaReaction("start");
   }
   if (engine && ready) {
     engine.postMessage("ucinewgame");
@@ -9156,18 +9593,18 @@ function syncNgBotGuide() {
   if ($("ngBlindEloWrap")) $("ngBlindEloWrap").style.display = b?.customElo ? "block" : "none";
 }
 function openNg() {
-  openBotsPage(pending || "play", document.body.classList.contains("ingame") && (mode === "play" || mode === "train"));
+  openBotsPage("play", document.body.classList.contains("ingame") && (mode === "play" || mode === "train"));
 }
-function askNew(m) {
-  pending = m === "train" ? "train" : "play";
-  openBotsPage(pending, document.body.classList.contains("ingame") && (mode === "play" || mode === "train"));
+function askNew(_m) {
+  pending = "play";
+  openBotsPage("play", document.body.classList.contains("ingame") && (mode === "play" || mode === "train"));
 }
 function startGame() {
   stopPuzzleRushState();
   hideLessonHud();
   clearLinePractice();
   botsReturnToGame = false;
-  if (pending === "play" && selBot > (S.won || 0)) selBot = S.won || 0;
+  pending = "play";
   const baseBot = D.BOTS[selBot];
   if (baseBot?.blindfold && PRO) {
     bot = PRO.buildBlindfoldBotConfig(baseBot, S.blindfoldElo);
@@ -9176,11 +9613,11 @@ function startGame() {
     bot = baseBot;
     blindfoldMatch = Boolean(baseBot?.blindfold);
   }
-  tc = D.BOT_TCS[selBotTc] || D.TCS[0]; mode = pending; onlineRoom = null;
+  tc = D.BOT_TCS[selBotTc] || D.TCS[0]; mode = "play"; onlineRoom = null;
   human = selSide === "r" ? (Math.random() < .5 ? "w" : "b") : selSide;
   customStartFen = null;
   $("ng")?.classList.remove("open");
-  $("mode").textContent = (mode === "train" ? "Training · " : "Play · ") + bot.n;
+  $("mode").textContent = "Play · " + bot.n;
   setPanelTab("moves");
   show("game"); newGame();
 }
@@ -12234,7 +12671,7 @@ if (new URLSearchParams(location.search).get("onboarding") === "1") {
 }
 bootAuth();
 function warmPuppetAssets() {
-  const urls = [ALIEN_PUPPET_ASSET, GOTHAM_PUPPET_ASSET];
+  const urls = [ALIEN_PUPPET_ASSET, GOTHAM_PUPPET_ASSET, `${OMAR_PUPPET_ASSET}?v=2`, LINA_PUPPET_ASSET];
   for (const u of urls) {
     try { fetch(u, { cache: "force-cache" }).catch(() => {}); } catch {}
   }
