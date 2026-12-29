@@ -96,23 +96,16 @@ function clampInt(val, min, max, fallback) {
 }
 
 function handleFirestoreError(error, operationType, path) {
+  const code = error?.code || "unknown";
   const errInfo = {
+    code,
     error: error instanceof Error ? error.message : String(error),
-    authInfo: {
-      userId: auth?.currentUser?.uid || null,
-      email: auth?.currentUser?.email || null,
-      emailVerified: auth?.currentUser?.emailVerified ?? null,
-      isAnonymous: auth?.currentUser?.isAnonymous ?? null,
-      tenantId: auth?.currentUser?.tenantId || null,
-      providerInfo: (auth?.currentUser?.providerData || []).map((p) => ({
-        providerId: p.providerId,
-        email: p.email
-      }))
-    },
     operationType,
-    path
+    path,
+    signedIn: Boolean(auth?.currentUser),
+    emailVerified: auth?.currentUser?.emailVerified ?? null
   };
-  console.error("Firestore Error:", JSON.stringify(errInfo));
+  console.error("Firestore Error:", errInfo.operationType, errInfo.path, errInfo.code);
   throw new Error(JSON.stringify(errInfo));
 }
 
@@ -282,21 +275,8 @@ async function init(cb) {
     } catch {}
     initialized = true;
 
-    async function testConnection() {
-      if (!db || !navigator.onLine) return;
-      try {
-        await getDocFromServer(doc(db, "test", "connection"));
-      } catch (error) {
-        if (error instanceof Error && error.message.includes("the client is offline")) {
-          console.error("Please check your Firebase configuration.");
-        }
-      }
-    }
-
     if (!navigator.onLine) {
       disableNetwork(db).catch(() => {});
-    } else {
-      testConnection();
     }
 
     window.addEventListener("offline", () => {
@@ -304,7 +284,7 @@ async function init(cb) {
     });
     window.addEventListener("online", () => {
       if (!db) return;
-      enableNetwork(db).then(() => testConnection()).catch(() => {});
+      enableNetwork(db).catch(() => {});
     });
 
     const resetProfileMeta = () => {
@@ -460,7 +440,7 @@ async function signOutUser() {
 }
 
 function isIntInRange(val, min, max) {
-  return typeof val === "number" && Number.isFinite(val) && val >= min && val <= max;
+  return typeof val === "number" && Number.isInteger(val) && val >= min && val <= max;
 }
 
 function isOptStr(data, key, maxLen, allowedList = null) {
@@ -774,6 +754,7 @@ async function loadCloudGames() {
     const q = query(
       collection(db, "users", uid, "games"),
       where("ownerId", "==", uid),
+      orderBy("createdAt", "desc"),
       limit(30)
     );
     const snap = await getDocs(q);

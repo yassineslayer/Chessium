@@ -11204,9 +11204,16 @@ async function sendWSHello() {
   ws.send(JSON.stringify({ type: "hello", token: wsToken, idToken: idToken || undefined, ...getWsProfilePayload() }));
 }
 
-function connectWS() {
+let wsReconnectAttempts = 0;
+let wsReconnectTimer = null;
+const IS_STATIC_PAGES_HOST = /\.github\.io$/i.test(location.hostname || "");
+const MAX_WS_RECONNECTS = 6;
+
+function connectWS(force = false) {
+  if (IS_STATIC_PAGES_HOST && !force) { setWsPill("off", "Offline Mode"); return; }
   if (!navigator.onLine) { setWsPill("off", "Offline"); return; }
   if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
+  if (wsReconnectTimer) { clearTimeout(wsReconnectTimer); wsReconnectTimer = null; }
   const proto = location.protocol === "https:" ? "wss:" : "ws:";
   try {
     ws = new WebSocket(`${proto}//${location.host}/ws`);
@@ -11216,6 +11223,7 @@ function connectWS() {
   }
   ws.onopen = () => {
     wsReady = true;
+    wsReconnectAttempts = 0;
     setWsPill("on", "Connected");
     sendWSHello();
     if (pendingQuickMatchTc !== null) {
@@ -11292,7 +11300,19 @@ function connectWS() {
     }
     if (msg.type === "room:state") handleRoomState(msg);
   };
-  ws.onclose = () => { wsReady = false; setWsPill("off", navigator.onLine ? "Reconnecting" : "Offline"); if (navigator.onLine) setTimeout(connectWS, 2500); };
+  ws.onclose = () => {
+    wsReady = false;
+    if (IS_STATIC_PAGES_HOST) { setWsPill("off", "Offline Mode"); return; }
+    if (!navigator.onLine) { setWsPill("off", "Offline"); return; }
+    if (wsReconnectAttempts >= MAX_WS_RECONNECTS) {
+      setWsPill("off", "Offline");
+      return;
+    }
+    const delay = Math.min(30000, 2000 * Math.pow(1.6, wsReconnectAttempts));
+    wsReconnectAttempts += 1;
+    setWsPill("off", "Reconnecting");
+    wsReconnectTimer = setTimeout(() => { wsReconnectTimer = null; connectWS(); }, delay);
+  };
 }
 function setWsPill(c, t) {
   const pillEl = $("wsPill");
@@ -11469,22 +11489,26 @@ function renderOnlineChat(room) {
 async function reportChatMsg(idx) {
   const c = onlineRoom?.chat?.[idx];
   if (!c) return;
+  let serverOk = false;
+  let cloudOk = false;
   try {
     const tok = await window.ChessiumAuth?.getIdToken?.();
     const headers = { "Content-Type": "application/json" };
     if (tok) headers.Authorization = "Bearer " + tok;
-    await fetch("/api/report", {
+    const res = await fetch("/api/report", {
       method: "POST",
       headers,
       body: JSON.stringify({ roomCode: onlineRoom.code, reportedName: c.from, messageText: c.text, reason: "harassment" })
     });
-    await window.ChessiumAuth?.submitChatReportToCloud?.({
+    serverOk = Boolean(res?.ok);
+  } catch {}
+  try {
+    cloudOk = Boolean(await window.ChessiumAuth?.submitChatReportToCloud?.({
       roomCode: onlineRoom.code, reportedName: c.from, messageText: c.text, reason: "harassment"
-    });
-    toast("تم إرسال البلاغ للمراجعة ✓");
-  } catch (e) {
-    toast("تم تسجيل البلاغ على السيرفر");
-  }
+    }));
+  } catch {}
+  if (serverOk || cloudOk) toast("تم إرسال البلاغ للمراجعة ✓");
+  else toast("تعذر إرسال البلاغ حالياً. حاول مجدداً.");
 }
 function toggleMuteChat() {
   chatMuted = !chatMuted;
@@ -12611,11 +12635,15 @@ function initEngine() {
   } catch (e) { fail(e.message); }
 }
 
+let bootAuthTries = 0;
 function bootAuth() {
   if (window.ChessiumAuth) {
     window.ChessiumAuth.init(onAuthStateUpdated);
-  } else {
+  } else if (bootAuthTries < 150) {
+    bootAuthTries += 1;
     setTimeout(bootAuth, 80);
+  } else {
+    console.warn("Firebase Auth module unavailable; continuing offline.");
   }
 }
 
@@ -12670,15 +12698,5 @@ if (new URLSearchParams(location.search).get("onboarding") === "1") {
   }, 6000);
 }
 bootAuth();
-function warmPuppetAssets() {
-  const urls = [ALIEN_PUPPET_ASSET, GOTHAM_PUPPET_ASSET, `${OMAR_PUPPET_ASSET}?v=2`, LINA_PUPPET_ASSET];
-  for (const u of urls) {
-    try { fetch(u, { cache: "force-cache" }).catch(() => {}); } catch {}
-  }
-}
-if (typeof requestIdleCallback === "function") {
-  requestIdleCallback(warmPuppetAssets, { timeout: 1500 });
-} else {
-  setTimeout(warmPuppetAssets, 400);
-}
+// Coach puppet HTML files are loaded on demand by the coach modal and cached by the Service Worker.
 
